@@ -7,9 +7,6 @@ vorhanden ausgegeben.
 
 ## Vertrauensgrenze
 
-Fuer Erhalt, Windows-Kopie, SHA256-Fingerabdruck, Verteilung und Rotation
-siehe [Minisign-Schluessel handhaben](MINISIGN_KEY_HANDLING.md).
-
 Bootstrap (`verify_release_and_install.sh`) und Python-Pruefhelfer muessen aus einer unabhaengig
 geprueften Kopie stammen. Ein ungepruefter Bootstrap von `main` kann seine eigene
 Vertrauenswuerdigkeit nicht nachtraeglich beweisen. Minisign muss bereits separat geprueft vorhanden
@@ -38,13 +35,6 @@ Fehlern. Die Release-Auswahl erfolgt ausdruecklich: kein automatischer Latest-Ta
 Downgrade-Schutz gegen einen bewusst gewaehlten alten signierten Tag.
 
 ## Installation
-
-Fuer den Weg ab leerem Linux-/WSL-Checkout, einschliesslich
-Windows-Schluesselkopie und Git-Bootstrap, siehe die
-[Schritt-fuer-Schritt-Anleitung fuer Setup 11.18](INSTALL_SIGNED_RELEASE.md).
-Der neue Ziel-Tag `v11.18.0` muss vor der Installation tatsaechlich signiert
-veroeffentlicht sein. Die alte [v11.17.0-Anleitung](legacy/INSTALL_SIGNED_RELEASE_v11_17_0.md)
-bleibt Historie; alte Signaturen werden nicht umetikettiert.
 
 Fehlt Minisign, fragt der Bootstrap bei interaktiver Standardeingabe mit `[j/N]`.
 Enter, EOF oder fehlende interaktive Eingabe erlauben keine Paketinstallation.
@@ -92,12 +82,7 @@ Lokale Aenderungen blockieren das Update. Die Sicherung bleibt bei Fehlern erhal
 `~/.openclaw_ultimate_user_data` wird nicht geloescht oder zurueckgesetzt. Der Checkout allein ist
 kein getestetes Runtime-Upgrade.
 
-Der Menuepfad ohne Argumente sucht jetzt automatisch stabile Releases und prueft sie mit der lokalen
-`~/.config/openclaw-trust/release.pub` oder `OPENCLAW_RELEASE_PUBLIC_KEY`. Beim interaktiven Start
-erscheint ein Hinweis auf ein neueres verifiziertes Release; es wird nicht automatisch installiert.
-Details und Grenzen: [signierte Update-Suche und Startpruefung](SIGNED_UPDATES.md).
-
-Eine bewusst festgelegte lokale Artefaktauswahl bleibt optional:
+Der Menuepfad ohne Argumente benoetigt alle drei expliziten Einstellungen:
 
 ```bash
 export OPENCLAW_RELEASE_TAG=vX.Y.Z
@@ -105,11 +90,10 @@ export OPENCLAW_RELEASE_ARTIFACTS=/sicher/release-artefakte
 export OPENCLAW_RELEASE_PUBLIC_KEY=/sicher/separat/release.pub
 ```
 
-Ohne Tag und Artefaktverzeichnis wird online gesucht, niemals `origin/main` als Update verwendet.
-Mit dieser Auswahl fuehrt `check_setup_updates.sh` weiterhin nur den lokalen Release-Plan aus.
-Die ausdrueckliche Main-Reparatur bleibt ein separater Entwickler-CLI-Weg mit vorhandener
-Sicherungs-/Bestaetigungslogik und wird im Standardmenue nicht mehr ausgefuehrt.
-`install.sh --legacy-unsigned-main` ist bewusst als unsignierter
+Ohne diese Werte bricht das Update ab, statt `origin/main` zu verwenden. `check_setup_updates.sh`
+fuehrt nur den lokalen Release-Plan aus; es fragt keine neuen Releases ab. Die bisherige
+ausdrueckliche Main-Reparatur bleibt getrennt und verlangt ihre vorhandene
+Sicherungs-/Bestaetigungslogik. `install.sh --legacy-unsigned-main` ist bewusst als unsignierter
 Altpfad markiert, nicht der empfohlene Einstieg. Ein direkter Aufruf ohne Optionen ist gesperrt. Der
 explizite Altpfad bietet jetzt eine [Branch-Auswahl](INSTALL_BRANCH_SELECTION.md) fuer `main`, den
 Coding-Agenten-Featurebranch oder einen anderen exakten Branch. Alternativer Optionsname:
@@ -117,9 +101,6 @@ Coding-Agenten-Featurebranch oder einen anderen exakten Branch. Alternativer Opt
 signierte Tag-/Minisign-Pfad bleibt getrennt.
 
 ## Release vorbereiten: Maintainer
-
-Fuer das neue Release gilt die konkrete [Checkliste v11.18.0](releases/v11.18.0.md):
-neuer Tag, neuer Export, neue Signatur, vier Assets und anonymer Download-Test.
 
 Nur aus einem zuvor geprueften **lokalen** Tag exportieren. Der Export liest Git lokal und signiert
 oder veroeffentlicht nichts. Die folgenden Befehle sind eine Anleitung; weder Schluesselzugriff noch
@@ -132,26 +113,9 @@ minisign -Sm /sicher/neues-release-verzeichnis/SHA256SUMS \
   -s /offline/signierschluessel.key
 ```
 
-1. Den freigegebenen Commit und einen neuen, unveraenderlichen Versions-Tag
-   protokollieren. Kein Retagging bereits verteilter Versionen.
-2. Nach dem Export und der Offline-Signierung die vier Assets auf einem
-   getrennten Pruefsystem mit dem unabhaengig bezogenen Public Key per
-   `verify_release_and_install.sh --verify-only` pruefen. Vor dem
-   Upload kann dazu `--artifacts` verwendet werden.
-3. In GitHub einen Release-Entwurf fuer genau diesen Tag anlegen und alle
-   vier Assets hochladen. Erst nach Tag-/Commit-Abgleich und manueller
-   Freigabe publizieren. Danach den Download-Pfad mit `--download --verify-only`
-   erneut pruefen. Kein Deployment und kein Installerstart in Release-CI.
-4. Public Key und dessen Fingerprint ueber einen vom Release-Download
-   unabhaengigen, bereits vertrauenswuerdigen Maintainer-Kanal verteilen.
-   Fingerprint-Format und Key-ID eindeutig benennen. Bei Rotation neuen
-   Fingerprint unabhaengig bestaetigen und Widerruf/Gueltigkeit des alten
-   Schluessels kommunizieren. Secret Key bleibt offline.
-
-Optional kann eine spaetere Cosign-Keyless-Attestation den Herkunftsnachweis
-ergaenzen. Dafuer die genaue Workflow-Identitaet und den OIDC-Issuer
-festlegen und unabhaengig pruefen. Sie ersetzt weder den Minisign-Schluessel
-noch die vier Pflicht-Assets. Hier ist keine Keyless-Signierung aktiviert.
+Die vier Dateien erst nach manueller Gegenpruefung als Release-Assets bereitstellen.
+Schluesselaustausch/-widerruf und die unabhaengige Verteilung des Public Keys bleiben
+organisatorisch festzulegen. Keine automatisierte Schluesselrotation.
 
 ## Nachweis und Grenzen
 
