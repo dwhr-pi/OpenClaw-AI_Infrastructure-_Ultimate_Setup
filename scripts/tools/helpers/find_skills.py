@@ -202,9 +202,15 @@ def resources(base, target):
         print("Freie Disk vor Start (MiB):", free // 1024**2)
         if free < 256 * 1024**2:
             raise ValueError("Speicherplatzmangel: mindestens 256 MiB Reserve erforderlich.")
-    if Path("/proc/meminfo").is_file():
-        info = dict(line.split(":", 1) for line in Path("/proc/meminfo").read_text().splitlines())
-        if int(info["MemAvailable"].split()[0]) < 256 * 1024:
+    memory = Path("/proc/meminfo")
+    if memory.is_file():
+        fields = dict(line.split(":", 1) for line in memory.read_text().splitlines() if ":" in line)
+        # Free pages alone form a conservative lower bound on older or filtered kernels.
+        value = fields.get("MemAvailable", fields.get("MemFree", ""))
+        match = re.fullmatch(r"\s*(\d+)\s+kB\s*", value)
+        if not match:
+            raise ValueError("RAM-Reserve nicht messbar: MemAvailable oder MemFree in /proc/meminfo pruefen.")
+        if int(match[1]) < 256 * 1024:
             raise ValueError("Zu wenig verfuegbarer RAM: mindestens 256 MiB Reserve.")
     if os.environ.get("WSL_DISTRO_NAME") and Path("/mnt/c").is_dir():
         free = shutil.disk_usage("/mnt/c").free

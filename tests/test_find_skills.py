@@ -18,6 +18,20 @@ SPEC.loader.exec_module(fs)
 
 
 class FindSkills(unittest.TestCase):
+    def test_resources_uses_conservative_free_ram_fallback(self):
+        for meminfo, failure in (
+            ("MemFree: 524288 kB", None),
+            ("MemFree: 128 kB", "Zu wenig"),
+            ("MemTotal: 1048576 kB", "RAM-Reserve nicht messbar"),
+            ("MemAvailable: 128 kB\nMemFree: 524288 kB", "Zu wenig"),
+        ):
+            with self.subTest(meminfo=meminfo), mock.patch.object(fs.Path, "is_file", return_value=True), mock.patch.object(fs.Path, "read_text", return_value=meminfo), mock.patch.dict(os.environ, {"WSL_DISTRO_NAME": ""}):
+                if failure:
+                    with self.assertRaisesRegex(ValueError, failure):
+                        fs.resources(self.home, self.home)
+                else:
+                    fs.resources(self.home, self.home)
+
     def setUp(self):
         self.tmp = tempfile.TemporaryDirectory()
         self.addCleanup(self.tmp.cleanup)
