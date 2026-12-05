@@ -73,7 +73,7 @@ check_n8n_disk_space() {
 
 echo -e "${BLUE}Starte Installation von n8n aus GitHub...${NC}"
 source "$SCRIPT_DIR/helpers/linux_node_path.sh"
-require_linux_node || exit 1
+require_linux_node 0 || exit 1
 check_n8n_node_version || exit 1
 # Do not infer Ubuntu nodejs/npm: those can provide an incompatible Node 18.
 AUTO_INSTALL_TOOL_BASE_DEPS=false init_tool_tracking "n8n"

@@ -154,6 +154,13 @@ class MarkdownDocsSettings(unittest.TestCase):
             output = self.shell(preamble + 'bash ' + wrapper, expected=2)
             self.assertIn('PYTHON:', output)
             self.assertNotIn('<--apply>', output)
+            if action == 'install':
+                command = 'bash ' + wrapper + ' --interactive'
+                if os.name != 'nt' and shutil.which('setsid'):
+                    command = 'setsid --wait ' + command
+                output = self.shell(preamble + command, expected=3)
+                self.assertNotIn('PYTHON:', output)
+                continue
             for approved in (True, False):
                 dialog = ('dialog() { case "$*" in *--inputbox*) echo ' + 'a' * 40
                           + ' ;; *) return ' + ('0' if approved else '1') + ' ;; esac; };\n'

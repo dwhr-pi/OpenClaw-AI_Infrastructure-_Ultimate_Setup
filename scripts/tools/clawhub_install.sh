@@ -18,7 +18,7 @@ INSTALL_DIR="${INSTALL_DIR:-$(cd "$SCRIPT_DIR/../.." && pwd)}"
 # shellcheck disable=SC1091
 source "$INSTALL_DIR/scripts/helpers/status_tracking.sh"
 source "$SCRIPT_DIR/helpers/linux_node_path.sh"
-require_linux_node || exit 1
+require_linux_node 0 || exit 1
 init_tool_tracking "Clawhub"
 
 CLAWHUB_DIR="/opt/clawhub"
