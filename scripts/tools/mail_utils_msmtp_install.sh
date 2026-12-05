@@ -30,15 +30,15 @@ if command -v mail >/dev/null 2>&1 && command -v sendmail >/dev/null 2>&1; then
   echo -e "${GREEN}mail und sendmail sind bereits vorhanden. Paketinstallation wird uebersprungen.${NC}"
 elif [ "$(id -u)" -eq 0 ]; then
   apt-get update
-  DEBIAN_FRONTEND=noninteractive apt-get install -y mailutils msmtp msmtp-mta ca-certificates
-elif sudo -n true 2>/dev/null; then
-  sudo apt-get update
-  sudo DEBIAN_FRONTEND=noninteractive apt-get install -y mailutils msmtp msmtp-mta ca-certificates
+  DEBIAN_FRONTEND=noninteractive apt-get -o Dpkg::Use-Pty=0 install -y mailutils msmtp msmtp-mta ca-certificates
+elif sudo -n true 2>/dev/null || { [[ -t 0 ]] && sudo -v; }; then
+  sudo -n apt-get update
+  sudo -n DEBIAN_FRONTEND=noninteractive apt-get -o Dpkg::Use-Pty=0 install -y mailutils msmtp msmtp-mta ca-certificates
 else
-  echo -e "${RED}Fehler: sudo ist nicht ohne Passwort-Prompt verfuegbar.${NC}"
-  echo "Bitte interaktiv im Setup ausfuehren oder vorher installieren:"
+  echo -e "${RED}Fehler: sudo-Autorisierung fehlt.${NC}"
+  echo "Im Ubuntu-Terminal zuerst sudo -v ausfuehren oder die Pakete separat installieren:"
   echo "  sudo apt-get update"
-  echo "  sudo DEBIAN_FRONTEND=noninteractive apt-get install -y mailutils msmtp msmtp-mta ca-certificates"
+  echo "  sudo DEBIAN_FRONTEND=noninteractive apt-get -o Dpkg::Use-Pty=0 install -y mailutils msmtp msmtp-mta ca-certificates"
   exit 1
 fi
 
