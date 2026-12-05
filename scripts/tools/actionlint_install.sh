@@ -22,14 +22,14 @@ if [[ ! "$go_version" =~ ^go[[:space:]]version[[:space:]]go([0-9]+)\.([0-9]+)(\.
   end_measurement failed
   exit 1
 fi
-if (( BASH_REMATCH[1] < 1 || (BASH_REMATCH[1] == 1 && BASH_REMATCH[2] < 25) )); then
+if ((BASH_REMATCH[1] < 1 || (BASH_REMATCH[1] == 1 && BASH_REMATCH[2] < 25))); then
   echo "Actionlint braucht Go >= 1.25.0. Gefunden: $go_version. ACTIONLINT_GO_BIN auf ein passendes Go setzen." >&2
   end_measurement failed
   exit 1
 fi
 go_bin="$(command -v "$go_bin")"
 
-if [[ -L "$ACTIONLINT_DIR" || ( -e "$ACTIONLINT_DIR" && ! -d "$ACTIONLINT_DIR" ) ]]; then
+if [[ -L "$ACTIONLINT_DIR" || (-e "$ACTIONLINT_DIR" && ! -d "$ACTIONLINT_DIR") ]]; then
   echo "Ungueltiger Actionlint-Projektpfad: $ACTIONLINT_DIR" >&2
   end_measurement failed
   exit 1

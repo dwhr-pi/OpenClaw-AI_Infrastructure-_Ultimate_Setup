@@ -102,7 +102,7 @@ require_available_ram_mb() {
     echo 'RAM-Reserve nicht messbar: MemAvailable oder MemFree pruefen.' >&2
     return 1
   fi
-  if (( available < minimum * 1024 )); then
+  if ((available < minimum * 1024)); then
     echo "Zu wenig verfuegbarer RAM: mindestens $minimum MiB, aktuell $((available / 1024)) MiB." >&2
     return 1
   fi

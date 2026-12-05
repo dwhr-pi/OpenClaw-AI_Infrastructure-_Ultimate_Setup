@@ -27,7 +27,7 @@ else
   exit 1
 fi
 
-if [[ -L "$ACT_DIR" || ( -e "$ACT_DIR" && ! -d "$ACT_DIR" ) ]]; then
+if [[ -L "$ACT_DIR" || (-e "$ACT_DIR" && ! -d "$ACT_DIR") ]]; then
   echo "Ungueltiger Act-Projektpfad: $ACT_DIR" >&2
   exit 1
 fi

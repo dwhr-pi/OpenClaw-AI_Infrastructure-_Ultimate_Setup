@@ -15,7 +15,7 @@ if [[ -z "$prefect_python" ]]; then
   exit 1
 fi
 venv=/opt/prefect/.venv
-if [[ -L "$venv" || ( -e "$venv" && ! -x "$venv/bin/python" ) ]] ||
+if [[ -L "$venv" || (-e "$venv" && ! -x "$venv/bin/python") ]] ||
   { [[ -x "$venv/bin/python" ]] && ! "$venv/bin/python" -I -B -c 'import sys; sys.exit(not (3, 11) <= sys.version_info[:2] < (3, 16))'; }; then
   echo "Vorhandene Prefect-venv ist inkompatibel. Vor einem neuen Lauf separat sichern: $venv" >&2
   exit 1

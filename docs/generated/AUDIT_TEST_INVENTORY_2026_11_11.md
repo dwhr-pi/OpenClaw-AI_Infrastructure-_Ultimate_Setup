@@ -4158,35 +4158,35 @@ Parametrisierung und dynamisch erzeugte Tests koennen mehr Laufzeitfaelle liefer
 
 ## tests/test_native_node_npm.py
 
-- `tests/test_native_node_npm.py:52`
+- `tests/test_native_node_npm.py:53`
   Prueffall: `test_bootstrap_hash_reserve_reuse_and_child_environment`
-- `tests/test_native_node_npm.py:66`
+- `tests/test_native_node_npm.py:67`
   Prueffall: `test_config_environment_drops_case_aliases_and_preserves_parent`
-- `tests/test_native_node_npm.py:76`
+- `tests/test_native_node_npm.py:77`
   Prueffall: `test_existing_nonempty_config_is_never_overwritten`
-- `tests/test_native_node_npm.py:85`
+- `tests/test_native_node_npm.py:86`
   Prueffall: `test_reuse_of_owned_empty_configs_is_idempotent`
-- `tests/test_native_node_npm.py:90`
+- `tests/test_native_node_npm.py:91`
   Prueffall: `test_missing_pair_requires_consent`
-- `tests/test_native_node_npm.py:97`
+- `tests/test_native_node_npm.py:98`
   Prueffall: `test_existing_pair_preferred`
-- `tests/test_native_node_npm.py:104`
+- `tests/test_native_node_npm.py:105`
   Prueffall: `test_download_and_version_failure_leave_no_ready_marker`
-- `tests/test_native_node_npm.py:115`
+- `tests/test_native_node_npm.py:116`
   Prueffall: `test_low_disk_never_downloads`
-- `tests/test_native_node_npm.py:122`
+- `tests/test_native_node_npm.py:123`
   Prueffall: `test_tampered_cached_file_is_rejected`
-- `tests/test_native_node_npm.py:130`
+- `tests/test_native_node_npm.py:131`
   Prueffall: `test_dry_run_never_prepares_node`
-- `tests/test_native_node_npm.py:137`
+- `tests/test_native_node_npm.py:138`
   Prueffall: `test_only_node_red_contract_allowed`
-- `tests/test_native_node_npm.py:156`
+- `tests/test_native_node_npm.py:157`
   Prueffall: `test_unpack_regular_files_and_portable_launcher`
-- `tests/test_native_node_npm.py:163`
+- `tests/test_native_node_npm.py:164`
   Prueffall: `test_unpack_rejects_path_traversal`
-- `tests/test_native_node_npm.py:170`
+- `tests/test_native_node_npm.py:171`
   Prueffall: `test_unpack_rejects_archive_links`
-- `tests/test_native_node_npm.py:186`
+- `tests/test_native_node_npm.py:187`
   Prueffall: `test_preflight_defers_node_and_npm_to_private_bootstrap`
 
 ## tests/test_native_operations_bundle.py
@@ -5808,13 +5808,13 @@ Parametrisierung und dynamisch erzeugte Tests koennen mehr Laufzeitfaelle liefer
 
 - `tests/test_shell_helper_contracts.py:69`
   Prueffall: `test_package_lists_preserve_arguments_without_globbing`
-- `tests/test_shell_helper_contracts.py:92`
+- `tests/test_shell_helper_contracts.py:93`
   Prueffall: `test_failed_npm_install_never_marks_success`
-- `tests/test_shell_helper_contracts.py:106`
+- `tests/test_shell_helper_contracts.py:107`
   Prueffall: `test_exit_traps_keep_elapsed_time_and_exit_status`
-- `tests/test_shell_helper_contracts.py:121`
+- `tests/test_shell_helper_contracts.py:122`
   Prueffall: `test_penpot_external_source_contract`
-- `tests/test_shell_helper_contracts.py:151`
+- `tests/test_shell_helper_contracts.py:152`
   Prueffall: `test_paperless_retry_budget_and_status`
 
 ## tests/test_shell_manager_contracts.py

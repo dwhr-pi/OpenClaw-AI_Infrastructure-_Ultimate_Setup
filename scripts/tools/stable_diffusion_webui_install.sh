@@ -88,9 +88,9 @@ sd_webui_main() {
   if ! (
     cd "$TOOL_DIR" &&
       STABLE_DIFFUSION_REPO="$SD_WEBUI_STABILITY_MIRROR" STABLE_DIFFUSION_COMMIT_HASH="$SD_WEBUI_STABILITY_COMMIT" \
-      GIT_TERMINAL_PROMPT=0 GIT_ASKPASS=/bin/false \
-      GIT_CONFIG_COUNT=1 GIT_CONFIG_KEY_0=credential.helper GIT_CONFIG_VALUE_0='' \
-      venv/bin/python launch.py --exit --skip-torch-cuda-test --no-download-sd-model --disable-all-extensions
+        GIT_TERMINAL_PROMPT=0 GIT_ASKPASS=/bin/false \
+        GIT_CONFIG_COUNT=1 GIT_CONFIG_KEY_0=credential.helper GIT_CONFIG_VALUE_0='' \
+        venv/bin/python launch.py --exit --skip-torch-cuda-test --no-download-sd-model --disable-all-extensions
   ) ||
     ! "$TOOL_DIR/venv/bin/python" -c 'import torch, torchvision, PIL, tokenizers'; then
     log_error 'WebUI-Vorbereitung fehlgeschlagen; kein Erfolgsstatus. Python-, Wheel- und Downloadfehler im Log pruefen.'

@@ -15,7 +15,7 @@ require_linux_node() {
   fi
   if [[ "$need_npm" == 1 ]]; then
     npm_path="$(command -v npm)" || npm_path=''
-    if [[ -z "$npm_path" || ( -n "${OPENCLAW_NODE_BIN_DIR:-}" && "$npm_path" != "$OPENCLAW_NODE_BIN_DIR/npm" ) ]] ||
+    if [[ -z "$npm_path" || (-n "${OPENCLAW_NODE_BIN_DIR:-}" && "$npm_path" != "$OPENCLAW_NODE_BIN_DIR/npm") ]] ||
       ! node "$npm_path" --version >/dev/null 2>&1; then
       echo 'Passendes Linux-npm erforderlich. OPENCLAW_NODE_BIN_DIR auf die Linux-Installation mit Node und npm setzen.' >&2
       return 1

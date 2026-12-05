@@ -11,7 +11,7 @@ if ! "$python_bin" -I -B -c 'import sys, ssl, venv, ensurepip; sys.exit(sys.vers
 fi
 python_bin="$(command -v "$python_bin")"
 venv=/opt/invokeai/.venv
-if [[ -L "$venv" || ( -e "$venv" && ! -x "$venv/bin/python" ) ]] ||
+if [[ -L "$venv" || (-e "$venv" && ! -x "$venv/bin/python") ]] ||
   { [[ -x "$venv/bin/python" ]] && ! "$venv/bin/python" -I -B -c 'import sys; sys.exit(sys.version_info[:2] != (3, 12))'; }; then
   echo "Vorhandene InvokeAI-venv ist nicht fuer Python 3.12 geeignet. Vor Wiederholung separat sichern: $venv" >&2
   exit 1

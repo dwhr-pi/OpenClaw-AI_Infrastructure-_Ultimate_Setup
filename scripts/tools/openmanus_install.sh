@@ -155,7 +155,7 @@ fi
 
 # 2. Python-Abhängigkeiten installieren
 echo -e "${BLUE}Installiere Python-Abhängigkeiten für OpenManus...${NC}"
-if [[ -L venv || ( -e venv && ! -f venv/bin/activate ) ]]; then
+if [[ -L venv || (-e venv && ! -f venv/bin/activate) ]]; then
   echo "OpenManus-venv ist unvollstaendig oder ein Symlink. Vorhandene Daten separat pruefen: $OPENMANUS_DIR/venv" >&2
   exit 1
 fi

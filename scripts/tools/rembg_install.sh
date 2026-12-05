@@ -15,7 +15,7 @@ if [[ -z "$rembg_python" ]]; then
   exit 1
 fi
 venv=/opt/rembg/.venv
-if [[ -L "$venv" || ( -e "$venv" && ! -x "$venv/bin/python" ) ]] ||
+if [[ -L "$venv" || (-e "$venv" && ! -x "$venv/bin/python") ]] ||
   { [[ -x "$venv/bin/python" ]] && ! "$venv/bin/python" -I -B -c 'import sys; sys.exit(not (3, 11) <= sys.version_info[:2] < (4, 0))'; }; then
   echo "Vorhandene Rembg-venv ist inkompatibel. Vor einem neuen Lauf separat sichern: $venv" >&2
   exit 1

@@ -12,7 +12,7 @@ require_linux_go() {
   export GOTOOLCHAIN=local GOENV=off GOWORK=off GOTELEMETRY=off
   version="$(go version 2>/dev/null || true)"
   if [[ "$version" =~ ^go[[:space:]]version[[:space:]]go([0-9]+)\.([0-9]+)(\.[0-9]+)?[[:space:]]linux/ ]] &&
-    (( BASH_REMATCH[1] > 1 || (BASH_REMATCH[1] == 1 && BASH_REMATCH[2] >= required_minor) )); then
+    ((BASH_REMATCH[1] > 1 || (BASH_REMATCH[1] == 1 && BASH_REMATCH[2] >= required_minor))); then
     return 0
   fi
   echo "Linux-Go >=1.$required_minor erforderlich; gefunden: ${version:-kein Go}. OPENCLAW_GO_BIN_DIR auf dessen bin-Verzeichnis setzen." >&2

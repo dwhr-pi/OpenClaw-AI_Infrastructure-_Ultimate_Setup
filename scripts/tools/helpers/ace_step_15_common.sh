@@ -130,7 +130,10 @@ ac_select_python() {
       }
       ;;
     0) return 1 ;;
-    *) echo 'ACE_STEP_15_BUILD_PYTHON: nur ask, 0 oder 1 erlaubt.' >&2; return 2 ;;
+    *)
+      echo 'ACE_STEP_15_BUILD_PYTHON: nur ask, 0 oder 1 erlaubt.' >&2
+      return 2
+      ;;
   esac
 
   # Check the build workspace and installation prefix before provisioning Python.

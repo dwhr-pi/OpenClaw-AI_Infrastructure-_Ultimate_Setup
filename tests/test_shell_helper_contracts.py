@@ -82,7 +82,8 @@ cat() { local line; while IFS= read -r line; do printf '%s\n' "$line"; done; }
                     f"{variable}=$'pkg*\\t pkg[extra]\\nlast==1.*'\n{action}\n"
                 )
                 self.assertEqual(result.returncode, 0, result.stderr)
-                prefix = f"<{command}><install>" + (f"<{flag}>" if flag else "")
+                options = "<-o><Dpkg::Use-Pty=0>" if command == "apt-get" else ""
+                prefix = f"<{command}>{options}<install>" + (f"<{flag}>" if flag else "")
                 self.assertIn(prefix + "<pkg*><pkg[extra]><last==1.*>\n", calls)
                 self.assertIn("installed\n", calls)
                 if helper == "apt_tool":

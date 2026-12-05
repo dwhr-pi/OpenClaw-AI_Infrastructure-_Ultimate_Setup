@@ -27,7 +27,10 @@ echo -e "${YELLOW}Primaerquelle: ${ACTIVEPIECES_REPO_URL}${NC}"
 if [[ -n "${ACTIVEPIECES_NODE_BIN_DIR:-}" ]]; then
   case "$ACTIVEPIECES_NODE_BIN_DIR" in
     /*) export PATH="$ACTIVEPIECES_NODE_BIN_DIR:$PATH" ;;
-    *) echo 'ACTIVEPIECES_NODE_BIN_DIR muss ein absoluter Pfad sein.' >&2; exit 1 ;;
+    *)
+      echo 'ACTIVEPIECES_NODE_BIN_DIR muss ein absoluter Pfad sein.' >&2
+      exit 1
+      ;;
   esac
   if [[ ! -x "$ACTIVEPIECES_NODE_BIN_DIR/node" ]]; then
     echo 'Im angegebenen Verzeichnis fehlt ein ausfuehrbares node.' >&2

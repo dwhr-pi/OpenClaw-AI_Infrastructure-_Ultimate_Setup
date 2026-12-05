@@ -57,7 +57,10 @@ esac
 if [[ "$CLAWBAKE_SKIP_BUILD" != true ]]; then
   source "$SCRIPT_DIR/helpers/linux_go_path.sh"
   require_linux_go 25 || exit 1
-  command -v make >/dev/null || { echo 'make fehlt.' >&2; exit 1; }
+  command -v make >/dev/null || {
+    echo 'make fehlt.' >&2
+    exit 1
+  }
 fi
 
 if ! git ls-remote "$CLAWBAKE_REPO_URL" HEAD >/dev/null 2>&1; then

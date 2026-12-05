@@ -14,7 +14,7 @@ llama_factory_python_ok() {
 
 llama_factory_install_python() (
   cd "$TOOL_DIR" || return 1
-  if [[ -L venv || ( -e venv && ! -x venv/bin/python ) ]] ||
+  if [[ -L venv || (-e venv && ! -x venv/bin/python) ]] ||
     { [[ -x venv/bin/python ]] && ! venv/bin/python -I -B -c 'import sys; sys.exit(sys.version_info[:2] < (3, 11))'; }; then
     echo "Vorhandene LLaMA-Factory-venv ist nicht kompatibel. Separat sichern: $TOOL_DIR/venv" >&2
     return 1
