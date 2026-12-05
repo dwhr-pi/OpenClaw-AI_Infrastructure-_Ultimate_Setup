@@ -2832,13 +2832,12 @@ EOF
 
 run_base_install_if_needed() {
   if is_base_install_ready; then
-    echo -e "${GREEN}Basis-Installation bereits vorhanden. Überspringe erneuten OpenClaw-Build.${NC}"
-    echo -e "${YELLOW}Hinweis: Falls Sie bewusst neu bauen möchten, führen Sie scripts/base_install.sh manuell aus.${NC}"
+    echo -e "${GREEN}Basis-Installation bereits vorhanden.${NC}"
     return 0
   fi
 
-  echo -e "${BLUE}Starte Basis-Installation. Der OpenClaw-Build kann mehrere Minuten dauern.${NC}"
-  run_bash_script "$INSTALL_DIR/scripts/base_install.sh"
+  echo -e "${YELLOW}Basis fehlt. Ollama und OpenClaw muessen separat nativ eingerichtet werden. Siehe docs/P0_B_CORE_SOURCES.md und docs/SECURE_CORE_REFACTOR.md.${NC}"
+  return 3
 }
 
 # Check dependencies
@@ -5331,21 +5330,19 @@ while true; do
       read -r -p "MEDIA STUDIO Übersicht angezeigt. Drücken Sie Enter..."
       ;;
     4)
+      if ! run_base_install_if_needed; then
+        read -r -p "Hybrid-Setup nicht gestartet. Druecken Sie Enter..."
+        continue
+      fi
       show_operation_intro \
         "Hybrid-Setup: Dein MiniPC + Multi-VPS" \
-        "Installiert zuerst die Basis mit OpenClaw und Ollama und richtet danach das hybride Setup mit Home Assistant und Cloudflare-nahem Zugriff ein." \
-        "$(get_operation_duration_estimate_label "main_menu_hybrid" "${SETUP_INSTALL_TIME_ESTIMATE} Gesamt, darin meist ${OPENCLAW_DOWNLOAD_TIME_ESTIMATE} Download + ${OPENCLAW_BUILD_TIME_ESTIMATE} Build + ${OLLAMA_INSTALL_TIME_ESTIMATE} fuer Ollama + ${HOME_ASSISTANT_INSTALL_TIME_ESTIMATE} fuer Home Assistant")" \
+        "Verwendet die vorhandene Core-Basis und fuehrt durch die Hybrid-Konfiguration." \
+        "$(get_operation_duration_estimate_label "main_menu_hybrid" "abhaengig von den gewaehlten Komponenten")" \
         "$(get_operation_storage_estimate_label "main_menu_hybrid" "${MIN_FREE_GB_RECOMMENDED} GB oder mehr")" \
-        "Je nach Cloudflare- und VPS-Schritten koennen weitere manuelle Angaben oder API-Daten noetig sein."
+        "Je nach Cloudflare- und VPS-Schritten koennen weitere manuelle Angaben noetig sein."
       begin_operation_measurement "main_menu_hybrid" "Hybrid-Setup: Dein MiniPC + Multi-VPS"
-      echo -e "${BLUE}Starte Hybrid-Setup (Dein MiniPC + Multi-VPS)...${NC}"
-      if run_base_install_if_needed; then
-        if run_bash_script "$INSTALL_DIR/scripts/hybrid_setup.sh"; then end_operation_measurement "success"; else end_operation_measurement "failed"; fi
-      else
-        end_operation_measurement "failed"
-        echo -e "${RED}Hybrid-Setup abgebrochen, weil die Basis-Installation fehlgeschlagen ist.${NC}"
-      fi
-      read -r -p "Hybrid-Setup abgeschlossen. Drücken Sie Enter..."
+      if run_bash_script "$INSTALL_DIR/scripts/hybrid_setup.sh"; then end_operation_measurement "success"; else end_operation_measurement "failed"; fi
+      read -r -p "Zurueck zum Hauptmenue. Druecken Sie Enter..."
       ;;
     5)
       show_operation_intro \
