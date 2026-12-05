@@ -1,7 +1,7 @@
 # Markdown Docs Server: Offline-Handbuch
 
 Optionales Tool **Markdown_Docs_Server**, als neuer Anhang hinter dem bestehenden
-A-Z-Katalog. Python >=3.11 und Git erforderlich. Keine Docker-Installation, kein
+A-Z-Katalog. Python >=3.10 und Git erforderlich. Keine Docker-Installation, kein
 PyPI, kein Hintergrunddienst und kein Browser-Autostart.
 
 ## Lesen und Navigation
