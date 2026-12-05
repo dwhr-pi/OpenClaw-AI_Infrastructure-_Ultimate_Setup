@@ -18,7 +18,7 @@ install_apt_tool() {
     {
       log_info "Installiere ${tool_name} via apt: ${packages[*]}"
       sudo apt-get update
-      sudo apt-get install -y "${packages[@]}"
+      sudo apt-get -o Dpkg::Use-Pty=0 install -y "${packages[@]}"
     }; then
     mark_tool_installed "$tool_name"
     log_success "${tool_name} installiert."
