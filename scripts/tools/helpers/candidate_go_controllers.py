@@ -218,7 +218,8 @@ def build(source, prefix, spec, env):
         commands.append({'cwd': item['module_dir'], 'argv': [str(arg) for arg in args]})
         entries.append(relative)
     for directory in module_dirs:
-        capture([go, 'mod', 'verify'], path_under(source, directory), child)
+        native_build_process.run([go, 'mod', 'verify'], path_under(source, directory), child,
+                                 timeout=900, label='Controller-Modulpruefung')
     verify_source(source, recipe, child)
     if any(digest(path_under(source, name)) != checksum for name, checksum in lock_hashes.items()):
         raise ValueError('Go-Lockdatei waehrend des Builds geaendert.')
