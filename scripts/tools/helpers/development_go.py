@@ -11,7 +11,7 @@ import subprocess
 import sys
 import tempfile
 
-from find_skills import checked, operation, resources
+from find_skills import checked, operation, require_available_ram, resources
 from offload_sources import fetch, verify
 
 ROOT = Path(__file__).resolve().parents[3]
@@ -64,10 +64,7 @@ def budget(base, spec):
     if os.environ.get("WSL_DISTRO_NAME") and Path("/mnt/c").is_dir():
         if shutil.disk_usage("/mnt/c").free < spec["disk_mb"] * 1024**2:
             raise ValueError("Speicherplatzmangel: Windows-C:-Reserve unterschritten.")
-    if Path("/proc/meminfo").is_file():
-        info = dict(line.split(":", 1) for line in Path("/proc/meminfo").read_text().splitlines())
-        if int(info["MemAvailable"].split()[0]) < spec["ram_mb"] * 1024:
-            raise ValueError("Zu wenig RAM fuer den Build: mindestens " + str(spec["ram_mb"]) + " MiB.")
+    require_available_ram(spec["ram_mb"])
 
 
 def build_env(job):

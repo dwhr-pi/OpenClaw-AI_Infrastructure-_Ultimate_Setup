@@ -5,7 +5,7 @@ TOOL_SLUG="github_cli"
 TOOL_DESCRIPTION="GitHub CLI für Branches, Commits, Pull Requests, Actions und repo-nahe Entwicklerworkflows."
 TOOL_MODULE_TYPE="GitHub-CLI-Scaffold"
 TOOL_GIT_REPO="https://github.com/cli/cli.git"
-TOOL_APT_PACKAGES="git golang-go make"
+TOOL_APT_PACKAGES="git make"
 TOOL_POST_INSTALL='make bin/gh && sudo install -m 0755 bin/gh /usr/local/bin/gh'
 TOOL_PROMPT_EXAMPLE='# Beispielprompts für GitHub CLI
 
@@ -14,4 +14,6 @@ Erzeuge einen Feature-Branch, prüfe den Repo-Status und bereite einen Pull-Requ
 ```'
 TOOL_OPENCLAW_NOTE="Ergänzt den Codex-Nachbau für Repo-Automation, PR-Flows und Sandbox-nahe Entwicklungsabläufe. Die Installation erfolgt direkt aus dem offiziellen GitHub-Quellrepo."
 source "$(dirname "$0")/helpers/scaffold_tool_common.sh"
+source "$(dirname "$0")/helpers/linux_go_path.sh"
+require_linux_go 27 || exit 1
 install_scaffold_tool

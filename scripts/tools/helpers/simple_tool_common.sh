@@ -47,13 +47,14 @@ install_git_python_tool() {
   local repo_url="$2"
   local install_dir="$3"
   local extra_cmd="${4:-}"
+  local python_bin="${5:-python3}"
   begin_measurement "tool_install_${tool_name}" "Tool installieren: ${tool_name}"
   if ensure_user_workspace && require_disk_mb 1024 /; then
     ensure_base_apt_packages git python3 python3-venv python3-pip python3-dev build-essential pkg-config
     sudo mkdir -p "$(dirname "$install_dir")"
     sudo chown -R "$USER":"$USER" "$(dirname "$install_dir")"
     clone_or_update_git_target "$tool_name" "$repo_url" "$install_dir"
-    python3 -m venv "$install_dir/.venv"
+    "$python_bin" -m venv "$install_dir/.venv"
     # shellcheck disable=SC1091
     source "$install_dir/.venv/bin/activate"
     pip install --upgrade pip setuptools wheel

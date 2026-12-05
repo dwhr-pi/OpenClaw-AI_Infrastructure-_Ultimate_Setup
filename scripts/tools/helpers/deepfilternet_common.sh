@@ -43,7 +43,7 @@ df_probe() {
 }
 
 df_resources() {
-  local mount="$DF_BASE" available
+  local mount="$DF_BASE"
   while [[ ! -d "$mount" ]]; do
     mount="${mount%/*}"
     [[ -n "$mount" ]] || mount=/
@@ -51,11 +51,7 @@ df_resources() {
   # shellcheck source=../../lib/resource_check.sh
   source "$DF_ROOT/scripts/lib/resource_check.sh"
   require_ram_mb 6144
-  available="$(awk '/^MemAvailable:/ {printf "%d\n", $2/1024}' /proc/meminfo)"
-  [[ "$available" =~ ^[0-9]+$ && "$available" -ge 4096 ]] || {
-    echo 'DeepFilterNet-Build braucht mindestens 4096 MiB aktuell verfuegbaren RAM; andere schwere Jobs beenden.' >&2
-    return 1
-  }
+  require_available_ram_mb 4096 || return 1
   REQUIRE_WINDOWS_HOST_FREE_MB=8192 require_disk_mb 8192 "$mount"
 }
 
