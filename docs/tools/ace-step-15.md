@@ -29,6 +29,27 @@ Voraussetzungen: normaler Linux-Benutzer, Bash, Git, Python **3.11 oder 3.12**, 
 flock, realpath und uebliche GNU-Werkzeuge. `ACE_STEP_15_PYTHON_BIN` kann auf ein vorhandenes
 passendes Python zeigen. Kein System-Python-Austausch, Treiber-, CUDA- oder WSL-Umbau.
 
+### Python unter Ubuntu 22.04 und 24.04
+
+Der Installer verwendet kompatibles Python 3.11 oder 3.12 mit SSL aus dem
+Systempfad oder einen bereits vorhandenen isolierten Interpreter. Unter Ubuntu
+24.04 wird das mitgelieferte Python 3.12 bevorzugt, sofern es als `python3`
+verfuegbar ist. Eine explizite Vorgabe ueber `ACE_STEP_15_PYTHON_BIN` hat Vorrang.
+
+Wenn unter Ubuntu 22.04 nur Python 3.10 vorhanden ist, kann der Installer nach
+Zustimmung den bestehenden isolierten CPython-3.11-Quellbuild verwenden.
+Der Build nutzt standardmaessig einen Build-Job und prueft den freien Platz
+im Build-Verzeichnis sowie unter `/opt`. Fuer einen bewussten Aufruf ohne
+Rueckfrage zur Python-Bereitstellung:
+
+```bash
+ACE_STEP_15_BUILD_PYTHON=1 bash scripts/tools/ace_step_15_install.sh
+```
+
+Der isolierte Interpreter liegt unter `/opt/openclaw-python`. Eventuell
+benoetigte Systempakete dienen nur dem Build. Der bestehende Systeminterpreter
+wird weiter fuer Ubuntu verwendet.
+
 ### Fehlendes venv/ensurepip reparieren
 
 Seit 19.10.2026 bietet der Installer das versionspassende Ubuntu-Paket an, beispielsweise

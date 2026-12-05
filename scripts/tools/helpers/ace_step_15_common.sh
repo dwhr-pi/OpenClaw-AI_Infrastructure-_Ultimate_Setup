@@ -72,20 +72,15 @@ ac_preflight() {
     return 1
     ;;
   esac
-  "$AC_PYTHON" -I -B -c 'import sys; assert (3,11) <= sys.version_info < (3,13)' || {
-    echo 'ACE-Step 1.5: Python 3.11/3.12 verwenden; ACE_STEP_15_PYTHON_BIN setzen. Kein System-Python-Umbau.' >&2
-    return 1
-  }
   [[ ! -e "$AC_VENV" || -f "$AC_VENV/pyvenv.cfg" ]] || {
     echo 'Fremdes venv-Verzeichnis; nichts ueberschrieben.' >&2
     return 1
   }
   if [[ -e "$AC_VENV" ]]; then
-    "$AC_PYTHON" -I -B - "$AC_VENV/pyvenv.cfg" <<'PY' || return 1
-from pathlib import Path
-import sys
-assert 'include-system-site-packages = false' in Path(sys.argv[1]).read_text()
-PY
+    grep -Fq 'include-system-site-packages = false' "$AC_VENV/pyvenv.cfg" || {
+      echo 'ACE-Step 1.5: vorhandene venv ist nicht isoliert.' >&2
+      return 1
+    }
   fi
 }
 
@@ -108,6 +103,45 @@ ac_resources() {
 
 ac_python_core_ok() {
   "$AC_PYTHON" -I -B -c 'import sys, ssl; assert (3,11) <= sys.version_info < (3,13)'
+}
+
+ac_select_python() {
+  local candidate answer=''
+  if [[ -n "${ACE_STEP_15_PYTHON_BIN:-}" ]]; then
+    ac_python_core_ok 2>/dev/null && return 0
+    echo 'ACE_STEP_15_PYTHON_BIN muss auf Python 3.11/3.12 mit SSL zeigen.' >&2
+    return 1
+  fi
+  for candidate in python3 python3.12 python3.11 /opt/openclaw-python/python-3.11.17/bin/python3.11; do
+    AC_PYTHON="$candidate"
+    ac_python_core_ok 2>/dev/null && return 0
+  done
+
+  echo 'ACE-Step 1.5 benoetigt Python 3.11/3.12. Isolierter CPython-3.11-Quellbuild ist moeglich.'
+  case "${ACE_STEP_15_BUILD_PYTHON:-ask}" in
+    1) ;;
+    ask)
+      if [[ -t 0 ]]; then
+        read -r -p 'Isoliertes Python bauen und ggf. Build-Pakete per APT einrichten? [(j)a/(N)ein]: ' answer || true
+      fi
+      [[ "$answer" == j || "$answer" == J ]] || {
+        echo 'ACE_STEP_15_BUILD_PYTHON=1 erlaubt den Build beim naechsten Versuch.' >&2
+        return 1
+      }
+      ;;
+    0) return 1 ;;
+    *) echo 'ACE_STEP_15_BUILD_PYTHON: nur ask, 0 oder 1 erlaubt.' >&2; return 2 ;;
+  esac
+
+  # Check the build workspace and installation prefix before provisioning Python.
+  REQUIRE_WINDOWS_HOST_FREE_MB=4096 require_disk_mb 4096 "$AC_BASE" || return 1
+  REQUIRE_WINDOWS_HOST_FREE_MB=4096 require_disk_mb 4096 /opt || return 1
+  # shellcheck source=../../lib/common.sh
+  source "$AC_ROOT/scripts/lib/common.sh"
+  # shellcheck source=../../lib/isolated_cpython.sh
+  source "$AC_ROOT/scripts/lib/isolated_cpython.sh"
+  AC_PYTHON="$(CPYTHON_BUILD_JOBS="${CPYTHON_BUILD_JOBS:-1}" build_isolated_cpython311)" || return 1
+  ac_python_core_ok
 }
 
 ac_python_venv_ok() {
@@ -270,6 +304,7 @@ ace_step_15_main() (
     --dry-run | --plan | plan | --help)
       echo "ACE-Step 1.5 $AC_VERSION: GitHub $AC_URL; Commit $AC_COMMIT; private Basis-venv ohne Docker."
       echo 'Reserve: 1 GiB gesamt, 512 MiB verfuegbar, 2 GiB Disk/Windows-C:. Nur Paket --no-deps, keine betriebsbereite Musik-Laufzeit.'
+      echo 'Python 3.11/3.12 verwenden oder isolierten CPython-Build bewusst freigeben.'
       echo 'Dry-Run ohne Download, Installation, API-/Token-/Uploadzugriff.'
       return 0
       ;;
@@ -306,10 +341,6 @@ ace_step_15_main() (
     return 1
   }; done
   if [[ "$mode" != uninstall && "$mode" != --uninstall ]]; then
-    command -v "$AC_PYTHON" >/dev/null || {
-      echo 'ACE-Step 1.5: Python fehlt; Basis separat einrichten.' >&2
-      return 1
-    }
     ac_preflight || return 1
     if [[ "$mode" == install ]] && ac_probe >/dev/null 2>&1; then
       echo 'ACE-Step 1.5-Basispaket bereits konsistent; keine Installation.'
@@ -335,6 +366,7 @@ ace_step_15_main() (
     ac_deactivate
     return 0
   fi
+  ac_select_python || return 1
   ac_prepare_python || return 1
   ac_fetch || return 1
   df -Pk "$AC_BASE"
