@@ -22,11 +22,11 @@ if ! command -v apt-get >/dev/null 2>&1; then
 fi
 
 sudo apt-get update
-sudo apt-get install -y wget apt-transport-https gnupg lsb-release
+sudo apt-get -o Dpkg::Use-Pty=0 install -y wget apt-transport-https gnupg lsb-release
 wget -qO - https://aquasecurity.github.io/trivy-repo/deb/public.key | sudo gpg --dearmor -o /usr/share/keyrings/trivy.gpg
 echo "deb [signed-by=/usr/share/keyrings/trivy.gpg] https://aquasecurity.github.io/trivy-repo/deb $(lsb_release -sc) main" | sudo tee /etc/apt/sources.list.d/trivy.list >/dev/null
 sudo apt-get update
-sudo apt-get install -y trivy
+sudo apt-get -o Dpkg::Use-Pty=0 install -y trivy
 
 mark_current_tool_installed
 echo -e "${GREEN}Trivy wurde erfolgreich installiert.${NC}"
