@@ -87,6 +87,27 @@ require_ram_mb() {
   fi
 }
 
+snapshot_available_ram_kib() {
+  awk '
+    $1 == "MemAvailable:" { available = $2; found = 1 }
+    $1 == "MemFree:" { free = $2 }
+    END { print (found ? available : free) }
+  ' /proc/meminfo
+}
+
+require_available_ram_mb() {
+  local minimum="$1" available
+  available="$(snapshot_available_ram_kib)" || return 1
+  if ! [[ "$available" =~ ^[0-9]+$ ]]; then
+    echo 'RAM-Reserve nicht messbar: MemAvailable oder MemFree pruefen.' >&2
+    return 1
+  fi
+  if ((available < minimum * 1024)); then
+    echo "Zu wenig verfuegbarer RAM: mindestens $minimum MiB, aktuell $((available / 1024)) MiB." >&2
+    return 1
+  fi
+}
+
 warn_if_no_gpu() {
   if ! command -v nvidia-smi >/dev/null 2>&1 && ! command -v rocminfo >/dev/null 2>&1; then
     log_warn "Warnung: Keine GPU/VRAM-Erkennung verfügbar. GPU-lastige Profile können sehr langsam sein."

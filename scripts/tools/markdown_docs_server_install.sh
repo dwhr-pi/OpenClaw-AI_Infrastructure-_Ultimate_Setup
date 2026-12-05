@@ -3,6 +3,10 @@
 set -euo pipefail
 ROOT="$(cd "${BASH_SOURCE[0]%/*}/../.." && pwd)"
 if [[ "$#" == 1 && "$1" == --interactive ]]; then
+  if ! { : </dev/tty >/dev/tty; } 2>/dev/null; then
+    echo 'Markdown-Docs-Server: gefuehrte Einrichtung braucht ein Terminal. Im Terminal --interactive verwenden oder den CLI-Plan lesen.' >&2
+    exit 3
+  fi
   exec bash "$ROOT/scripts/markdown_docs_server_menu.sh" --action install
 fi
 APPLY=false

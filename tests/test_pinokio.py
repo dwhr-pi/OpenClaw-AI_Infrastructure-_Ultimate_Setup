@@ -93,7 +93,7 @@ class PinokioHandoff(unittest.TestCase):
             "pinokio_can_prompt() { return 0; }\n"
             "pinokio_open_download() { return 1; }\n"
             "pinokio_main install", "j\n")
-        self.assertEqual(result.returncode, 1)
+        self.assertEqual(result.returncode, 3)
 
     def test_explicit_browser_not_install(self):
         result = self.invoke("pinokio_open_download() { echo MOCK_BROWSER; }; pinokio_main --open-download")

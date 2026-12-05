@@ -135,7 +135,7 @@ PY
 }
 
 wx_resources() {
-  local mount="$WX_BASE" available
+  local mount="$WX_BASE"
   while [[ ! -d "$mount" ]]; do
     mount="${mount%/*}"
     [[ -n "$mount" ]] || mount=/
@@ -144,20 +144,12 @@ wx_resources() {
   source "$WX_ROOT/scripts/lib/resource_check.sh"
   if [[ "${WHISPERX_INSTALL_RUNTIME:-0}" == 1 ]]; then
     require_ram_mb 8192 || return 1
-    available="$(awk '/^MemAvailable:/ {print int($2/1024)}' /proc/meminfo)"
-    [[ "$available" =~ ^[0-9]+$ && "$available" -ge 4096 ]] || {
-      echo 'WhisperX Runtime: mindestens 4 GiB aktuell freien RAM schaffen.' >&2
-      return 1
-    }
+    require_available_ram_mb 4096 || return 1
     REQUIRE_WINDOWS_HOST_FREE_MB=20480 require_disk_mb 20480 "$mount"
     return $?
   fi
   require_ram_mb 1024 || return 1
-  available="$(awk '/^MemAvailable:/ {printf "%d\n", $2/1024}' /proc/meminfo)"
-  [[ "$available" =~ ^[0-9]+$ && "$available" -ge 512 ]] || {
-    echo 'WhisperX: mindestens 512 MiB aktuell verfuegbaren RAM freimachen; kein Swap-/WSL-Umbau.' >&2
-    return 1
-  }
+  require_available_ram_mb 512 || return 1
   REQUIRE_WINDOWS_HOST_FREE_MB=2048 require_disk_mb 2048 "$mount"
 }
 

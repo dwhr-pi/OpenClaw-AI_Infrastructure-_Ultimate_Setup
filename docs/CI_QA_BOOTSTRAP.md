@@ -32,7 +32,7 @@ Nur Quellenliste lesend anzeigen, ohne Installation:
 bash scripts/ci/install_qa_tools.sh --sources
 ```
 
-Referenzen: [Ubuntu sources.list](https://manpages.ubuntu.com/manpages/noble/man5/sources.list.5.html),
+Referenzen: [Ubuntu-Paketverwaltung und Paketquellen](https://ubuntu.com/server/docs/how-to/software/package-management/),
 [Ubuntu apt-get](https://manpages.ubuntu.com/manpages/noble/man8/apt-get.8.html).
 Offline-Tests verwenden Stubs fuer sudo/APT und installieren keine Pakete.
 Ein erfolgreicher echter Runner-Lauf nach Commit/Push ist weiterhin notwendig;

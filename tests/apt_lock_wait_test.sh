@@ -3,7 +3,7 @@ set -euo pipefail
 repo_dir="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 source "$repo_dir/scripts/lib/apt_lock_wait.sh"
 sudo() {
-  [[ "$1" == env && "$2" == LC_ALL=C && "$3" == apt-get && "$4" == -o ]]
+  [[ "$1" == env && "$2" == LC_ALL=C && "$3" == apt-get && "$4" == -o && "$6" == -o && "$7" == Dpkg::Use-Pty=0 ]] || return 99
   case "$scenario" in
     retry)
       if [[ "$5" == 'DPkg::Lock::Timeout=10' ]]; then

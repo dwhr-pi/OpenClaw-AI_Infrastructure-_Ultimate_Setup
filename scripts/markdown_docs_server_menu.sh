@@ -84,8 +84,12 @@ markdown_docs_action() {
       "$python" -I -B "$root/scripts/documentation_server/lifecycle.py" install
       ;;
     install | update)
+      local -a initial_commit=()
+      if commit="$(git -C "$root" rev-parse --verify HEAD 2>/dev/null)" && [[ "$commit" =~ ^[0-9a-f]{40}$ ]]; then
+        initial_commit=("$commit")
+      fi
       if commit="$(markdown_docs_dialog 13 94 --stdout --title 'Gepruefter GitHub-Quellstand' --cancel-label 'Abbrechen' \
-        --inputbox 'Vollstaendigen, bewusst geprueften Commit (40 kleine Hex-Zeichen) eingeben. Er muss bereits auf GitHub stehen und den Server enthalten. Enter ohne Wert bricht ab.')"; then
+        --inputbox 'Vorschlag: Commit dieses Setup-Checkouts. Mit Enter uebernehmen oder bearbeiten. Der Commit muss auf GitHub stehen. Download folgt erst nach separater Bestaetigung.' "${initial_commit[@]}")"; then
         :
       else
         rc=$?

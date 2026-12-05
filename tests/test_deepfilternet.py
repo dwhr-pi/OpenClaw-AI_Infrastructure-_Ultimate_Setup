@@ -26,7 +26,7 @@ class Registry(unittest.TestCase):
         for key in ('doc', 'install_script', 'update_script', 'uninstall_script', 'doctor_script'):
             self.assertTrue((ROOT / tool[key]).is_file())
         for token in ('cargo build --locked --release --jobs 1', 'default-model',
-                      'require_ram_mb 6144', '-ge 4096', 'require_disk_mb 8192',
+                      'require_ram_mb 6144', 'require_available_ram_mb 4096', 'require_disk_mb 8192',
                       'REQUIRE_WINDOWS_HOST_FREE_MB=8192', 'flock -n 9',
                       'timeout 15', 'sha256sum', 'GIT_TERMINAL_PROMPT=0'):
             self.assertIn(token, text)

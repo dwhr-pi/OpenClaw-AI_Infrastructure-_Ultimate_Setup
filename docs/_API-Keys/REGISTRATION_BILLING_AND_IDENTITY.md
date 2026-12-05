@@ -1,5 +1,13 @@
 # API-Schluessel erhalten: Freikontingente, Bezahlung und Identitaet
 
+**Nachpruefung 30.11.2026:** [Aktueller Quellenbericht](reviews/2026-11-30.md).
+Together bleibt paid-prepaid mit 15 USD Erstkauf vor der Key-Erstellung;
+neue Organisationen starten laut aktueller Dokumentation jedoch mit ZDR statt Promptablage.
+Bestehende Organisationseinstellungen wurden nicht eingesehen oder geaendert.
+Die aktuelle Mistral-Key-Anleitung bestaetigt die historische Aussage zur Kartenfreiheit
+nicht erneut ausdruecklich; Zahlungs-/Identitaetsanforderungen deshalb kontobezogen UB.
+Die datierten Tabellen unten bleiben Recherchehistorie, keine aktuelle Checkout-Zusage.
+
 **Aktualisierung 16.11.2026:** [Wochenbericht mit Primaerquellen](reviews/2026-11-16.md).
 Geminis regionale Datenregeln und die Paid-Services-Pflicht fuer an Nutzer im EWR, der Schweiz
 oder UK bereitgestellte API-Clients sind getrennt zu beachten. Kein automatischer Billing-Wechsel.

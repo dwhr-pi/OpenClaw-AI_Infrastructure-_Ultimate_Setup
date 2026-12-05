@@ -166,7 +166,7 @@ class GitopsContractTests(unittest.TestCase):
     def test_menu_planning_logs_planned_skipped_or_failed_without_installing(self):
         setup = (ROOT / 'setup_ultimate.sh').read_text(encoding='utf-8')
         functions = '\n'.join(re.search(r'^' + name + r'\(\) \{\n.*?^\}', setup, re.M | re.S).group()
-                              for name in ('plan_gitops_bootstrap_from_setup', 'install_tool'))
+                              for name in ('plan_gitops_bootstrap_from_setup', 'install_tool_attempt', 'install_tool'))
         for code, status in ((0, 'planned'), (3, 'skipped'), (1, 'failed')):
             # Nur extrahierte Funktionen und Mocks; kein komplettes Setup starten.
             command = '''set -euo pipefail

@@ -12,10 +12,28 @@ begin_measurement "tool_install_Actionlint" "Tool installieren: Actionlint"
 
 echo "Starte Installation von Actionlint aus GitHub-Quelle..."
 echo "Primaerquelle: $ACTIONLINT_REPO_URL"
-ensure_base_apt_packages git golang-go build-essential ca-certificates
+ensure_base_apt_packages git ca-certificates
 
-sudo mkdir -p "$(dirname "$ACTIONLINT_DIR")"
-sudo chown -R "$USER:$USER" "$(dirname "$ACTIONLINT_DIR")"
+export GOTOOLCHAIN=local GOENV=off GOWORK=off GOTELEMETRY=off
+go_bin="${ACTIONLINT_GO_BIN:-go}"
+go_version="$("$go_bin" version 2>/dev/null || true)"
+if [[ ! "$go_version" =~ ^go[[:space:]]version[[:space:]]go([0-9]+)\.([0-9]+)(\.[0-9]+)?[[:space:]]linux/ ]]; then
+  echo 'Actionlint braucht natives Linux-Go >= 1.25.0. ACTIONLINT_GO_BIN auf ein passendes Go setzen.' >&2
+  end_measurement failed
+  exit 1
+fi
+if ((BASH_REMATCH[1] < 1 || (BASH_REMATCH[1] == 1 && BASH_REMATCH[2] < 25))); then
+  echo "Actionlint braucht Go >= 1.25.0. Gefunden: $go_version. ACTIONLINT_GO_BIN auf ein passendes Go setzen." >&2
+  end_measurement failed
+  exit 1
+fi
+go_bin="$(command -v "$go_bin")"
+
+if [[ -L "$ACTIONLINT_DIR" || (-e "$ACTIONLINT_DIR" && ! -d "$ACTIONLINT_DIR") ]]; then
+  echo "Ungueltiger Actionlint-Projektpfad: $ACTIONLINT_DIR" >&2
+  end_measurement failed
+  exit 1
+fi
 
 if [ -d "$ACTIONLINT_DIR/.git" ]; then
   echo "Actionlint Repository existiert bereits unter $ACTIONLINT_DIR. Aktualisiere Repository..."
@@ -28,19 +46,21 @@ elif [ -e "$ACTIONLINT_DIR" ] && [ "$(find "$ACTIONLINT_DIR" -mindepth 1 -maxdep
   end_measurement "failed"
   exit 1
 else
-  rm -rf "$ACTIONLINT_DIR"
+  if [[ ! -d "$ACTIONLINT_DIR" ]]; then
+    sudo install -d -m 0755 -o "$(id -u)" -g "$(id -g)" -- "$ACTIONLINT_DIR"
+  fi
   git clone "$ACTIONLINT_REPO_URL" "$ACTIONLINT_DIR"
 fi
 
 cd "$ACTIONLINT_DIR"
 echo "Baue Actionlint CLI..."
-if ! go build -o actionlint ./cmd/actionlint; then
+if ! "$go_bin" build -o actionlint ./cmd/actionlint; then
   echo "Hinweis: ./cmd/actionlint konnte nicht gebaut werden, versuche Root-Package..."
-  go build -o actionlint .
+  "$go_bin" build -o actionlint .
 fi
 
 sudo install -m 0755 "$ACTIONLINT_DIR/actionlint" /usr/local/bin/actionlint
-actionlint --version || true
+/usr/local/bin/actionlint --version
 
 mark_tool_installed "Actionlint"
 end_measurement "success"

@@ -75,7 +75,7 @@ class QwenCodeBootstrapTests(unittest.TestCase):
 
     def test_resource_guards(self):
         helper = (ROOT / 'scripts/tools/helpers/qwen_code_common.sh').read_text()
-        self.assertIn('/^MemAvailable:/', helper)
+        self.assertIn('snapshot_available_ram_kib', helper)
         self.assertIn('--child-concurrency=1 --network-concurrency=4', helper)
         self.assertLess(helper.index('qwen_code_resources "$mount"'),
                         helper.index('qwen_code_prepare_runtime ||'))

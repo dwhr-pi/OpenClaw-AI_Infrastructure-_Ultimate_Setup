@@ -117,6 +117,25 @@ ACE_STEP_15_INSTALL_VENV_DEPS={policy} ac_prepare_python
                 self.assertEqual(r.returncode, expected, r.stderr)
                 self.assertEqual('MOCK_PACKAGE_INSTALL' in r.stdout, called)
 
+    def test_python_selection_prefers_compatible_system_python(self):
+        for candidate in ('python3', 'python3.11'):
+            with self.subTest(candidate=candidate):
+                result = self.shell(f'''
+unset ACE_STEP_15_PYTHON_BIN
+ac_python_core_ok() {{ [[ "$AC_PYTHON" == {candidate} ]]; }}
+ACE_STEP_15_BUILD_PYTHON=0 ac_select_python
+test "$AC_PYTHON" = {candidate}
+''')
+                self.assertEqual(result.returncode, 0, result.stderr)
+
+    def test_invalid_explicit_python_never_falls_back(self):
+        result = self.shell('''
+ac_python_core_ok() { [[ "$AC_PYTHON" == python3 ]]; }
+ACE_STEP_15_BUILD_PYTHON=1 ac_select_python
+''')
+        self.assertEqual(result.returncode, 1, result.stderr)
+        self.assertIn('ACE_STEP_15_PYTHON_BIN', result.stderr)
+
     def test_read_only_actions_never_prepare_dependencies(self):
         for action, expected in (('--dry-run', 0), ('status', 0), ('doctor', 1)):
             with self.subTest(action=action):

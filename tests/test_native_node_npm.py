@@ -38,6 +38,7 @@ class NodeNpmTests(unittest.TestCase):
         return "v" + helper.node.NODE if Path(args[0]).name == "node" else helper.NPM
 
     def unpack(self, archive, payload, arch):
+        archive.write_bytes(b"archive fixture")
         (payload / "node").write_bytes(b"node fixture")
         (payload / "npm").write_bytes(b"npm fixture")
 
@@ -110,7 +111,7 @@ class NodeNpmTests(unittest.TestCase):
                  patch.object(helper.common, "run", return_value="wrong"), redirect_stdout(io.StringIO()):
                 with self.assertRaises(ValueError):
                     helper.prepare(self.base, self.spec, True)
-            self.assertEqual(list(self.base.iterdir()), [])
+            self.assertEqual(list((self.base / "toolchain").iterdir()), [])
 
     def test_low_disk_never_downloads(self):
         with patch.object(helper.releases, "reserve", side_effect=ValueError("Speicherplatzmangel")), \

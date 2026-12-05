@@ -63,7 +63,7 @@ install_scaffold_tool() {
     sudo apt-get update
     local -a packages
     read -r -a packages <<<"${TOOL_APT_PACKAGES//$'\n'/ }"
-    sudo apt-get install -y "${packages[@]}"
+    sudo apt-get -o Dpkg::Use-Pty=0 install -y "${packages[@]}"
   fi
 
   sudo mkdir -p "$TOOL_DIR"

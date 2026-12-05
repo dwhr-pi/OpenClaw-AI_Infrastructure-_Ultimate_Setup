@@ -46,6 +46,9 @@ class ControllerTests(unittest.TestCase):
     def fake_compile(self, args, cwd, env, **kwargs):
         self.assertNotIn('KUBECONFIG', env)
         self.assertEqual(env['GOTOOLCHAIN'], 'local')
+        if args[1:] == ['mod', 'verify']:
+            self.assertEqual(kwargs, {'timeout': 900, 'label': 'Controller-Modulpruefung'})
+            return
         self.assertIn('-mod=readonly', args)
         self.assertIn('-buildvcs=true', args)
         Path(args[args.index('-o') + 1]).write_bytes(b'fixture-not-an-executable')
@@ -161,8 +164,9 @@ class ControllerTests(unittest.TestCase):
     def test_build_creates_binaries_locks_static_files_and_honest_receipts(self):
         recipe = self.fixture_recipe()
         a, b, c, d = self.build_patches(recipe)
-        with a, b, c as capture, d:
+        with a, b, c as capture, d as run:
             entries = controllers.build(self.source, self.prefix, self.spec, {'KUBECONFIG': '/secret'})
+        self.assertEqual(run.call_args.args[0], ['/checked/go', 'mod', 'verify'])
         self.assertIn('bin/gatekeeper', entries)
         self.assertIn('share/upstream/deploy/gatekeeper.yaml', entries)
         self.assertTrue(all((self.prefix / name).is_file() for name in entries))

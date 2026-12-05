@@ -6,8 +6,15 @@ qwen_desktop_open_download() {
   # Fixed official URL only; never execute a downloaded installer.
   if [[ -n "${WSL_DISTRO_NAME:-}" || "${OSTYPE:-}" == msys* || "${OSTYPE:-}" == cygwin* ]] ||
     grep -qi microsoft /proc/version 2>/dev/null; then
+    if command -v wslview >/dev/null 2>&1; then
+      wslview "$QWEN_DESKTOP_DOWNLOAD_URL" && return 0
+    fi
+    local windows_powershell=/mnt/c/Windows/System32/WindowsPowerShell/v1.0/powershell.exe
     if command -v powershell.exe >/dev/null 2>&1; then
-      powershell.exe -NoProfile -NonInteractive -Command \
+      windows_powershell=powershell.exe
+    fi
+    if command -v "$windows_powershell" >/dev/null 2>&1; then
+      "$windows_powershell" -NoProfile -NonInteractive -Command \
         "Start-Process 'https://github.com/QwenLM/qwen-code/releases/tag/desktop-latest'" && return 0
     fi
     if command -v cmd.exe >/dev/null 2>&1; then
@@ -28,7 +35,7 @@ qwen_desktop_offer_download() {
     printf 'Offizielle Windows-Downloadseite jetzt im Browser oeffnen? [(j)a/(N)ein]: ' >&2
     if IFS= read -r answer; then
       case "$answer" in
-        j | J | ja | Ja | JA) qwen_desktop_open_download || return 1 ;;
+        j | J | ja | Ja | JA) qwen_desktop_open_download || return 3 ;;
       esac
     fi
   else
@@ -67,7 +74,7 @@ qwen_desktop_main() {
       ;;
     install | update)
       printf '%s\n' 'Qwen Code Desktop wird nativ unter Windows manuell installiert, nicht in WSL.' "Download: $QWEN_DESKTOP_DOWNLOAD_URL" 'Anleitung: docs/tools/qwen-desktop-windows.md' >&2
-      qwen_desktop_offer_download || return 1
+      qwen_desktop_offer_download || return $?
       qwen_desktop_wait_for_user
       ;;
     *)

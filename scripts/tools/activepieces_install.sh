@@ -23,42 +23,29 @@ ACTIVEPIECES_REPO_URL="${ACTIVEPIECES_REPO_URL:-https://github.com/activepieces/
 echo -e "${BLUE}Starte Installation von Activepieces...${NC}"
 echo -e "${YELLOW}Primaerquelle: ${ACTIVEPIECES_REPO_URL}${NC}"
 
-if command -v apt-get >/dev/null 2>&1; then
-  sudo apt-get update
-  sudo apt-get install -y git ca-certificates curl build-essential unzip
+# Keep the selected Node toolchain local to this installer.
+if [[ -n "${ACTIVEPIECES_NODE_BIN_DIR:-}" ]]; then
+  case "$ACTIVEPIECES_NODE_BIN_DIR" in
+    /*) export PATH="$ACTIVEPIECES_NODE_BIN_DIR:$PATH" ;;
+    *)
+      echo 'ACTIVEPIECES_NODE_BIN_DIR muss ein absoluter Pfad sein.' >&2
+      exit 1
+      ;;
+  esac
+  if [[ ! -x "$ACTIVEPIECES_NODE_BIN_DIR/node" ]]; then
+    echo 'Im angegebenen Verzeichnis fehlt ein ausfuehrbares node.' >&2
+    exit 1
+  fi
+fi
+if ! node -e 'process.exit(process.platform === "linux" && Number(process.versions.node.split(".")[0]) >= 22 ? 0 : 1)' 2>/dev/null; then
+  echo 'Activepieces braucht natives Linux-Node.js >=22. Separat bereitstellen und ACTIVEPIECES_NODE_BIN_DIR auf dessen bin-Verzeichnis setzen.' >&2
+  exit 1
 fi
 
-ensure_node22_for_activepieces() {
-  local node_major=""
-
-  if command -v node >/dev/null 2>&1; then
-    node_major="$(node -p 'process.versions.node.split(".")[0]' 2>/dev/null || true)"
-  fi
-
-  if [ -n "$node_major" ] && [ "$node_major" -ge 22 ] 2>/dev/null; then
-    return 0
-  fi
-
-  echo -e "${YELLOW}Activepieces benoetigt fuer native Abhaengigkeiten eine moderne Node/V8-Toolchain. Gefunden: Node ${node_major:-nicht vorhanden}. Installiere Node.js 22 als System-Build-Abhaengigkeit.${NC}"
-  echo -e "${YELLOW}Hinweis: Activepieces selbst bleibt GitHub-Quelle; Node.js ist hier notwendige Runtime-/Build-Basis.${NC}"
-
-  if ! command -v apt-get >/dev/null 2>&1; then
-    echo -e "${RED}Fehler: apt-get fehlt. Bitte Node.js 22 manuell bereitstellen.${NC}"
-    return 1
-  fi
-
-  curl -fsSL https://deb.nodesource.com/setup_22.x | sudo -E bash -
-  sudo apt-get install -y nodejs
-  hash -r 2>/dev/null || true
-
-  node_major="$(node -p 'process.versions.node.split(".")[0]' 2>/dev/null || true)"
-  if [ -z "$node_major" ] || [ "$node_major" -lt 22 ] 2>/dev/null; then
-    echo -e "${RED}Fehler: Node.js 22 konnte nicht bereitgestellt werden. Aktuell: $(node --version 2>/dev/null || echo fehlt)${NC}"
-    return 1
-  fi
-}
-
-ensure_node22_for_activepieces || exit 1
+if command -v apt-get >/dev/null 2>&1; then
+  sudo apt-get update &&
+    sudo apt-get -o Dpkg::Use-Pty=0 install -y git ca-certificates curl build-essential unzip || exit 1
+fi
 
 install_bun_from_github() {
   local arch
@@ -99,42 +86,22 @@ if ! command -v bun >/dev/null 2>&1; then
   }
 fi
 
-clone_activepieces() {
-  rm -rf "$ACTIVEPIECES_DIR"
-  echo -e "${BLUE}Klone Activepieces in $ACTIVEPIECES_DIR...${NC}"
-  if git clone --depth 1 --filter=blob:none "$ACTIVEPIECES_REPO_URL" "$ACTIVEPIECES_DIR"; then
-    return 0
-  fi
-
-  echo -e "${YELLOW}Erster Clone-Versuch fehlgeschlagen. Versuche erneut mit HTTP/1.1 gegen HTTP/2-Abbrueche...${NC}"
-  rm -rf "$ACTIVEPIECES_DIR"
-  git -c http.version=HTTP/1.1 clone --depth 1 --filter=blob:none "$ACTIVEPIECES_REPO_URL" "$ACTIVEPIECES_DIR"
-}
-
-# 1. Activepieces aus GitHub klonen
-sudo mkdir -p "$(dirname "$ACTIVEPIECES_DIR")"
-sudo chown -R "$USER:$USER" "$(dirname "$ACTIVEPIECES_DIR")"
-
-if [ -d "$ACTIVEPIECES_DIR/.git" ]; then
-  echo -e "${YELLOW}Activepieces Verzeichnis $ACTIVEPIECES_DIR existiert bereits. Aktualisiere Repository...${NC}"
-  if ! git -C "$ACTIVEPIECES_DIR" pull --ff-only; then
-    echo -e "${RED}Fehler: Activepieces Repository konnte nicht aktualisiert werden.${NC}"
-    echo -e "${YELLOW}Bitte lokale Aenderungen pruefen oder Activepieces deinstallieren und neu installieren.${NC}"
-    exit 1
-  fi
-elif [ -e "$ACTIVEPIECES_DIR" ]; then
-  echo -e "${YELLOW}Vorhandenes Activepieces-Verzeichnis ist kein vollstaendiger Git-Clone. Raeume unvollstaendige Installation auf...${NC}"
-  clone_activepieces || {
-    echo -e "${RED}Fehler: GitHub-Clone von Activepieces ist fehlgeschlagen.${NC}"
-    rm -rf "$ACTIVEPIECES_DIR"
-    exit 1
-  }
+if [[ -L "$ACTIVEPIECES_DIR" ]]; then
+  echo "Ungueltiger Activepieces-Projektpfad: $ACTIVEPIECES_DIR" >&2
+  exit 1
+fi
+if [[ -d "$ACTIVEPIECES_DIR/.git" ]]; then
+  echo "Aktualisiere vorhandenen Activepieces-Checkout: $ACTIVEPIECES_DIR"
+  git -C "$ACTIVEPIECES_DIR" pull --ff-only || exit 1
+elif [[ -e "$ACTIVEPIECES_DIR" ]]; then
+  echo "Belegtes Activepieces-Ziel ohne Git-Checkout: $ACTIVEPIECES_DIR" >&2
+  exit 1
 else
-  clone_activepieces || {
-    echo -e "${RED}Fehler: GitHub-Clone von Activepieces ist fehlgeschlagen.${NC}"
-    rm -rf "$ACTIVEPIECES_DIR"
+  sudo install -d -m 0755 -o "$(id -u)" -g "$(id -g)" -- "$ACTIVEPIECES_DIR" || exit 1
+  if ! git -c http.version=HTTP/1.1 clone --depth 1 --filter=blob:none -- "$ACTIVEPIECES_REPO_URL" "$ACTIVEPIECES_DIR"; then
+    rmdir -- "$ACTIVEPIECES_DIR" 2>/dev/null || true
     exit 1
-  }
+  fi
 fi
 
 cd "$ACTIVEPIECES_DIR" || exit 1

@@ -115,7 +115,7 @@ qwen_desktop_can_prompt() { return 0; }
 qwen_desktop_open_download() { return 1; }
 qwen_desktop_main install <<< $'j\\n\\nj'
 ''')
-        self.assertEqual(result.returncode, 1, result.stderr)
+        self.assertEqual(result.returncode, 3, result.stderr)
         self.assertNotIn('vom Benutzer bestaetigt', result.stderr)
 
     def test_menu_manual_completion_not_registered_as_verified(self):

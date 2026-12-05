@@ -133,7 +133,7 @@ test -z "$ACTIVE_OPERATION_LOG_FILE"
 
     def test_begin_creates_log_before_preflight_and_runner_does_not_truncate(self):
         self.assertIn('start_operation_log', function('begin_operation_measurement'))
-        install = function('install_tool')
+        install = function('install_tool_attempt')
         self.assertLess(install.index('begin_operation_measurement'), install.index('capture_operation_output preflight_tool_install_storage'))
         self.assertIn('capture_operation_output bash', function('run_bash_script'))
 
