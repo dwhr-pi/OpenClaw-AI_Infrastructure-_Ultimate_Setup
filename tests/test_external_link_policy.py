@@ -463,7 +463,7 @@ class ExternalLinkPolicyTests(unittest.TestCase):
         self.assertNotIn(ref['original_url'], PROBE.markdown_urls(text))
         self.assertIn('`' + ref['replacement_url'] + '`', text)
         self.assertNotIn(ref['replacement_url'], PROBE.markdown_urls(text))
-        self.assertIn('https://docs.mistral.ai/resources/release-note/2024-07-18-mistral-nemo-release',
+        self.assertIn('https://docs.mistral.ai/resources/release-notes/2024-07-18-mistral-nemo-release',
                       PROBE.markdown_urls(text))
         self.assertIn('`open-mistral-nemo-2407`', text)
         self.assertIn('deprecated', text)

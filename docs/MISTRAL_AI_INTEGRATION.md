@@ -142,7 +142,7 @@ Als einfache Staffelung:
 - `https://docs.mistral.ai/getting-started/models/weights/` (historische Quelle; Abruf 404, nicht
   als aktueller Beleg verifiziert); [Primaerquelle](https://docs.mistral.ai/models)
 - [Mistral 7B](https://docs.mistral.ai/models/model-cards/mistral-7b-0-1)
-- [Mistral NeMo 12B – offizieller Release-Hinweis](https://docs.mistral.ai/resources/release-note/2024-07-18-mistral-nemo-release)
+- [Mistral NeMo 12B – offizieller Release-Hinweis](https://docs.mistral.ai/resources/release-notes/2024-07-18-mistral-nemo-release)
 - [Ollama: mistral](https://ollama.com/library/mistral)
 - [Ollama: mixtral](https://ollama.com/library/mixtral)
 - [Ollama: codestral](https://ollama.com/library/codestral)
