@@ -14,6 +14,7 @@ import sys
 import tempfile
 
 import gap_tools as common
+from find_skills import require_available_ram
 import native_github_adapters as adapters
 import native_build_deps as build_deps
 import native_go
@@ -174,12 +175,8 @@ def preflight(outer, spec, install_build_deps=False):
     acknowledgement = spec["recipe"].get("eol_ack")
     if acknowledgement and os.environ.get(acknowledgement) != "1":
         raise ValueError("EOL-Archivbuild nicht freigegeben. " + acknowledgement + "=1 nur nach Lesen der Migrationsdokumentation setzen.")
-    info = Path("/proc/meminfo")
-    if info.is_file():
-        memory = dict(line.split(":", 1) for line in info.read_text().splitlines())
-        minimum = spec["recipe"].get("ram_mb", 4096 if spec["recipe"]["disk_mb"] >= 16384 else 2048)
-        if int(memory["MemAvailable"].split()[0]) < minimum * 1024:
-            raise ValueError("Zu wenig verfuegbarer RAM: mindestens " + str(minimum) + " MiB fuer diesen Build.")
+    minimum = spec["recipe"].get("ram_mb", 4096 if spec["recipe"]["disk_mb"] >= 16384 else 2048)
+    require_available_ram(minimum)
     backend = candidate_backend(spec)
     if backend is not None:
         backend.preflight(outer, spec, approved=install_build_deps)

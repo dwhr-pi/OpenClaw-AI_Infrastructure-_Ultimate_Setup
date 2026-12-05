@@ -194,6 +194,22 @@ def fetch(base):
     return source
 
 
+def require_available_ram(minimum_mb):
+    memory = Path("/proc/meminfo")
+    if not memory.is_file():
+        if sys.platform == "linux":
+            raise ValueError("RAM-Reserve nicht messbar: /proc/meminfo fehlt.")
+        return
+    fields = dict(line.split(":", 1) for line in memory.read_text().splitlines() if ":" in line)
+    # Free pages alone form a conservative lower bound on older or filtered kernels.
+    value = fields.get("MemAvailable", fields.get("MemFree", ""))
+    match = re.fullmatch(r"\s*(\d+)\s+kB\s*", value)
+    if not match:
+        raise ValueError("RAM-Reserve nicht messbar: MemAvailable oder MemFree in /proc/meminfo pruefen.")
+    if int(match[1]) < minimum_mb * 1024:
+        raise ValueError(f"Zu wenig verfuegbarer RAM: mindestens {minimum_mb} MiB Reserve erforderlich.")
+
+
 def resources(base, target):
     for location in (base, target):
         while not location.exists():
@@ -202,16 +218,7 @@ def resources(base, target):
         print("Freie Disk vor Start (MiB):", free // 1024**2)
         if free < 256 * 1024**2:
             raise ValueError("Speicherplatzmangel: mindestens 256 MiB Reserve erforderlich.")
-    memory = Path("/proc/meminfo")
-    if memory.is_file():
-        fields = dict(line.split(":", 1) for line in memory.read_text().splitlines() if ":" in line)
-        # Free pages alone form a conservative lower bound on older or filtered kernels.
-        value = fields.get("MemAvailable", fields.get("MemFree", ""))
-        match = re.fullmatch(r"\s*(\d+)\s+kB\s*", value)
-        if not match:
-            raise ValueError("RAM-Reserve nicht messbar: MemAvailable oder MemFree in /proc/meminfo pruefen.")
-        if int(match[1]) < 256 * 1024:
-            raise ValueError("Zu wenig verfuegbarer RAM: mindestens 256 MiB Reserve.")
+    require_available_ram(256)
     if os.environ.get("WSL_DISTRO_NAME") and Path("/mnt/c").is_dir():
         free = shutil.disk_usage("/mnt/c").free
         print("Freier Windows-Host-Speicher C: (MiB):", free // 1024**2)
