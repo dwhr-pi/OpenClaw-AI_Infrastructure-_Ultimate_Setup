@@ -33,7 +33,8 @@ def prepare(base, approved=False):
 def build(runtime, env):
     import native_uv
     uv = native_uv.select(runtime.parent, uv_spec())
-    env.update(UV_NO_CONFIG='1', UV_PYTHON_DOWNLOADS='never', UV_ONLY_BINARY=':all:')
+    env.update(UV_NO_CONFIG='1', UV_PYTHON_DOWNLOADS='never', UV_ONLY_BINARY=':all:',
+               UV_CONCURRENT_DOWNLOADS='1', UV_CONCURRENT_INSTALLS='1')
     requirements = checked(runtime / 'servers/time/requirements.txt')
     if not requirements.is_file() or not checked(runtime / 'servers/time/main.py').is_file():
         raise ValueError('Gepinnter Zeitserver unvollstaendig; keine Ersatzquelle.')
