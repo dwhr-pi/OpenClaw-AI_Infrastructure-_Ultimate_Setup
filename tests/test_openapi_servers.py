@@ -65,6 +65,8 @@ class OpenAPIServersTests(unittest.TestCase):
             self.assertIn('--only-binary', commands[2])
             self.assertIn('time-requirements.lock', entries)
             self.assertEqual(env['UV_PYTHON_DOWNLOADS'], 'never')
+            self.assertEqual(env['UV_CONCURRENT_DOWNLOADS'], '1')
+            self.assertEqual(env['UV_CONCURRENT_INSTALLS'], '1')
             self.assertNotIn('bearer_token', (runtime / 'openapi_time_guard.py').read_text().split("if __name__", 1)[-1])
             self.assertFalse((runtime.parent / 'config').exists())
 

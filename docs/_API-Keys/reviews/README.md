@@ -5,6 +5,7 @@ oeffentlichen Angaben am Prueftag, keine eigene Accountfreigabe oder erfolgreich
 
 | Datum      | Bericht                                                                                                     |
 | ---------- | ----------------------------------------------------------------------------------------------------------- |
+| 2026-11-30 | [Wochenpruefung: Together-ZDR, Mistral-Grenzen und Gemini-Preistermin](2026-11-30.md) |
 | 2026-11-16 | [Wochenpruefung: regionale Nutzung, Anbieter und Originalquellen](2026-11-16.md) |
 | 2026-11-09 | [Wochenpruefung: Datenverwendung und Cloud-Kosten](2026-11-09.md) |
 | 2026-11-02 | [Wochenpruefung: Cloud-Kosten, Lizenzkorrektur und Quellen](2026-11-02.md) |

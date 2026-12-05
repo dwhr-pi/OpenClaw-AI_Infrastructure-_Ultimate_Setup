@@ -239,8 +239,8 @@ def main():
     parser.add_argument('--source-commit')
     parser.add_argument('--port', type=int, default=8765)
     args = parser.parse_args()
-    if sys.version_info < (3, 11):
-        parser.error('Python >=3.11 erforderlich')
+    if sys.version_info < (3, 10):
+        parser.error('Python >=3.10 erforderlich')
     if args.action in {'install', 'update', 'uninstall', 'serve'} and not args.apply:
         print(json.dumps(dict(action=args.action, apply=False, source=UPSTREAM, docker=False, automatic_start=False)))
         return

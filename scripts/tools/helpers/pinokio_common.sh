@@ -9,8 +9,15 @@ pinokio_open_download() {
   # Only the fixed release page is opened; no downloaded executable is run.
   if [[ -n "${WSL_DISTRO_NAME:-}" || "${OSTYPE:-}" == msys* || "${OSTYPE:-}" == cygwin* ]] ||
     grep -qi microsoft /proc/version 2>/dev/null; then
+    if command -v wslview >/dev/null 2>&1; then
+      wslview "$PINOKIO_DOWNLOAD_URL" && return 0
+    fi
+    local windows_powershell=/mnt/c/Windows/System32/WindowsPowerShell/v1.0/powershell.exe
     if command -v powershell.exe >/dev/null 2>&1; then
-      powershell.exe -NoProfile -NonInteractive -Command \
+      windows_powershell=powershell.exe
+    fi
+    if command -v "$windows_powershell" >/dev/null 2>&1; then
+      "$windows_powershell" -NoProfile -NonInteractive -Command \
         "Start-Process 'https://github.com/pinokiocomputer/pinokio/releases/tag/v8.2.0'" && return 0
     fi
     if command -v cmd.exe >/dev/null 2>&1; then
@@ -50,7 +57,7 @@ pinokio_main() {
       IFS= read -r answer || return 3
       answer=${answer%$'\r'}
       case "$answer" in
-        j | J | ja | Ja | JA) pinokio_open_download || return 1 ;;
+        j | J | ja | Ja | JA) pinokio_open_download || return 3 ;;
         *) echo 'Kein Browser geoeffnet; Download ueber den obigen Link moeglich.' >&2 ;;
       esac
       echo 'Setup pausiert: passendes Desktop-Paket herunterladen, pruefen und manuell installieren.' >&2

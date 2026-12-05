@@ -41,7 +41,15 @@ available_mb_for_path() {
 }
 
 available_ram_mb() {
-  awk '/MemAvailable:/ {print int($2 / 1024)}' /proc/meminfo 2>/dev/null || echo 0
+  awk '
+    $1 == "MemAvailable:" { available = $2; found = 1 }
+    $1 == "MemFree:" { free = $2 }
+    END {
+      value = found ? available : free
+      if (value !~ /^[0-9]+$/) exit 1
+      print int(value / 1024)
+    }
+  ' /proc/meminfo
 }
 
 is_wsl2() {
@@ -95,7 +103,10 @@ preflight_flowise_resources() {
   local ram_mb
 
   linux_disk_mb="$(available_mb_for_path /)"
-  ram_mb="$(available_ram_mb)"
+  ram_mb="$(available_ram_mb)" || {
+    echo 'Flowise: RAM-Reserve nicht messbar; /proc/meminfo pruefen.' >&2
+    return 1
+  }
   echo -e "${YELLOW}Flowise Preflight: Linux-/WSL-Speicher frei: ${linux_disk_mb:-0} MB, RAM verfuegbar: ${ram_mb:-0} MB.${NC}"
   require_min_mb "Linux-/WSL-Speicher" "${linux_disk_mb:-0}" "$FLOWISE_MIN_LINUX_DISK_MB"
   require_min_mb "RAM" "${ram_mb:-0}" "$FLOWISE_MIN_RAM_MB"

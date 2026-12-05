@@ -37,7 +37,7 @@ class Contract(unittest.TestCase):
             self.assertTrue((ROOT / tool[field]).is_file(), field)
         for required in ("MO_VERSION=0.2.13", "--no-deps",
                          '"$MO_SOURCE"', "flock -n 9", "require_ram_mb 1024",
-                         "require_disk_mb 2048", "-ge 512", "direct_url.json",
+                         "require_disk_mb 2048", "require_available_ram_mb 512", "direct_url.json",
                          "sys.prefix != sys.base_prefix", "unset HF_TOKEN HUGGING_FACE_HUB_TOKEN"):
             self.assertIn(required, text)
         for forbidden in ("import moshi", "generate_videos(", "files.upload(",

@@ -13,7 +13,7 @@ run_apt_with_lock_wait() {
   while true; do
     remaining=$((wait_seconds - (SECONDS - started)))
     ((remaining >= 0)) || remaining=0
-    if sudo env LC_ALL=C apt-get -o "DPkg::Lock::Timeout=$remaining" "$@" 2>&1 | tee "$log_file"; then
+    if sudo env LC_ALL=C apt-get -o "DPkg::Lock::Timeout=$remaining" -o Dpkg::Use-Pty=0 "$@" 2>&1 | tee "$log_file"; then
       apt_rc=${PIPESTATUS[0]}
     else
       apt_rc=${PIPESTATUS[0]}

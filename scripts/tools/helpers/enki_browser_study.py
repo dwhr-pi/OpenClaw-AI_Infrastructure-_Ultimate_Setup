@@ -10,6 +10,7 @@ import subprocess
 import sys
 from urllib.parse import urlsplit
 
+from find_skills import require_available_ram
 import gap_tools as common
 import native_build_process as process
 from browseros_study import digest
@@ -45,9 +46,7 @@ def preflight(base, accepted):
         raise ValueError('Enki-Paketbuild derzeit nur Linux/WSL x86_64 oder natives Windows x64.')
     common.reserve(base, {'reserve_mb': 8192})
     if system == 'Linux':
-        memory = dict(line.split(':', 1) for line in Path('/proc/meminfo').read_text().splitlines())
-        if int(memory['MemAvailable'].split()[0]) < 4 * 1024**2:
-            raise ValueError('Enki-Paketbuild: mindestens 4 GiB verfuegbarer RAM erforderlich.')
+        require_available_ram(4096)
         for name in ('tar', 'xz', 'unzip'):
             common.executable(name)
     else:

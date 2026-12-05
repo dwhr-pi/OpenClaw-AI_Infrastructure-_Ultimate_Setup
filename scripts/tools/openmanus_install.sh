@@ -23,7 +23,8 @@ OPENMANUS_MIN_FREE_GB="${OPENMANUS_MIN_FREE_GB:-12}"
 OPENMANUS_RECOMMENDED_FREE_GB="${OPENMANUS_RECOMMENDED_FREE_GB:-25}"
 OPENMANUS_INSTALL_FLASH_ATTN="${OPENMANUS_INSTALL_FLASH_ATTN:-0}"
 OPENMANUS_SKIP_TORCH="${OPENMANUS_SKIP_TORCH:-0}"
-OPENMANUS_APT_PACKAGES="${OPENMANUS_APT_PACKAGES:-git python3 python3-venv python3.12-venv python3-pip python3-dev build-essential}"
+OPENMANUS_PYTHON_BIN="${OPENMANUS_PYTHON_BIN:-python3}"
+OPENMANUS_APT_PACKAGES="${OPENMANUS_APT_PACKAGES:-git python3 python3-venv python3-pip python3-dev build-essential}"
 
 get_free_gb_for_path() {
   local path_to_check="${1:-/opt}"
@@ -118,7 +119,7 @@ ensure_openmanus_system_dependencies() {
 
   echo -e "${BLUE}Installiere fehlende OpenManus-Systemabhaengigkeiten: ${missing_packages[*]}${NC}"
   sudo apt-get update
-  sudo apt-get install -y "${missing_packages[@]}"
+  sudo apt-get -o Dpkg::Use-Pty=0 install -y "${missing_packages[@]}"
 }
 
 echo -e "${BLUE}Starte Installation von OpenManus...${NC}"
@@ -134,6 +135,10 @@ if [ -n "${FREE_GB_BEFORE:-}" ] && [ "$FREE_GB_BEFORE" -lt "$OPENMANUS_RECOMMEND
 fi
 
 ensure_openmanus_system_dependencies
+if ! "$OPENMANUS_PYTHON_BIN" -I -B -c 'import ssl, venv, ensurepip' 2>/dev/null; then
+  echo 'OpenManus braucht Python mit SSL, venv und ensurepip. Vorhandenen Interpreter mit OPENMANUS_PYTHON_BIN angeben.' >&2
+  exit 1
+fi
 
 # 1. OpenManus aus GitHub klonen
 if [ -d "$OPENMANUS_DIR" ]; then
@@ -150,11 +155,16 @@ fi
 
 # 2. Python-Abhängigkeiten installieren
 echo -e "${BLUE}Installiere Python-Abhängigkeiten für OpenManus...${NC}"
-if [ -d venv ] && [ ! -f venv/bin/activate ]; then
-  echo -e "${YELLOW}Unvollständige OpenManus-venv gefunden. Entferne defekte venv und erstelle sie neu.${NC}"
-  rm -rf venv
+if [[ -L venv || (-e venv && ! -f venv/bin/activate) ]]; then
+  echo "OpenManus-venv ist unvollstaendig oder ein Symlink. Vorhandene Daten separat pruefen: $OPENMANUS_DIR/venv" >&2
+  exit 1
 fi
-python3 -m venv venv
+python_version="$("$OPENMANUS_PYTHON_BIN" -I -B -c 'import sys; print("%d.%d" % sys.version_info[:2])')"
+if [[ -e venv ]] && [[ "$(venv/bin/python -I -B -c 'import sys; print("%d.%d" % sys.version_info[:2])')" != "$python_version" ]]; then
+  echo "OpenManus-venv nutzt eine andere Python-Version. Vorhandene Umgebung separat sichern: $OPENMANUS_DIR/venv" >&2
+  exit 1
+fi
+"$OPENMANUS_PYTHON_BIN" -m venv venv
 # Generated virtualenv activation script, absent from the checkout.
 # shellcheck source=/dev/null
 source venv/bin/activate

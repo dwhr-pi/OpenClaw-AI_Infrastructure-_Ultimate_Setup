@@ -54,6 +54,15 @@ case "$CLAWBAKE_DATABASE_ENGINE" in
     ;;
 esac
 
+if [[ "$CLAWBAKE_SKIP_BUILD" != true ]]; then
+  source "$SCRIPT_DIR/helpers/linux_go_path.sh"
+  require_linux_go 25 || exit 1
+  command -v make >/dev/null || {
+    echo 'make fehlt.' >&2
+    exit 1
+  }
+fi
+
 if ! git ls-remote "$CLAWBAKE_REPO_URL" HEAD >/dev/null 2>&1; then
   echo -e "${RED}Fehler: Clawbake Repository nicht erreichbar: ${CLAWBAKE_REPO_URL}${NC}"
   echo -e "${YELLOW}Setzen Sie bei Bedarf CLAWBAKE_REPO_URL auf die korrekte Git-URL und starten Sie das Skript erneut.${NC}"
@@ -93,21 +102,10 @@ fi
 echo -e "${BLUE}Clawbake Git-Stand:${NC}"
 git --no-pager log -1 --oneline || true
 
-# 2. Abhängigkeiten prüfen
-if ! command -v go >/dev/null 2>&1; then
-  echo -e "${RED}Fehler: Go ist nicht verfügbar. Clawbake benötigt laut Upstream Go 1.25+ für lokale Builds.${NC}"
-  echo -e "${YELLOW}Installieren Sie eine passende Go-Version oder nutzen Sie später den Helm/OCI-Deployment-Pfad aus der Clawbake-Doku.${NC}"
-  exit 1
-fi
-
-if ! command -v make >/dev/null 2>&1; then
-  echo -e "${RED}Fehler: make ist nicht verfügbar.${NC}"
-  exit 1
-fi
-
 # 3. Clawbake bauen
 if [ "$CLAWBAKE_SKIP_BUILD" = "true" ]; then
   echo -e "${YELLOW}CLAWBAKE_SKIP_BUILD=true gesetzt. Build wird uebersprungen; Repository ist vorbereitet.${NC}"
+  exit 0
 else
   echo -e "${BLUE}Baue Clawbake mit make build...${NC}"
   if ! make build; then

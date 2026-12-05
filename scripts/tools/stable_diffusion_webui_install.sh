@@ -9,6 +9,9 @@ SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 INSTALL_DIR="${INSTALL_DIR:-$(cd "$SCRIPT_DIR/../.." && pwd)}"
 TOOL_DIR="/opt/stable-diffusion-webui"
 REPO_URL="${STABLE_DIFFUSION_WEBUI_REPO_URL:-https://github.com/AUTOMATIC1111/stable-diffusion-webui.git}"
+# The WebUI maintainers document this mirror for v1.10.1.
+SD_WEBUI_STABILITY_MIRROR=https://github.com/w-e-w/stablediffusion.git
+SD_WEBUI_STABILITY_COMMIT=cf1d67a6fd5ea1aa600c4df58e5b47da45f6bdbf
 # shellcheck disable=SC1091
 source "$INSTALL_DIR/scripts/helpers/status_tracking.sh"
 # shellcheck source=helpers/simple_tool_common.sh
@@ -66,6 +69,7 @@ sd_webui_main() {
   log_info "Stable Diffusion WebUI Python: $python_bin"
   if [ "$mode" != install ]; then
     log_info 'Plan: kompatible venv, Upstream launch.py --exit; keine WebUI starten.'
+    log_info "Stable-Diffusion-Abhaengigkeit: $SD_WEBUI_STABILITY_MIRROR @ $SD_WEBUI_STABILITY_COMMIT"
     return 0
   fi
   AUTO_INSTALL_TOOL_BASE_DEPS=false begin_measurement tool_install_Stable_Diffusion_WebUI 'Stable Diffusion WebUI vorbereiten'
@@ -81,7 +85,13 @@ sd_webui_main() {
     end_measurement failed
     return 1
   fi
-  if ! (cd "$TOOL_DIR" && venv/bin/python launch.py --exit --skip-torch-cuda-test --no-download-sd-model --disable-all-extensions) ||
+  if ! (
+    cd "$TOOL_DIR" &&
+      STABLE_DIFFUSION_REPO="$SD_WEBUI_STABILITY_MIRROR" STABLE_DIFFUSION_COMMIT_HASH="$SD_WEBUI_STABILITY_COMMIT" \
+        GIT_TERMINAL_PROMPT=0 GIT_ASKPASS=/bin/false \
+        GIT_CONFIG_COUNT=1 GIT_CONFIG_KEY_0=credential.helper GIT_CONFIG_VALUE_0='' \
+        venv/bin/python launch.py --exit --skip-torch-cuda-test --no-download-sd-model --disable-all-extensions
+  ) ||
     ! "$TOOL_DIR/venv/bin/python" -c 'import torch, torchvision, PIL, tokenizers'; then
     log_error 'WebUI-Vorbereitung fehlgeschlagen; kein Erfolgsstatus. Python-, Wheel- und Downloadfehler im Log pruefen.'
     end_measurement failed
@@ -89,7 +99,7 @@ sd_webui_main() {
   fi
   mark_tool_installed Stable_Diffusion_WebUI
   end_measurement success
-  log_info "WebUI vorbereitet. Manueller Start: cd $TOOL_DIR && venv/bin/python launch.py --server-name 127.0.0.1 --no-download-sd-model"
+  log_info "WebUI vorbereitet. Manueller Start: cd $TOOL_DIR && STABLE_DIFFUSION_REPO=$SD_WEBUI_STABILITY_MIRROR STABLE_DIFFUSION_COMMIT_HASH=$SD_WEBUI_STABILITY_COMMIT GIT_TERMINAL_PROMPT=0 venv/bin/python launch.py --server-name 127.0.0.1 --no-download-sd-model"
 }
 
 if [[ "${BASH_SOURCE[0]}" == "$0" ]]; then

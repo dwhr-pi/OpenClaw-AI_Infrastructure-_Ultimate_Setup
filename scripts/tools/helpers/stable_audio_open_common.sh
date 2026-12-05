@@ -89,7 +89,7 @@ PY
 }
 
 sa_resources() {
-  local mount="$SA_BASE" available
+  local mount="$SA_BASE"
   while [[ ! -d "$mount" ]]; do
     mount="${mount%/*}"
     [[ -n "$mount" ]] || mount=/
@@ -97,11 +97,7 @@ sa_resources() {
   # shellcheck source=../../lib/resource_check.sh
   source "$SA_ROOT/scripts/lib/resource_check.sh"
   require_ram_mb 1024 || return 1
-  available="$(awk '/^MemAvailable:/ {printf "%d\n", $2/1024}' /proc/meminfo)"
-  [[ "$available" =~ ^[0-9]+$ && "$available" -ge 512 ]] || {
-    echo 'Stable Audio Open: mindestens 512 MiB aktuell verfuegbaren RAM freimachen; kein Swap-/WSL-Umbau.' >&2
-    return 1
-  }
+  require_available_ram_mb 512 || return 1
   REQUIRE_WINDOWS_HOST_FREE_MB=2048 require_disk_mb 2048 "$mount"
 }
 
@@ -115,12 +111,7 @@ sa_prepare_python() {
 sa_python_build_resources() {
   source "$SA_ROOT/scripts/lib/resource_check.sh"
   require_ram_mb 4096 || return 1
-  local available
-  available="$(awk '/^MemAvailable:/ {printf "%d\n", $2/1024}' /proc/meminfo)"
-  [[ "$available" =~ ^[0-9]+$ && "$available" -ge 2048 ]] || {
-    echo 'CPython-Build: mindestens 2048 MiB aktuell freien RAM freimachen.' >&2
-    return 1
-  }
+  require_available_ram_mb 2048 || return 1
   REQUIRE_WINDOWS_HOST_FREE_MB=8192 require_disk_mb 8192 "$SA_BASE"
 }
 

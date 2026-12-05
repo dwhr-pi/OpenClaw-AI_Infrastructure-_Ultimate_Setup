@@ -9,6 +9,10 @@ Produkt.
 
 ## Lizenzpruefung vom 21.10.2026
 
+Erneut geprueft am **30.11.2026**: [Originalquellen und Dateibaum](../_API-Keys/reviews/2026-11-30.md).
+Originallizenz weiterhin Commercial Terms; kein belegter vollstaendig baubarer Open-Source-Kern.
+Mehr Plugins/Dateien sind kein Nachweis eines freigegebenen Original-Agenten.
+
 Erneut geprueft am **16.11.2026**: [Originalquellen und Dateibaum](../_API-Keys/reviews/2026-11-16.md).
 Commercial Terms und fehlender Nachweis eines vollstaendig baubaren Agentenkerns bleiben bestehen.
 Plugins und `ant` wurden nicht als Original-Agent gewertet; kein Build oder Installer gestartet.

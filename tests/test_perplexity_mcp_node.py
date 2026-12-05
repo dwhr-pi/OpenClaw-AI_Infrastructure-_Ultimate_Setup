@@ -51,6 +51,8 @@ class PerplexityMcpNodeTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as directory:
             base = Path(directory)
             def unpack(archive, payload, arch):
+                self.assertEqual(archive.parent.parent, base / 'toolchain')
+                archive.write_bytes(b'archive fixture')
                 (payload / 'node').write_bytes(b'node fixture')
                 (payload / 'npm').write_bytes(b'npm fixture')
             def versions(args, cwd, env):

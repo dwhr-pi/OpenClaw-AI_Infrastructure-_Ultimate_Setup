@@ -461,7 +461,10 @@ class ExternalLinkPolicyTests(unittest.TestCase):
         text = (ROOT / 'docs/MISTRAL_AI_INTEGRATION.md').read_text(encoding='utf-8')
         self.assertIn('`' + ref['original_url'] + '`', text)
         self.assertNotIn(ref['original_url'], PROBE.markdown_urls(text))
-        self.assertIn(ref['replacement_url'], PROBE.markdown_urls(text))
+        self.assertIn('`' + ref['replacement_url'] + '`', text)
+        self.assertNotIn(ref['replacement_url'], PROBE.markdown_urls(text))
+        self.assertIn('https://docs.mistral.ai/resources/release-notes/2024-07-18-mistral-nemo-release',
+                      PROBE.markdown_urls(text))
         self.assertIn('`open-mistral-nemo-2407`', text)
         self.assertIn('deprecated', text)
         self.assertFalse(data['checker_changed'])

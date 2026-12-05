@@ -125,9 +125,10 @@ def select(base, spec, approved=False, allow_download=False):
     releases.reserve(base, {"reserve_mb": spec["recipe"]["disk_mb"] + 1024})
     url = "https://nodejs.org/dist/v" + node.NODE + "/node-v" + node.NODE + "-linux-" + arch + ".tar.gz"
     print("Node/npm-Download:", url, "Bytes:", size, "SHA256:", digest)
-    with tempfile.TemporaryDirectory(prefix="node-npm-bootstrap-", dir=base) as temporary:
+    slot.parent.mkdir(parents=True, exist_ok=True, mode=0o700)
+    with tempfile.TemporaryDirectory(prefix="node-npm-bootstrap-", dir=slot.parent) as temporary:
         stage = common.checked(Path(temporary))
-        payload = stage / "bundle/app"
+        payload = stage / "app"
         payload.mkdir(parents=True, mode=0o700)
         node.download_node(url, stage / "node.tar.gz", size, digest)
         unpack(stage / "node.tar.gz", payload, arch)
@@ -135,10 +136,10 @@ def select(base, spec, approved=False, allow_download=False):
                   "hashes": releases.inventory(payload)}
         verify(payload, record)
         (payload.parent / "ready.json").write_text(json.dumps(record), encoding="utf-8")
-        slot.parent.mkdir(parents=True, exist_ok=True, mode=0o700)
-        if slot.exists():
+        (stage / "node.tar.gz").unlink()
+        if slot.exists() or slot.is_symlink():
             raise ValueError("Node/npm-Ziel bereits belegt; kein Ueberschreiben.")
-        payload.parent.rename(slot)
+        stage.rename(slot)
     return str(app), str(app)
 
 

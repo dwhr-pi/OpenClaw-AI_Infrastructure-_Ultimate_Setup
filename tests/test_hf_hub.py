@@ -26,7 +26,7 @@ class Contract(unittest.TestCase):
         text = (ROOT / HELPER).read_text()
         self.assertIn('HFH_COMMIT=' + tool['source_commit'], text)
         for token in ('--only-binary=hf-xet "$HFH_SOURCE"',
-                      'require_ram_mb 1024', '-ge 512', 'require_disk_mb 2048',
+                      'require_ram_mb 1024', 'require_available_ram_mb 512', 'require_disk_mb 2048',
                       'REQUIRE_WINDOWS_HOST_FREE_MB=2048', 'HF_HUB_AUTO_VENV',
                       'af_prepare_venv', 'flock -n 9', 'pip --isolated check'):
             self.assertIn(token, text)

@@ -63,7 +63,7 @@ hfd_preflight() {
 }
 
 hfd_resources() {
-  local mount="$HFD_BASE" available
+  local mount="$HFD_BASE"
   while [[ ! -d "$mount" ]]; do
     mount="${mount%/*}"
     [[ -n "$mount" ]] || mount=/
@@ -71,11 +71,7 @@ hfd_resources() {
   # shellcheck source=../../lib/resource_check.sh
   source "$HFD_ROOT/scripts/lib/resource_check.sh"
   require_ram_mb 2048
-  available="$(awk '/^MemAvailable:/ {printf "%d\n", $2/1024}' /proc/meminfo)"
-  [[ "$available" =~ ^[0-9]+$ && "$available" -ge 1024 ]] || {
-    echo 'HF Datasets: mindestens 1024 MiB aktuell verfuegbaren RAM freimachen; kein Swap-/WSL-Umbau.' >&2
-    return 1
-  }
+  require_available_ram_mb 1024 || return 1
   REQUIRE_WINDOWS_HOST_FREE_MB=4096 require_disk_mb 4096 "$mount"
 }
 

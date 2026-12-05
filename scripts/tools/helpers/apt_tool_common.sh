@@ -30,7 +30,7 @@ install_apt_tool() {
   # Package lists are whitespace-delimited data, never shell globs.
   local -a packages
   read -r -a packages <<<"${APT_PACKAGES//$'\n'/ }"
-  sudo apt-get install -y "${packages[@]}"
+  sudo apt-get -o Dpkg::Use-Pty=0 install -y "${packages[@]}"
 
   if [ -n "${TOOL_ENABLE_SERVICE:-}" ]; then
     sudo systemctl enable "$TOOL_ENABLE_SERVICE"

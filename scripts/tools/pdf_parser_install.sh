@@ -7,7 +7,7 @@ TOOL_KEY="PDF_Parser"
 source "$SCRIPT_DIR/../helpers/status_tracking.sh"
 init_tool_tracking "$TOOL_KEY"
 sudo apt-get update
-sudo apt-get install -y poppler-utils tesseract-ocr python3 python3-venv python3-pip
+sudo apt-get -o Dpkg::Use-Pty=0 install -y poppler-utils tesseract-ocr python3 python3-venv python3-pip
 sudo mkdir -p /opt/pdf_parser
 sudo chown -R "$USER:$USER" /opt/pdf_parser
 python3 -m venv /opt/pdf_parser/venv

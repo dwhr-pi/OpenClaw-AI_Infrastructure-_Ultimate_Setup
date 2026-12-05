@@ -33,7 +33,7 @@ class Contract(unittest.TestCase):
             self.assertTrue((ROOT / tool[field]).is_file(), field)
         for required in ("CT_VERSION=0.0.0", "--no-deps",
                          '"$CT_SOURCE"', "flock -n 9", "require_ram_mb 1024",
-                         "require_disk_mb 2048", "-ge 512", "direct_url.json",
+                         "require_disk_mb 2048", "require_available_ram_mb 512", "direct_url.json",
                          "sys.prefix != sys.base_prefix", "INSTALL_HEAVY_TOOLS"):
             self.assertIn(required, text)
         for forbidden in ("import ChatTTS", "from_pretrained(", "import torch",

@@ -1,5 +1,15 @@
 # Kostenlose LLM-Zugaenge: Quellen, Trial-Credits und eigene Auswertung
 
+**Wochenpruefung vom 30.11.2026:** [Quellenbericht und Commitvergleich](reviews/2026-11-30.md).
+Die aktuellen Together-Seiten nennen fuer **neue Organisationen ZDR als Standard**;
+Promptablage ist dort ausgeschaltet, Passthrough damit nicht verfuegbar. Alte Organisationen
+nicht automatisch gleichsetzen. Die unten erhaltenen aelteren Standardangaben sind historisch.
+Mistral unterscheidet jetzt zwei monatliche Kontingente fuer Vibe/Studio und API;
+der Trainings-Opt-out gilt laut Hilfeseite nicht fuer Labs-/Public-Preview-Modelle.
+Bei Gemini 4 Carbon/Argon steigen die dokumentierten Standardpreise am **01.12.2026**
+von 2/10 auf 4/20 USD pro Million Input-/Output-Tokens; kein Free Tier fuer diese Modelle.
+Keine bewiesenen Umstellungszeitpunkte seit der Vorpruefung, keine Anbieteraktivierung.
+
 **Wochenpruefung vom 16.11.2026:** [Quellenbericht und Commitvergleich](reviews/2026-11-16.md).
 Wichtige Nutzungsgrenze: Gemini verlangt Paid Services beim Bereitstellen von API-Clients fuer
 Nutzer im EWR, der Schweiz oder UK. Die regionale Ausnahme zur Datenverwendung ist keine

@@ -61,7 +61,7 @@ jd_paths() {
   JD_VENV="$JD_BASE/venv"
   JD_MARKER="$JD_BASE/source-built"
   JD_LOGS="$root/install_logs"
-  JD_PYTHON="${JUST_DUB_IT_PYTHON_BIN:-python3}"
+  JD_PYTHON="${JUST_DUB_IT_PYTHON_BIN:-python3.12}"
   # Allow the normal venv Python symlink, not redirecting directories.
   local index=0
   local -a paths=("$root" "$JD_BASE" "$JD_SOURCE" "$JD_SOURCE/.git" "$JD_SOURCE/packages" "$JD_SOURCE/packages/ltx-core" "$JD_SOURCE/packages/ltx-pipelines" "$JD_VENV" "$JD_VENV/bin" "$JD_VENV/pyvenv.cfg" "$JD_MARKER" "$JD_LOGS" "$JD_BASE/operation.lock") resolved=()

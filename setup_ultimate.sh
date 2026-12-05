@@ -2055,9 +2055,12 @@ handle_manual_tool_post_action() {
   local current_log_file="${LAST_OPERATION_LOG_FILE:-}"
   local next_choice
   local prompt_text
-  local default_choice="N"
+  local default_choice="N" retry_available=0
+  if [[ "$action_label" == Installation && "$operation_status" =~ ^(failed|skipped)$ ]]; then
+    retry_available=1
+  fi
 
-  if ! is_preference_enabled "${INSTALL_MONITORING_MANUAL_FLOW:-false}" && [ "$operation_status" != "failed" ]; then
+  if ! is_preference_enabled "${INSTALL_MONITORING_MANUAL_FLOW:-false}" && [ "$operation_status" != "failed" ] && [ "$retry_available" -eq 0 ]; then
     return 0
   fi
 
@@ -2088,7 +2091,10 @@ handle_manual_tool_post_action() {
     else
       prompt_text="Weiter/nächstes Tool [N], zurück ins Setup [Z], Log anzeigen [L], Diagnose [D] oder Diagnose per E-Mail [E]? "
     fi
-    read -r -p "$prompt_text" next_choice
+    if [ "$retry_available" -eq 1 ]; then
+      prompt_text="Installation wiederholen [W], $prompt_text"
+    fi
+    read -r -p "$prompt_text" next_choice || next_choice=Z
     case "$(printf '%s' "${next_choice:-$default_choice}" | tr '[:lower:]' '[:upper:]')" in
       N | "")
         TOOL_BATCH_ABORT_REQUESTED=0
@@ -2096,6 +2102,15 @@ handle_manual_tool_post_action() {
         ;;
       Z)
         TOOL_BATCH_ABORT_REQUESTED=1
+        break
+        ;;
+      W)
+        if [ "$retry_available" -ne 1 ]; then
+          echo 'Wiederholung ist nach einer fehlgeschlagenen oder übersprungenen Installation verfügbar.'
+          continue
+        fi
+        retry_install_requested=1
+        TOOL_BATCH_ABORT_REQUESTED=0
         break
         ;;
       L)
@@ -2108,7 +2123,7 @@ handle_manual_tool_post_action() {
         run_install_log_diagnostics_now "$current_log_file" "email"
         ;;
       *)
-        echo -e "${YELLOW}Bitte nur: N, Z, L, D oder E eingeben.${NC}"
+        echo -e "${YELLOW}Bitte eine der angezeigten Optionen eingeben.${NC}"
         ;;
     esac
   done
@@ -2832,13 +2847,12 @@ EOF
 
 run_base_install_if_needed() {
   if is_base_install_ready; then
-    echo -e "${GREEN}Basis-Installation bereits vorhanden. Überspringe erneuten OpenClaw-Build.${NC}"
-    echo -e "${YELLOW}Hinweis: Falls Sie bewusst neu bauen möchten, führen Sie scripts/base_install.sh manuell aus.${NC}"
+    echo -e "${GREEN}Basis-Installation bereits vorhanden.${NC}"
     return 0
   fi
 
-  echo -e "${BLUE}Starte Basis-Installation. Der OpenClaw-Build kann mehrere Minuten dauern.${NC}"
-  run_bash_script "$INSTALL_DIR/scripts/base_install.sh"
+  echo -e "${YELLOW}Basis fehlt. Ollama und OpenClaw muessen separat nativ eingerichtet werden. Siehe docs/P0_B_CORE_SOURCES.md und docs/SECURE_CORE_REFACTOR.md.${NC}"
+  return 3
 }
 
 # Check dependencies
@@ -3255,7 +3269,7 @@ TOOLS["FinGPT"]="GitHub-basierter Open-Source-Finanz-LLM-Stack für Analyse, Fin
 TOOLS["FinRobot"]="Agentische Open-Source-Plattform für Finanzanalyse, Reports und Research-Workflows."
 TOOLS["FinRAG"]="Finanz-RAG-Stack für Berichte, Dokumente und lokale Wissensabfragen."
 TOOLS["Nmap"]="Port- und Netzwerkscanner für Security-Checks und Exposure-Analysen."
-TOOLS["Nikto"]="Webserver-Scanner für grundlegende Sicherheits- und Exposure-Prüfungen."
+TOOLS["Nikto"]="Webserver-Scanner. Windows Defender kann die Nikto-Datei unter WSL als HackTool melden. Bei einer Meldung den Windows-Schutzverlauf pruefen und die Schutzmassnahme beibehalten."
 TOOLS["Trivy"]="Scanner für Container, Images und Abhängigkeiten mit Fokus auf Sicherheitslücken."
 TOOLS["Fail2Ban"]="Schutz- und Log-Baustein gegen auffällige Login-Muster und Brute-Force-Versuche."
 TOOLS["Stable_Diffusion_WebUI"]="WebUI-basierte Bildgenerierung und Prompt-Arbeit für visuelle Pipelines."
@@ -3354,7 +3368,7 @@ TOOLS["Apache_Tika"]="Dokumentenparser für Text-, PDF- und Office-Inhalte."
 TOOLS["Docling"]="Dokument-zu-strukturiert-Content Pipeline für lokale Verarbeitungsworkflows."
 TOOLS["Pandoc"]="Konverter für Markdown, HTML, DOCX und weitere Dokumentformate."
 TOOLS["OCRmyPDF"]="OCR-Pipeline für gescannte PDFs."
-TOOLS["Paperless_NGX"]="Dokumentenmanagement/OCR. Neue Installation: 2 GiB RAM/10 GiB Disk Reserve, private ENV, localhost 8010, PAPERLESS_ENABLE_DOCKER=1. Bestehendes /opt braucht Backup/Migration; keine Compliance-Garantie."
+TOOLS["Paperless_NGX"]="Dokumentenmanagement/OCR. Native Installation und Update sind offen."
 TOOLS["Stirling_PDF"]="Self-Hosted PDF-Werkzeugkasten für Konvertierung, Merge und Struktur."
 TOOLS["Whisper_CPP"]="Lokale Speech-to-Text Engine auf Basis von Whisper.cpp."
 TOOLS["Faster_Whisper"]="Beschleunigte Whisper-Variante für lokale STT-Workflows."
@@ -3834,6 +3848,18 @@ plan_gitops_bootstrap_from_setup() {
 }
 
 install_tool() {
+  local retry_install_requested result
+  while true; do
+    retry_install_requested=0
+    result=0
+    install_tool_attempt "$@" || result=$?
+    if [ "$retry_install_requested" -eq 0 ]; then
+      return "$result"
+    fi
+  done
+}
+
+install_tool_attempt() {
   local TOOL_KEY="$1"
   LAST_OPERATION_LOG_FILE=""
   ACTIVE_OPERATION_LOG_FILE=""
@@ -5331,21 +5357,19 @@ while true; do
       read -r -p "MEDIA STUDIO Übersicht angezeigt. Drücken Sie Enter..."
       ;;
     4)
+      if ! run_base_install_if_needed; then
+        read -r -p "Hybrid-Setup nicht gestartet. Druecken Sie Enter..."
+        continue
+      fi
       show_operation_intro \
         "Hybrid-Setup: Dein MiniPC + Multi-VPS" \
-        "Installiert zuerst die Basis mit OpenClaw und Ollama und richtet danach das hybride Setup mit Home Assistant und Cloudflare-nahem Zugriff ein." \
-        "$(get_operation_duration_estimate_label "main_menu_hybrid" "${SETUP_INSTALL_TIME_ESTIMATE} Gesamt, darin meist ${OPENCLAW_DOWNLOAD_TIME_ESTIMATE} Download + ${OPENCLAW_BUILD_TIME_ESTIMATE} Build + ${OLLAMA_INSTALL_TIME_ESTIMATE} fuer Ollama + ${HOME_ASSISTANT_INSTALL_TIME_ESTIMATE} fuer Home Assistant")" \
+        "Verwendet die vorhandene Core-Basis und fuehrt durch die Hybrid-Konfiguration." \
+        "$(get_operation_duration_estimate_label "main_menu_hybrid" "abhaengig von den gewaehlten Komponenten")" \
         "$(get_operation_storage_estimate_label "main_menu_hybrid" "${MIN_FREE_GB_RECOMMENDED} GB oder mehr")" \
-        "Je nach Cloudflare- und VPS-Schritten koennen weitere manuelle Angaben oder API-Daten noetig sein."
+        "Je nach Cloudflare- und VPS-Schritten koennen weitere manuelle Angaben noetig sein."
       begin_operation_measurement "main_menu_hybrid" "Hybrid-Setup: Dein MiniPC + Multi-VPS"
-      echo -e "${BLUE}Starte Hybrid-Setup (Dein MiniPC + Multi-VPS)...${NC}"
-      if run_base_install_if_needed; then
-        if run_bash_script "$INSTALL_DIR/scripts/hybrid_setup.sh"; then end_operation_measurement "success"; else end_operation_measurement "failed"; fi
-      else
-        end_operation_measurement "failed"
-        echo -e "${RED}Hybrid-Setup abgebrochen, weil die Basis-Installation fehlgeschlagen ist.${NC}"
-      fi
-      read -r -p "Hybrid-Setup abgeschlossen. Drücken Sie Enter..."
+      if run_bash_script "$INSTALL_DIR/scripts/hybrid_setup.sh"; then end_operation_measurement "success"; else end_operation_measurement "failed"; fi
+      read -r -p "Zurueck zum Hauptmenue. Druecken Sie Enter..."
       ;;
     5)
       show_operation_intro \

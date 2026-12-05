@@ -55,6 +55,17 @@ class MarkdownDocsSettings(unittest.TestCase):
                     self.assertIn('<--source-commit> <' + 'a' * 40 + '>', output)
                     self.assertIn('<--apply>', output)
 
+    def test_current_commit_is_prefilled_and_requires_confirmation(self):
+        pin = 'b' * 40
+        dialog = (
+            'git() { echo ' + pin + '; }; '
+            'dialog() { case "$*" in *--inputbox*) printf "%s\n" "${@: -1}" ;; '
+            '*) [[ "$*" == *' + pin + '* ]] && return "${approval:-1}" ;; esac; }; '
+        )
+        self.assertNotIn('PYTHON:', self.shell(dialog + 'markdown_docs_action install /fixture'))
+        result = self.shell(dialog + 'approval=0; markdown_docs_action install /fixture')
+        self.assertIn('<--source-commit> <' + pin + '> <--apply>', result)
+
     def test_blank_cancelled_and_invalid_commits_do_not_reach_python(self):
         for value, status in (('', 0), ('main', 2), ('$(printf unsafe)', 2), ('a' * 39, 2)):
             output = self.shell('dialog() { printf "%s\\n" ' + shlex.quote(value) + '; }; markdown_docs_action install /fixture', status)
@@ -143,6 +154,13 @@ class MarkdownDocsSettings(unittest.TestCase):
             output = self.shell(preamble + 'bash ' + wrapper, expected=2)
             self.assertIn('PYTHON:', output)
             self.assertNotIn('<--apply>', output)
+            if action == 'install':
+                command = 'bash ' + wrapper + ' --interactive'
+                if os.name != 'nt' and shutil.which('setsid'):
+                    command = 'setsid --wait ' + command
+                output = self.shell(preamble + command, expected=3)
+                self.assertNotIn('PYTHON:', output)
+                continue
             for approved in (True, False):
                 dialog = ('dialog() { case "$*" in *--inputbox*) echo ' + 'a' * 40
                           + ' ;; *) return ' + ('0' if approved else '1') + ' ;; esac; };\n'

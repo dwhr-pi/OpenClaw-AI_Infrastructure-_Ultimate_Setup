@@ -179,10 +179,7 @@ yue_main() (
     # shellcheck source=../../lib/resource_check.sh
     source "$YU_ROOT/scripts/lib/resource_check.sh"
     require_ram_mb 1024 || return 1
-    [[ "$(awk '/^MemAvailable:/ {print int($2/1024)}' /proc/meminfo)" -ge 512 ]] || {
-      echo 'YuE-Quellen: mindestens 512 MiB aktuell verfuegbaren RAM schaffen.' >&2
-      return 1
-    }
+    require_available_ram_mb 512 || return 1
     REQUIRE_WINDOWS_HOST_FREE_MB=2048 require_disk_mb 1024 "$mount"
   elif [[ ! -d "$YU_BASE" ]]; then
     echo 'Nicht eingerichtet; nichts deaktiviert.'

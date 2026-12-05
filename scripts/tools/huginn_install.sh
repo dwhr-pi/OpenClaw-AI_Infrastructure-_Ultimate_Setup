@@ -541,7 +541,7 @@ prepare_mysql_database_for_huginn() {
   fi
 
   echo -e "${GREEN}Bereite lokale MariaDB-Datenbank fuer Huginn vor...${NC}"
-  sudo apt-get install -y mariadb-server mariadb-client libmysqlclient-dev
+  sudo apt-get -o Dpkg::Use-Pty=0 install -y mariadb-server mariadb-client libmysqlclient-dev
 
   if ! start_mysql_service_for_huginn; then
     echo -e "${RED}Fehler: MariaDB/MySQL-Dienst konnte nicht gestartet werden.${NC}"
@@ -618,7 +618,7 @@ prepare_postgresql_database_for_huginn() {
   fi
 
   echo -e "${GREEN}Bereite lokale PostgreSQL-Datenbank fuer Huginn vor...${NC}"
-  sudo apt-get install -y postgresql postgresql-contrib libpq-dev
+  sudo apt-get -o Dpkg::Use-Pty=0 install -y postgresql postgresql-contrib libpq-dev
 
   if ! start_postgresql_service_for_huginn; then
     echo -e "${RED}Fehler: PostgreSQL-Dienst konnte nicht gestartet werden.${NC}"
@@ -1710,7 +1710,7 @@ echo -e "${YELLOW}Erkennungs-Hinweis: Der Installationslog enthaelt Standard-Ref
 echo -e "${GREEN}1/5: Installiere System-Abhängigkeiten für Huginn...${NC}"
 if [ "$HUGINN_SKIP_SYSTEM_PACKAGES" != "true" ]; then
   run_with_retry "$HUGINN_NETWORK_RETRY_ATTEMPTS" "$HUGINN_NETWORK_RETRY_DELAY_SECONDS" sudo apt-get update
-  sudo apt-get install -y \
+  sudo apt-get -o Dpkg::Use-Pty=0 install -y \
     ruby-full ruby-bundler build-essential git curl pkg-config \
     libmysqlclient-dev libpq-dev \
     autoconf bison libssl-dev libyaml-dev zlib1g-dev libreadline-dev \

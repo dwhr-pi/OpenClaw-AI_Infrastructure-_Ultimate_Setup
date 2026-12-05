@@ -88,7 +88,7 @@ PY
 }
 
 fc_resources() {
-  local mount="$FC_BASE" available
+  local mount="$FC_BASE"
   while [[ ! -d "$mount" ]]; do
     mount="${mount%/*}"
     [[ -n "$mount" ]] || mount=/
@@ -96,11 +96,7 @@ fc_resources() {
   # shellcheck source=../../lib/resource_check.sh
   source "$FC_ROOT/scripts/lib/resource_check.sh"
   require_ram_mb 1024
-  available="$(awk '/^MemAvailable:/ {printf "%d\n", $2/1024}' /proc/meminfo)"
-  [[ "$available" =~ ^[0-9]+$ && "$available" -ge 512 ]] || {
-    echo 'Fal Client: mindestens 512 MiB aktuell verfuegbaren RAM freimachen; kein Swap-/WSL-Umbau.' >&2
-    return 1
-  }
+  require_available_ram_mb 512 || return 1
   REQUIRE_WINDOWS_HOST_FREE_MB=2048 require_disk_mb 2048 "$mount"
 }
 

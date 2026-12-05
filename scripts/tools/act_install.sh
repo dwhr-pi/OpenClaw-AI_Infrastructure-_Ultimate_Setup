@@ -17,18 +17,20 @@ ACT_DIR="${ACT_DIR:-/opt/act}"
 ACT_REPO_URL="${ACT_REPO_URL:-https://github.com/nektos/act.git}"
 
 echo -e "${BLUE}Starte Installation von Act aus GitHub-Quelle...${NC}"
-echo -e "${YELLOW}Hinweis: Ubuntu Noble stellt kein apt-Paket 'act' bereit. Act wird deshalb aus dem GitHub-Repository gebaut.${NC}"
+echo -e "${YELLOW}APT wird fuer Build-Abhaengigkeiten verwendet. Act wird aus GitHub-Quellen gebaut.${NC}"
 
 if command -v apt-get >/dev/null 2>&1; then
   sudo apt-get update
-  sudo apt-get install -y git golang-go build-essential ca-certificates
+  sudo apt-get -o Dpkg::Use-Pty=0 install -y git golang-go build-essential ca-certificates
 else
   echo -e "${RED}Fehler: apt-get nicht gefunden. Bitte git, Go und Build-Werkzeuge manuell installieren.${NC}"
   exit 1
 fi
 
-sudo mkdir -p "$(dirname "$ACT_DIR")"
-sudo chown -R "$USER:$USER" "$(dirname "$ACT_DIR")"
+if [[ -L "$ACT_DIR" || (-e "$ACT_DIR" && ! -d "$ACT_DIR") ]]; then
+  echo "Ungueltiger Act-Projektpfad: $ACT_DIR" >&2
+  exit 1
+fi
 
 if [ -d "$ACT_DIR/.git" ]; then
   echo -e "${YELLOW}Act Repository existiert bereits unter ${ACT_DIR}. Aktualisiere Repository...${NC}"
@@ -40,7 +42,9 @@ elif [ -e "$ACT_DIR" ] && [ "$(find "$ACT_DIR" -mindepth 1 -maxdepth 1 2>/dev/nu
   echo -e "${YELLOW}Bitte Verzeichnis prüfen oder Act vorher deinstallieren.${NC}"
   exit 1
 else
-  rm -rf "$ACT_DIR"
+  if [[ ! -d "$ACT_DIR" ]]; then
+    sudo install -d -m 0755 -o "$(id -u)" -g "$(id -g)" -- "$ACT_DIR"
+  fi
   git clone "$ACT_REPO_URL" "$ACT_DIR"
 fi
 

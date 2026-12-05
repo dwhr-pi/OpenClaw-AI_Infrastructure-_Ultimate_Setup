@@ -32,8 +32,8 @@ Nur Quellenliste lesend anzeigen, ohne Installation:
 bash scripts/ci/install_qa_tools.sh --sources
 ```
 
-Referenzen: [Ubuntu sources.list](https://manpages.ubuntu.com/manpages/noble/man5/sources.list.5.html),
-[Ubuntu apt-get](https://manpages.ubuntu.com/manpages/noble/man8/apt-get.8.html).
+Siehe [Ubuntu-Paketverwaltung und Paketquellen](https://ubuntu.com/server/docs/how-to/software/package-management/).
+Das Handbuch der lokal installierten APT-Version steht unter `man apt-get` zur Verfuegung.
 Offline-Tests verwenden Stubs fuer sudo/APT und installieren keine Pakete.
 Ein erfolgreicher echter Runner-Lauf nach Commit/Push ist weiterhin notwendig;
 die lokale Fixture ist keine CI-Abnahme. Actions-Neustart durch die Integration

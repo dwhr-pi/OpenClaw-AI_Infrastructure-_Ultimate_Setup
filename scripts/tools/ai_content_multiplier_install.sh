@@ -2,13 +2,8 @@
 set -euo pipefail
 
 TOOL_NAME="AI-ContentMultiplier"
-PROJECT_DIR="${AI_CONTENT_MULTIPLIER_PROJECT_DIR:-/mnt/c/Users/danie/Documents/GitHub/content-multiplier}"
+PROJECT_DIR="${AI_CONTENT_MULTIPLIER_PROJECT_DIR:-$HOME/content-multiplier}"
 USER_DIR="${AI_CONTENT_MULTIPLIER_USER_DIR:-$HOME/.openclaw_ultimate_user_data/content-multiplier}"
-GIT_URL="${AI_CONTENT_MULTIPLIER_GIT_URL:-https://github.com/dwhr-pi/content-multiplier.git}"
-
-if [[ "$PROJECT_DIR" == /mnt/c/* && ! -e "$PROJECT_DIR" && -e "/c/${PROJECT_DIR#/mnt/c/}" ]]; then
-  PROJECT_DIR="/c/${PROJECT_DIR#/mnt/c/}"
-fi
 
 usage() {
   cat <<'EOF'
@@ -19,7 +14,9 @@ Usage:
 
 Dieses Tool ist ein Workflow und installiert standardmaessig keine schweren
 Abhaengigkeiten. Es bereitet lokale Konfigurations- und Ausgabeordner vor.
-Wenn der Projektordner fehlt, kann er aus der GitHub-Quelle geklont werden.
+Ein gepruefter lokaler Checkout ist erforderlich. Den Pfad bei Bedarf mit
+AI_CONTENT_MULTIPLIER_PROJECT_DIR setzen. --update bereitet die lokalen
+Workflow-Daten aus dem vorhandenen Checkout erneut vor.
 EOF
 }
 
@@ -27,20 +24,18 @@ status() {
   echo "$TOOL_NAME Status"
   echo "Projektordner: $PROJECT_DIR"
   echo "User-Daten:    $USER_DIR"
-  echo "Git-Quelle:    $GIT_URL"
   [[ -d "$PROJECT_DIR" ]] && echo "Projektordner: vorhanden" || echo "Projektordner: fehlt"
   [[ -f "$PROJECT_DIR/README.md" ]] && echo "Doku: vorhanden" || echo "Doku: fehlt"
   [[ -d "$USER_DIR" ]] && echo "User-Ordner: vorhanden" || echo "User-Ordner: fehlt"
   [[ -f "$USER_DIR/.env" ]] && echo "Lokale .env: vorhanden" || echo "Lokale .env: fehlt"
-  if [[ -d "$PROJECT_DIR/.git" ]]; then
-    git -C "$PROJECT_DIR" remote -v 2>/dev/null || true
-  fi
 }
 
 dry_run() {
   echo "Dry-run fuer $TOOL_NAME"
   if [[ ! -d "$PROJECT_DIR" ]]; then
-    echo "Wuerde GitHub-Quelle klonen: $GIT_URL -> $PROJECT_DIR"
+    echo "Lokaler Projektordner fehlt: $PROJECT_DIR"
+    echo "Voraussetzung: geprueften Checkout bereitstellen und AI_CONTENT_MULTIPLIER_PROJECT_DIR setzen."
+    return 0
   else
     echo "Projektordner existiert bereits und wuerde nicht ueberschrieben: $PROJECT_DIR"
   fi
@@ -54,25 +49,9 @@ ensure_project_dir() {
   if [[ -d "$PROJECT_DIR" ]]; then
     return 0
   fi
-  if ! command -v git >/dev/null 2>&1; then
-    echo "Git wurde nicht gefunden. Bitte Git installieren oder Projektordner manuell bereitstellen: $PROJECT_DIR" >&2
-    exit 1
-  fi
-  echo "Projektordner fehlt. Klone AI-ContentMultiplier aus GitHub:"
-  echo "  $GIT_URL -> $PROJECT_DIR"
-  mkdir -p "$(dirname "$PROJECT_DIR")"
-  git clone "$GIT_URL" "$PROJECT_DIR"
-}
-
-update_project_dir() {
-  ensure_project_dir
-  if [[ ! -d "$PROJECT_DIR/.git" ]]; then
-    echo "Projektordner ist kein Git-Repository, Update wird uebersprungen: $PROJECT_DIR"
-    return 0
-  fi
-  echo "Aktualisiere AI-ContentMultiplier per fast-forward..."
-  git -C "$PROJECT_DIR" fetch --all --prune
-  git -C "$PROJECT_DIR" pull --ff-only
+  echo "Lokaler Projektordner fehlt: $PROJECT_DIR" >&2
+  echo "Keine freigegebene Standardquelle. Geprueften Checkout bereitstellen und AI_CONTENT_MULTIPLIER_PROJECT_DIR setzen." >&2
+  return 1
 }
 
 install_workflow() {
@@ -117,7 +96,6 @@ case "${1:-}" in
     dry_run
     ;;
   --update)
-    update_project_dir
     install_workflow
     ;;
   "")

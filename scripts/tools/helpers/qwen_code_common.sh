@@ -167,7 +167,10 @@ qwen_code_resources() {
   source "$QWEN_CODE_REPO_ROOT/scripts/lib/resource_check.sh"
   local total available
   total="$(snapshot_ram_mb)"
-  available="$(awk '/^MemAvailable:/ {printf "%d\n", $2/1024}' /proc/meminfo)"
+  available="$(snapshot_available_ram_kib)" || return 1
+  if [[ "$available" =~ ^[0-9]+$ ]]; then
+    available=$((available / 1024))
+  fi
   qwen_code_ram_budget "$total" "$available" || return 1
   REQUIRE_WINDOWS_HOST_FREE_MB=10240 require_disk_mb 10240 "$1"
 }

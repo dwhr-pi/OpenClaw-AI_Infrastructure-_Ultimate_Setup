@@ -33,7 +33,7 @@ class Contract(unittest.TestCase):
             self.assertTrue((ROOT / tool[field]).is_file(), field)
         for required in ("SETUPTOOLS_SCM_PRETEND_VERSION_FOR_FAL_CLIENT", "--only-binary=:all:",
                          '"$FC_SOURCE/projects/fal_client"', "flock -n 9", "require_ram_mb 1024",
-                         "require_disk_mb 2048", "-ge 512", "direct_url.json",
+                         "require_disk_mb 2048", "require_available_ram_mb 512", "direct_url.json",
                          "sys.prefix != sys.base_prefix", "unset FAL_KEY FAL_KEY_ID FAL_KEY_SECRET"):
             self.assertIn(required, text)
         for forbidden in ("import fal_client", "fal_client.subscribe", "fal_client.upload",

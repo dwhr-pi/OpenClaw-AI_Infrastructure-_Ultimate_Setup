@@ -4434,7 +4434,7 @@
       "uninstall_script": "scripts/tools/changelog_generator_uninstall.sh",
       "ports": [],
       "check_type": "path",
-      "check_value": "/opt/changelog-generator",
+      "check_value": "~/.openclaw_ultimate_user_data/tools/changelog_generator/npm/bin/conventional-changelog",
       "safety": "Release-Notizen vor Veroeffentlichung redaktionell pruefen."
     },
     {
@@ -5365,7 +5365,7 @@
       "doc": "docs/tools/registry/ai_content_multiplier.md",
       "name": "AI-ContentMultiplier",
       "category": "workflow",
-      "source": "https://github.com/dwhr-pi/content-multiplier.git",
+      "source": "local-checkout",
       "install_script": "scripts/tools/ai_content_multiplier_install.sh",
       "uninstall_script": "scripts/tools/ai_content_multiplier_uninstall.sh",
       "ports": [],
