@@ -20,7 +20,17 @@ TOOL_PROMPT_EXAMPLE='```txt
 source "$SCRIPT_DIR/helpers/node_tool_common.sh"
 
 puppeteer_smoke_test() {
-  node -e 'const p = require("puppeteer"); const fs = require("node:fs"); const path = process.env.PUPPETEER_EXECUTABLE_PATH || p.executablePath(); fs.accessSync(path, fs.constants.X_OK); console.log("Puppeteer und Browserdatei vorhanden: " + path);'
+  node -e '
+    const { accessSync, constants } = require("node:fs");
+    (async () => {
+      const path = process.env.PUPPETEER_EXECUTABLE_PATH || await require("puppeteer").executablePath();
+      accessSync(path, constants.X_OK);
+      console.log("Puppeteer und Browserdatei vorhanden: " + path);
+    })().catch(error => {
+      console.error(error.message);
+      process.exitCode = 1;
+    });
+  '
 }
 TOOL_POST_INSTALL_FUNCTION=puppeteer_smoke_test
 

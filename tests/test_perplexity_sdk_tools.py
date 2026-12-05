@@ -69,7 +69,7 @@ class SdkToolsTests(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, 'hash'):
                 sdk.install_one(Path(directory), 'bazel', {})
             probe.assert_not_called()
-            self.assertEqual(list(Path(directory).iterdir()), [])
+            self.assertEqual(list((Path(directory) / "toolchain").iterdir()), [])
 
     def test_component_installs_once_and_is_reused(self):
         with tempfile.TemporaryDirectory() as directory:

@@ -87,13 +87,17 @@ require_ram_mb() {
   fi
 }
 
-require_available_ram_mb() {
-  local minimum="$1" available
-  available="$(awk '
+snapshot_available_ram_kib() {
+  awk '
     $1 == "MemAvailable:" { available = $2; found = 1 }
     $1 == "MemFree:" { free = $2 }
     END { print (found ? available : free) }
-  ' /proc/meminfo)" || return 1
+  ' /proc/meminfo
+}
+
+require_available_ram_mb() {
+  local minimum="$1" available
+  available="$(snapshot_available_ram_kib)" || return 1
   if ! [[ "$available" =~ ^[0-9]+$ ]]; then
     echo 'RAM-Reserve nicht messbar: MemAvailable oder MemFree pruefen.' >&2
     return 1

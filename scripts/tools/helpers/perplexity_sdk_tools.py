@@ -98,9 +98,10 @@ def install_one(base, name, env):
     if slot.exists():
         raise ValueError('SDK-Toolchain-Ziel vorhanden; nichts ueberschreiben.')
     print('SDK-Buildwerkzeug:', name, VERSIONS[name], url, 'Bytes:', size, 'SHA256:', sha, flush=True)
-    with tempfile.TemporaryDirectory(prefix='sdk-bootstrap-', dir=base) as directory:
+    slot.parent.mkdir(parents=True, exist_ok=True, mode=0o700)
+    with tempfile.TemporaryDirectory(prefix='sdk-bootstrap-', dir=slot.parent) as directory:
         stage = common.checked(Path(directory))
-        app = stage / 'bundle/app'
+        app = stage / 'app'
         app.mkdir(parents=True, mode=0o700)
         archive = stage / 'download'
         if name == 'node':
@@ -121,13 +122,16 @@ def install_one(base, name, env):
                 validate_pnpm_bundle(payload)
                 # Keep dist/, bundled dependencies and native helpers beside the launcher.
                 shutil.copytree(payload, app, dirs_exist_ok=True)
+                shutil.rmtree(extracted)
         (app / name).chmod(0o700)
         probe(str(app / name), name, base, env, private=True, repair=True)
         record = {'repo': name, 'version': VERSIONS[name], 'entry': name,
                   'artifact_sha256': sha, 'hashes': releases.inventory(app)}
         (app.parent / 'ready.json').write_text(json.dumps(record), encoding='utf-8')
-        slot.parent.mkdir(parents=True, exist_ok=True, mode=0o700)
-        app.parent.rename(slot)
+        archive.unlink()
+        if slot.exists() or slot.is_symlink():
+            raise ValueError('SDK-Toolchain-Ziel inzwischen belegt; nichts ueberschreiben.')
+        stage.rename(slot)
     return str(slot / 'app' / name)
 
 

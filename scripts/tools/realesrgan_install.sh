@@ -18,7 +18,7 @@ init_tool_tracking "RealESRGAN"
 echo -e "${BLUE}Starte Installation von RealESRGAN...${NC}"
 
 sudo apt-get update
-sudo apt-get install -y git python3 python3-venv python3-pip build-essential ffmpeg libgl1
+sudo apt-get -o Dpkg::Use-Pty=0 install -y git python3 python3-venv python3-pip build-essential ffmpeg libgl1
 
 if [ -d "$TOOL_DIR/.git" ]; then
   git -C "$TOOL_DIR" pull --ff-only
