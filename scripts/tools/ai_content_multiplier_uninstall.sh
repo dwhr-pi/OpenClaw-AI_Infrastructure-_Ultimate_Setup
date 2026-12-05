@@ -2,12 +2,8 @@
 set -euo pipefail
 
 TOOL_NAME="AI-ContentMultiplier"
-PROJECT_DIR="${AI_CONTENT_MULTIPLIER_PROJECT_DIR:-/mnt/c/Users/danie/Documents/GitHub/content-multiplier}"
+PROJECT_DIR="${AI_CONTENT_MULTIPLIER_PROJECT_DIR:-$HOME/content-multiplier}"
 USER_DIR="${AI_CONTENT_MULTIPLIER_USER_DIR:-$HOME/.openclaw_ultimate_user_data/content-multiplier}"
-
-if [[ "$PROJECT_DIR" == /mnt/c/* && ! -e "$PROJECT_DIR" && -e "/c/${PROJECT_DIR#/mnt/c/}" ]]; then
-  PROJECT_DIR="/c/${PROJECT_DIR#/mnt/c/}"
-fi
 
 usage() {
   cat <<'EOF'

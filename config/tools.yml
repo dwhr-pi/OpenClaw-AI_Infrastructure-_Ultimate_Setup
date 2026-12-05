@@ -5365,7 +5365,7 @@
       "doc": "docs/tools/registry/ai_content_multiplier.md",
       "name": "AI-ContentMultiplier",
       "category": "workflow",
-      "source": "https://github.com/dwhr-pi/content-multiplier.git",
+      "source": "local-checkout",
       "install_script": "scripts/tools/ai_content_multiplier_install.sh",
       "uninstall_script": "scripts/tools/ai_content_multiplier_uninstall.sh",
       "ports": [],

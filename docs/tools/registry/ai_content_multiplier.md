@@ -17,8 +17,11 @@ Registrierter Sicherheitshinweis: Workflow-Tool fuer URL/PDF/Web/YouTube/LinkedI
 Standard ist Ollama lokal; Firecrawl und Cloud-Modelle nur mit bewusst gesetzten lokalen Keys. Kein
 Auto-Publishing.
 
-Registrierte Quelle (hier nicht erneut online verifiziert):
-`https://github.com/dwhr-pi/content-multiplier.git`.
+Eine freigegebene Standardquelle ist offen. Der Workflow-Einstieg verwendet
+einen separat geprueften lokalen Checkout. Standardpfad ist
+`$HOME/content-multiplier`. Bei einem anderen Pfad in der Linux-Shell
+`export AI_CONTENT_MULTIPLIER_PROJECT_DIR=/absoluter/projektpfad` setzen.
+Fehlt der Ordner, beendet sich das Skript vor dem Anlegen von Workflow-Daten.
 
 ## Registrierte Lifecycle-Pfade
 
