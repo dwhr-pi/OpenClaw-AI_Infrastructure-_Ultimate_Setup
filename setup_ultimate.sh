@@ -2055,9 +2055,12 @@ handle_manual_tool_post_action() {
   local current_log_file="${LAST_OPERATION_LOG_FILE:-}"
   local next_choice
   local prompt_text
-  local default_choice="N"
+  local default_choice="N" retry_available=0
+  if [[ "$action_label" == Installation && "$operation_status" =~ ^(failed|skipped)$ ]]; then
+    retry_available=1
+  fi
 
-  if ! is_preference_enabled "${INSTALL_MONITORING_MANUAL_FLOW:-false}" && [ "$operation_status" != "failed" ]; then
+  if ! is_preference_enabled "${INSTALL_MONITORING_MANUAL_FLOW:-false}" && [ "$operation_status" != "failed" ] && [ "$retry_available" -eq 0 ]; then
     return 0
   fi
 
@@ -2088,7 +2091,10 @@ handle_manual_tool_post_action() {
     else
       prompt_text="Weiter/nächstes Tool [N], zurück ins Setup [Z], Log anzeigen [L], Diagnose [D] oder Diagnose per E-Mail [E]? "
     fi
-    read -r -p "$prompt_text" next_choice
+    if [ "$retry_available" -eq 1 ]; then
+      prompt_text="Installation wiederholen [W], $prompt_text"
+    fi
+    read -r -p "$prompt_text" next_choice || next_choice=Z
     case "$(printf '%s' "${next_choice:-$default_choice}" | tr '[:lower:]' '[:upper:]')" in
       N | "")
         TOOL_BATCH_ABORT_REQUESTED=0
@@ -2096,6 +2102,15 @@ handle_manual_tool_post_action() {
         ;;
       Z)
         TOOL_BATCH_ABORT_REQUESTED=1
+        break
+        ;;
+      W)
+        if [ "$retry_available" -ne 1 ]; then
+          echo 'Wiederholung ist nach einer fehlgeschlagenen oder übersprungenen Installation verfügbar.'
+          continue
+        fi
+        retry_install_requested=1
+        TOOL_BATCH_ABORT_REQUESTED=0
         break
         ;;
       L)
@@ -2108,7 +2123,7 @@ handle_manual_tool_post_action() {
         run_install_log_diagnostics_now "$current_log_file" "email"
         ;;
       *)
-        echo -e "${YELLOW}Bitte nur: N, Z, L, D oder E eingeben.${NC}"
+        echo -e "${YELLOW}Bitte eine der angezeigten Optionen eingeben.${NC}"
         ;;
     esac
   done
@@ -3833,6 +3848,18 @@ plan_gitops_bootstrap_from_setup() {
 }
 
 install_tool() {
+  local retry_install_requested result
+  while true; do
+    retry_install_requested=0
+    result=0
+    install_tool_attempt "$@" || result=$?
+    if [ "$retry_install_requested" -eq 0 ]; then
+      return "$result"
+    fi
+  done
+}
+
+install_tool_attempt() {
   local TOOL_KEY="$1"
   LAST_OPERATION_LOG_FILE=""
   ACTIVE_OPERATION_LOG_FILE=""
