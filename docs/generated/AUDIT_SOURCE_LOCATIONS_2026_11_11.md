@@ -562,9 +562,9 @@ Neue Dateien muessen vor der Regeneration im Git-Index stehen.
 - `scripts/tools/helpers/kiwi_edit_common.sh:231`
 - `scripts/tools/helpers/legacy_go_bootstrap.py:14`
 - `scripts/tools/helpers/legacy_go_bootstrap.py:28`
-- `scripts/tools/helpers/media_editors.py:143`
-- `scripts/tools/helpers/media_editors.py:253`
-- `scripts/tools/helpers/media_editors.py:299`
+- `scripts/tools/helpers/media_editors.py:193`
+- `scripts/tools/helpers/media_editors.py:303`
+- `scripts/tools/helpers/media_editors.py:349`
 - `scripts/tools/helpers/moshi_common.sh:186`
 - `scripts/tools/helpers/moss_tts_common.sh:189`
 - `scripts/tools/helpers/musetalk_runtime.py:169`
@@ -1622,10 +1622,10 @@ Neue Dateien muessen vor der Regeneration im Git-Index stehen.
 - `scripts/tools/huginn_install.sh:754`
 - `scripts/tools/huginn_install.sh:1712`
 - `scripts/tools/huginn_install.sh:1713`
-- `scripts/tools/huginn_install.sh:1761`
-- `scripts/tools/huginn_install.sh:2070`
-- `scripts/tools/huginn_install.sh:2082`
+- `scripts/tools/huginn_install.sh:1762`
+- `scripts/tools/huginn_install.sh:2071`
 - `scripts/tools/huginn_install.sh:2083`
+- `scripts/tools/huginn_install.sh:2084`
 - `scripts/tools/huginn_uninstall.sh:252`
 - `scripts/tools/huginn_uninstall.sh:253`
 - `scripts/tools/huginn_uninstall.sh:301`

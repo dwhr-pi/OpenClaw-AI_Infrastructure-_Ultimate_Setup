@@ -11,8 +11,15 @@ import subprocess
 import sys
 import tempfile
 
-from find_skills import checked, git, operation
-from webinar_releases import download, reserve
+from find_skills import checked, git, operation, require_available_ram
+from native_node import confirm
+from webinar_releases import download, host_key, inventory as release_inventory, reserve, unpack, validate_record
+
+
+HYPERFRAMES_BUN_ASSETS = {
+    "linux-amd64": ("bun-linux-x64", 51794595, "bf8ccbfb2b0b80159e0f9a6d15c55317add8077534dbc6130a3edb52fccb395c"),
+    "linux-arm64": ("bun-linux-aarch64", 51644673, "baa6bb36f51d6e58561e02bbea825038a9df454f673d6d776e8bbf86f8c7850e"),
+}
 
 
 SPECS = {
@@ -103,6 +110,8 @@ def run(args, cwd, timeout=1800):
            "TURBO_TELEMETRY_DISABLED": "1", "DO_NOT_TRACK": "1",
            "BUN_INSTALL_CACHE_DIR": str(cwd / ".installer-cache"),
            "NODE_OPTIONS": "--max-old-space-size=3072", "UV_THREADPOOL_SIZE": "1"}
+    if Path(args[0]).name == "bun":
+        env["PATH"] = str(Path(args[0]).parent) + os.pathsep + env.get("PATH", "")
     print("Befehl:", " ".join(map(str, args)), flush=True)
     subprocess.run(list(map(str, args)), cwd=cwd, env=env, check=True, timeout=timeout)
 
@@ -120,21 +129,62 @@ def build_lock(base):
         lock.rmdir()
 
 
-def runtimes(spec):
+def private_bun(base, spec):
+    assets = HYPERFRAMES_BUN_ASSETS.get(host_key())
+    if not assets or spec["bun"] != "1.4.4":
+        raise ValueError("Keine gepruefte private Bun-Version fuer diesen Build.")
+    folder, size, sha = assets
+    version = spec["bun"]
+    parent = checked(base / "toolchain")
+    slot = checked(parent / ("bun-" + version))
+    entry = folder + "/bun"
+    record_spec = {"repo": "oven-sh/bun", "version": version}
+    if slot.exists():
+        record = validate_record(checked(slot / "app"), checked(slot / "ready.json"), record_spec, full=True)
+        if record.get("artifact_sha256") != sha or record.get("entry") != entry:
+            raise ValueError("Privater Bun-Nachweis stimmt nicht.")
+    else:
+        if os.environ.get("OPENCLAW_BUILD_DEPS_DENY") == "1" or not confirm("HyperFrames: geprueftes Bun 1.4.4 privat bereitstellen?"):
+            raise ValueError("Privater Bun-Download nicht freigegeben.")
+        reserve(base, {"reserve_mb": spec["reserve_mb"] + 256})
+        parent.mkdir(mode=0o700, exist_ok=True)
+        with tempfile.TemporaryDirectory(prefix="bun-stage-", dir=parent) as temporary:
+            stage = Path(temporary)
+            bundle = stage / "bundle"
+            app = bundle / "app"
+            app.mkdir(mode=0o700, parents=True)
+            archive = stage / "bun.zip"
+            download(f"https://github.com/oven-sh/bun/releases/download/bun-v{version}/{folder}.zip", archive, size, sha)
+            unpack(archive, app)
+            binary = checked(app / entry)
+            binary.chmod(0o700)
+            if subprocess.check_output([binary, "--version"], text=True, timeout=15).strip() != version:
+                raise ValueError("Privates Bun hat eine abweichende Version.")
+            record = dict(record_spec, artifact_sha256=sha, entry=entry, hashes=release_inventory(app))
+            (bundle / "ready.json").write_text(json.dumps(record), encoding="utf-8")
+            if slot.exists() or slot.is_symlink():
+                raise ValueError("Privates Bun-Ziel bereits belegt.")
+            bundle.rename(slot)
+    return str(checked(slot / "app" / entry))
+
+
+def runtimes(spec, base=None):
     node, bun = shutil.which("node"), shutil.which("bun")
-    if not node or not bun:
+    require_available_ram(4096)
+    if not node:
         raise ValueError("Vorhandenes Node >=22 und Bun " + spec["bun"] +
                          " erforderlich; keine globale Laufzeitinstallation. Siehe Tool-Dokumentation.")
-    for executable, expected in ((node, None), (bun, spec["bun"])):
-        probe = subprocess.run([executable, "--version"], capture_output=True, text=True, check=True, timeout=15)
-        version = probe.stdout.strip().lstrip("v")
-        if (expected and version != expected) or (not expected and int(version.split(".")[0]) < 22):
-            raise ValueError("Nicht passende Laufzeit: " + executable + " " + version)
-    if Path("/proc/meminfo").is_file():
-        available = next(line for line in Path("/proc/meminfo").read_text().splitlines()
-                         if line.startswith("MemAvailable:"))
-        if int(available.split()[1]) < 4 * 1024**2:
-            raise ValueError("Source-Build braucht mindestens 4 GiB verfuegbaren RAM.")
+    version = subprocess.check_output([node, "--version"], text=True, timeout=15).strip().lstrip("v")
+    if int(version.split(".")[0]) < 22:
+        raise ValueError("Node >=22 erforderlich; gefunden: " + version)
+    try:
+        version = subprocess.check_output([bun, "--version"], text=True, timeout=15).strip() if bun else ""
+    except (OSError, subprocess.SubprocessError):
+        version = ""
+    if version != spec["bun"]:
+        if base is None or spec["bun"] != "1.4.4":
+            raise ValueError("Bun " + spec["bun"] + " erforderlich; gefunden: " + (version or "kein ausfuehrbares Bun"))
+        bun = private_bun(base, spec)
     return node, bun
 
 
@@ -190,7 +240,7 @@ def install(key, base, runtime, marker, spec, accepted=False):
     if platform.system() != "Linux":
         raise ValueError("Dieser Installer richtet Linux/Ubuntu/WSL ein; native Desktop-Wege siehe Dokumentation.")
     reserve(base, spec)
-    node, bun = runtimes(spec) if key != "concat" else (None, None)
+    node, bun = runtimes(spec, base) if key != "concat" else (None, None)
     stage = Path(tempfile.mkdtemp(prefix="media-stage-", dir=base))
     published = False
     try:

@@ -1723,12 +1723,6 @@ echo -e "${GREEN}2/5: Hole Huginn aus GitHub...${NC}"
 checkout_huginn_ref
 echo -e "${YELLOW}Huginn Git-Ref nach Checkout: $(git -C "$HUGINN_DIR" describe --tags --exact-match 2>/dev/null || git -C "$HUGINN_DIR" branch --show-current 2>/dev/null || git -C "$HUGINN_DIR" rev-parse --short HEAD 2>/dev/null || echo unbekannt)${NC}"
 echo -e "${YELLOW}Huginn Commit nach Checkout: $(git -C "$HUGINN_DIR" rev-parse --short HEAD 2>/dev/null || echo unbekannt)${NC}"
-ensure_huginn_master_ruby
-if [ -n "$HUGINN_ACTIVE_RUBY_VERSION" ] && [ -x "$HUGINN_RBENV_ROOT/bin/rbenv" ]; then
-  activate_rbenv_shell
-  rbenv shell "$HUGINN_ACTIVE_RUBY_VERSION"
-  rbenv local "$HUGINN_ACTIVE_RUBY_VERSION" 2>/dev/null || true
-fi
 
 mkdir -p log tmp/pids tmp/sockets
 chmod -R u+rwX,go-w log tmp
@@ -1754,6 +1748,13 @@ if database_config_complete; then
   prepare_postgresql_database_for_huginn
 else
   echo -e "${YELLOW}Hinweis: Huginn-Datenbankkonfiguration ist noch nicht vollstaendig. Bundler darf weiter vorbereiten, die DB-Initialisierung stoppt spaeter mit Reparaturhinweisen.${NC}"
+fi
+
+ensure_huginn_master_ruby
+if [ -n "$HUGINN_ACTIVE_RUBY_VERSION" ] && [ -x "$HUGINN_RBENV_ROOT/bin/rbenv" ]; then
+  activate_rbenv_shell
+  rbenv shell "$HUGINN_ACTIVE_RUBY_VERSION"
+  rbenv local "$HUGINN_ACTIVE_RUBY_VERSION" 2>/dev/null || true
 fi
 
 echo -e "${GREEN}4/5: Installiere Ruby Gems mit Bundler...${NC}"
