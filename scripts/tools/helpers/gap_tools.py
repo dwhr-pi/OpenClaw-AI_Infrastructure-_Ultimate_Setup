@@ -200,8 +200,8 @@ def qwen_build(runtime, env):
     return [entry, "packages/desktop/runtime/qwen-code/manifest.json", bundles[0].relative_to(runtime).as_posix()]
 
 
-def hermes_python(runtime, env):
-    uv = executable("uv")
+def hermes_python(runtime, env, uv=None):
+    uv = uv or executable("uv")
     python = os.environ.get("HERMES_PYTHON_BIN") or shutil.which("python3.14")
     if not python:
         policy = os.environ.get("HERMES_INSTALL_PYTHON", "ask")
@@ -229,9 +229,10 @@ def hermes_python(runtime, env):
     return python
 
 
-def hermes_build(runtime, env, python=None):
-    python = python or hermes_python(runtime, env)
-    run([executable("uv"), "sync", "--frozen", "--no-dev", "--no-default-groups",
+def hermes_build(runtime, env, python=None, uv=None):
+    uv = uv or executable("uv")
+    python = python or hermes_python(runtime, env, uv)
+    run([uv, "sync", "--frozen", "--no-dev", "--no-default-groups",
          "--no-python-downloads", "--python", python], runtime, env)
     vpython = runtime / ".venv" / ("Scripts/python.exe" if os.name == "nt" else "bin/python")
     run([vpython, "-I", "-c", "import importlib.metadata as m; assert m.version('hermes-agent')"], runtime, env)
@@ -423,10 +424,17 @@ def install(runtime, marker, base, spec, install_build_deps=False):
     elif spec['mode'] in ('perplexity-python', 'perplexity-node'):
         import perplexity_sdk_tools
         perplexity_sdk_tools.prepare(base, spec['mode'].replace('-', '_'), approved=install_build_deps)
+    hermes_uv = None
+    if spec["mode"] == "python-package":
+        import native_uv
+        uv_spec = {"id": "hermes_agent_jarvis", "recipe": {
+            "private_uv": native_uv.VERSION, "disk_mb": spec["reserve_mb"],
+        }}
+        hermes_uv = native_uv.select(base, uv_spec, approved=install_build_deps, allow_download=True)
     runtime.mkdir(mode=0o700)
     try:
         env = build_env(runtime) if spec["mode"] != "source" else None
-        python = hermes_python(runtime, env) if spec["mode"] == "python-package" else None
+        python = hermes_python(runtime, env, hermes_uv) if spec["mode"] == "python-package" else None
         git(runtime, "init", "--initial-branch=main")
         git(runtime, "remote", "add", "origin", "https://github.com/" + spec["repo"] + ".git")
         git(runtime, "fetch", "--depth=1", "origin", spec["pin"])
@@ -458,7 +466,7 @@ def install(runtime, marker, base, spec, install_build_deps=False):
             elif spec['mode'] in ('perplexity-python', 'perplexity-node', 'perplexity-mcp'):
                 entries = browser_research_build(runtime, env, spec['mode'])
             else:
-                entries = qwen_build(runtime, env) if spec["mode"] == "desktop-build" else hermes_build(runtime, env, python)
+                entries = qwen_build(runtime, env) if spec["mode"] == "desktop-build" else hermes_build(runtime, env, python, hermes_uv)
             for name in (".build-home", ".build-temp"):
                 shutil.rmtree(checked(runtime / name))
         for name in entries:
@@ -518,7 +526,7 @@ def main(argv=None):
         if opts.action not in ("install", opts.override):
             parser.error("Widerspruechliche Aktionen.")
         opts.action = opts.override
-    if opts.install_build_deps and (opts.tool not in ('songrec', 'outlines', 'espeak_ng', 'openapi_servers', 'browser_use', 'perplexity_mcp', 'perplexity_python', 'perplexity_node') or opts.action not in ('install', 'update', 'repair', 'plan')):
+    if opts.install_build_deps and (opts.tool not in ('songrec', 'outlines', 'espeak_ng', 'openapi_servers', 'browser_use', 'hermes_agent_jarvis', 'perplexity_mcp', 'perplexity_python', 'perplexity_node') or opts.action not in ('install', 'update', 'repair', 'plan')):
         parser.error('--install-build-deps hier nur fuer SongRec/Outlines/eSpeak/Browser_Use/Perplexity/OpenAPI bei Install/Update/Repair oder Plan.')
     if opts.resume_uninstall and (opts.tool not in ('perplexity_python', 'perplexity_node') or opts.action != 'uninstall'):
         parser.error('--resume-uninstall nur fuer ausdrueckliche Deinstallation der Perplexity SDKs.')
@@ -608,7 +616,7 @@ def main(argv=None):
                 marker.unlink()
             print("Privater unveraenderter Bestand entfernt; Nutzerdaten ausserhalb, Logs und Basiswerkzeuge bleiben.")
         else:
-            if opts.tool in ('songrec', 'outlines', 'espeak_ng', 'openapi_servers', 'browser_use', 'perplexity_mcp', 'perplexity_python', 'perplexity_node'):
+            if opts.tool in ('songrec', 'outlines', 'espeak_ng', 'openapi_servers', 'browser_use', 'hermes_agent_jarvis', 'perplexity_mcp', 'perplexity_python', 'perplexity_node'):
                 install(runtime, marker, base, spec, install_build_deps=opts.install_build_deps)
             else:
                 install(runtime, marker, base, spec)
