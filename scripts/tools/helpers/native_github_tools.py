@@ -18,6 +18,7 @@ from find_skills import require_available_ram
 import native_github_adapters as adapters
 import native_build_deps as build_deps
 import native_go
+import budibase_yarn
 import tika_toolchain
 import native_uv
 import native_node
@@ -127,6 +128,9 @@ def run(args, cwd, env):
         raise ValueError("Kein Container-/privilegierter Fallback erlaubt.")
     if env.get("NATIVE_BUILD_STREAM") == "1":
         return native_build_process.run(args, cwd, env)
+    if (env.get("NATIVE_BUILD_STREAM") == "budibase" and args[0] == "yarn"
+            and list(args[1:2]) in (["install"], ["run"])):
+        return native_build_process.run(args, cwd, env)
     if (env.get('NATIVE_BUILD_STREAM') == 'litellm' and Path(str(args[0])).name == 'uv'
             and list(args[1:3]) == ['pip', 'install']):
         return native_build_process.run(args, cwd, env, timeout=int(env['LITELLM_BUILD_TIMEOUT_SECONDS']))
@@ -188,9 +192,11 @@ def preflight(outer, spec, install_build_deps=False):
         litellm_rust_bootstrap.prepare(outer, spec, approved=install_build_deps)
     if spec["id"] == "apache_tika":
         tika_toolchain.configure(outer, spec, os.environ.copy(), prepare=True, approved=install_build_deps)
-    else:
+    elif spec["id"] != "budibase" or not all(shutil.which(x) for x in ("cc", "make", "python3")):
         build_deps.prepare(spec, approved=install_build_deps)
     for name in ["git"] + requirements(spec):
+        if spec["id"] == "budibase" and name == "yarn":
+            continue
         if spec["id"] == "apache_tika" and name in ("java", "javac", "mvn"):
             continue
         if spec["id"] in ("litellm", "xerj") and name in ("cargo", "rustc"):
@@ -207,7 +213,7 @@ def preflight(outer, spec, install_build_deps=False):
     native_go.prepare(outer, spec, approved=install_build_deps)
     adapters.preflight(spec)
     recipe = spec["recipe"]
-    if spec["id"] in ("archivebox", "argilla"):
+    if spec["id"] in ("archivebox", "argilla", "changedetection_io"):
         archivebox_python.select(outer, spec, approved=install_build_deps, allow_download=True)
     elif recipe.get("python_min"):
         python = os.environ.get("NATIVE_SOURCE_PYTHON_BIN", sys.executable)
@@ -219,7 +225,13 @@ def preflight(outer, spec, install_build_deps=False):
                    {name: value for name, value in os.environ.items() if name in ("PATH", "LANG", "LC_ALL")})
     native_uv.prepare(outer, spec, approved=install_build_deps)
     native_node.prepare(outer, spec, approved=install_build_deps)
-    native_node_npm.prepare(outer, spec, approved=install_build_deps)
+    if spec["id"] == "budibase":
+        paths = native_node_npm.select(outer, spec, approved=install_build_deps, allow_download=True)
+        env = {key: value for key, value in os.environ.items() if key in ("PATH", "LANG", "LC_ALL")}
+        env["PATH"] = os.pathsep.join((*paths, env.get("PATH", "")))
+        budibase_yarn.configure(outer, env, prepare=True, approved=install_build_deps)
+    else:
+        native_node_npm.prepare(outer, spec, approved=install_build_deps)
 
 
 def environment(prefix):
@@ -310,6 +322,9 @@ def build(prefix, spec):
     native_uv.activate(prefix.parent, spec, env)
     native_node.activate(prefix.parent, spec, env)
     native_node_npm.activate(prefix.parent, spec, env)
+    if spec["id"] == "budibase":
+        budibase_yarn.configure(prefix.parent, env)
+        env["NATIVE_BUILD_STREAM"] = "budibase"
     substitutions = dict(prefix=str(prefix), source=str(checkout), cache=str(prefix / "_build"))
     env.update({name: value.format_map(substitutions) for name, value in recipe.get("build_env", {}).items()})
     if spec["id"] == "cadvisor":
@@ -432,7 +447,7 @@ def build(prefix, spec):
             run([arg.format_map(substitutions) for arg in step["args"]],
                 common.checked(checkout / step.get("cwd", ".")), env)
         module = checkout / recipe.get("module_dir", ".")
-        python = (archivebox_python.select(prefix.parent, spec) if spec["id"] in ("archivebox", "argilla")
+        python = (archivebox_python.select(prefix.parent, spec) if spec["id"] in ("archivebox", "argilla", "changedetection_io")
                   else os.environ.get("NATIVE_SOURCE_PYTHON_BIN", sys.executable))
         venv = prefix / "venv"
         run(["uv", "venv", "--python", python, "--no-python-downloads", str(venv)], prefix, env)

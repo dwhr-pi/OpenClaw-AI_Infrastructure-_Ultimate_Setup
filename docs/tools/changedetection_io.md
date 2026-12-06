@@ -27,16 +27,17 @@ Toolchain still herunterladen.
 
 Die
 [Paketdefinition am GitHub-Pin](https://github.com/dgtlmoon/changedetection.io/blob/2bd1a87403b83eb6f37f9f23c04ee2555baccba0/setup.py)
-verlangt **Python >=3.11**. Der Installer prueft diese Grenze vor dem uv- Download. Ein vorhandenes
-passendes Python kann bewusst gewaehlt werden:
+verlangt **Python >=3.11**. Auf Ubuntu 22.04 kann der Installer nach Zustimmung privates
+Python 3.13 ueber uv bereitstellen. Die Paketinstallation verwendet den geprueften Interpreter.
+Ein vorhandenes passendes Python kann bewusst gewaehlt werden:
 
 ```bash
 NATIVE_SOURCE_PYTHON_BIN=/absoluter/pfad/python3.12 \
   bash scripts/tools/changedetection_io_install.sh --install-build-deps
 ```
 
-Das Beispiel installiert Python nicht. Kein Ersatz des System-Python und kein automatischer
-Python-Download durch uv (`UV_PYTHON_DOWNLOADS=never`).
+Das Beispiel verwendet vorhandenes Python. Automatische Interpreter-Downloads waehrend des
+Paketbuilds bleiben deaktiviert.
 
 Eine passende vorhandene uv-Version wird bevorzugt. Andernfalls wird nach Zustimmung uv **0.13.5**
 aus dem [offiziellen GitHub-Release](https://github.com/astral-sh/uv/releases/tag/0.13.5)

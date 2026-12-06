@@ -230,6 +230,10 @@ von offenen Migrationen.
 - Appsmith baut Client, RTS, MCP und Java-Server. Budibase baut seinen Workspace mit Server, Worker,
   Builder und Client. MongoDB/CouchDB, Redis, S3, Reverse Proxy und Prozessverwaltung werden nicht
   stillschweigend eingerichtet.
+- Budibase baut jeweils ein Workspace-Paket zur Zeit. Yarn darf zwei Netzwerkabrufe und einen
+  Kompilierprozess parallel ausfuehren. Die Vorpruefung verlangt 7 GiB verfuegbaren RAM und
+  32 GiB freien Speicher. Node/npm und Yarn Classic koennen nach Zustimmung privat eingerichtet
+  werden. Der vollstaendige Build unter dieser RAM-Grenze muss separat abgenommen werden.
 - Argilla baut das Frontend in das statische Verzeichnis seines Serverpakets, bevor dieses lokal
   installiert wird. Fehlendes uv, Node/npm und ein passendes Python koennen im Tool-Verzeichnis
   nach Zustimmung bereitgestellt werden. Keine Default-Benutzer, Suchindizes oder Datenbankmigrationen. Redis und

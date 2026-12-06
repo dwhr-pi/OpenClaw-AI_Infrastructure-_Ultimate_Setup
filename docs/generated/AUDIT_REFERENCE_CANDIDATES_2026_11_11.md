@@ -267,6 +267,7 @@ Nur Nachpruefkandidaten; Status TOT wird fuer keinen dieser Pfade behauptet.
 - `scripts/tools/espeak_ng_check.sh`
 - `scripts/tools/ffmpeg_check.sh`
 - `scripts/tools/gpt_oss_120b_check.sh`
+- `scripts/tools/helpers/budibase_yarn.py`
 - `scripts/tools/helpers/candidate_go_controllers.py`
 - `scripts/tools/helpers/candidate_security_native.py`
 - `scripts/tools/helpers/cargo_build_tools.py`
