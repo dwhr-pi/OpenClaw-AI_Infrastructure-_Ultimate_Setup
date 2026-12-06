@@ -1526,21 +1526,23 @@ Parametrisierung und dynamisch erzeugte Tests koennen mehr Laufzeitfaelle liefer
 
 ## tests/test_docker_remainder.py
 
-- `tests/test_docker_remainder.py:15`
+- `tests/test_docker_remainder.py:20`
   Prueffall: `test_manifest_ids_are_unique`
-- `tests/test_docker_remainder.py:18`
+- `tests/test_docker_remainder.py:23`
   Prueffall: `test_new_installers_only_delegate_to_native_engine`
-- `tests/test_docker_remainder.py:28`
+- `tests/test_docker_remainder.py:33`
   Prueffall: `test_collector_has_pinned_native_core_build`
-- `tests/test_docker_remainder.py:40`
+- `tests/test_docker_remainder.py:45`
   Prueffall: `test_unverified_platforms_cannot_claim_a_native_recipe`
-- `tests/test_docker_remainder.py:47`
-  Prueffall: `test_native_collector_uninstall_preserves_legacy`
 - `tests/test_docker_remainder.py:53`
+  Prueffall: `test_autogpt_menu_skips_before_installation`
+- `tests/test_docker_remainder.py:70`
+  Prueffall: `test_native_collector_uninstall_preserves_legacy`
+- `tests/test_docker_remainder.py:76`
   Prueffall: `test_historical_container_implementations_are_inactive`
-- `tests/test_docker_remainder.py:59`
+- `tests/test_docker_remainder.py:82`
   Prueffall: `test_native_notes_and_remainder_are_linked`
-- `tests/test_docker_remainder.py:66`
+- `tests/test_docker_remainder.py:89`
   Prueffall: `test_collector_registry_uses_build_check_not_directory`
 
 ## tests/test_docs_navigation.py
@@ -5603,28 +5605,30 @@ Parametrisierung und dynamisch erzeugte Tests koennen mehr Laufzeitfaelle liefer
 - `tests/test_script_quality.py:56`
   Prueffall: `test_missing_status_and_doctor_are_read_only`
 - `tests/test_script_quality.py:65`
+  Prueffall: `test_explicit_source_files_are_verified_without_python_module`
+- `tests/test_script_quality.py:79`
   Prueffall: `test_install_update_check_and_uninstall_each_tool`
-- `tests/test_script_quality.py:83`
+- `tests/test_script_quality.py:97`
   Prueffall: `test_failed_new_install_rolls_back_source_and_keeps_current_log`
-- `tests/test_script_quality.py:99`
+- `tests/test_script_quality.py:113`
   Prueffall: `test_existing_unregistered_source_is_not_removed_on_failure`
-- `tests/test_script_quality.py:111`
+- `tests/test_script_quality.py:125`
   Prueffall: `test_modified_source_refuses_uninstall_and_retains_marker`
-- `tests/test_script_quality.py:120`
+- `tests/test_script_quality.py:134`
   Prueffall: `test_missing_runtime_is_logged_before_download`
-- `tests/test_script_quality.py:129`
+- `tests/test_script_quality.py:143`
   Prueffall: `test_low_disk_is_logged_without_fetch`
-- `tests/test_script_quality.py:140`
+- `tests/test_script_quality.py:154`
   Prueffall: `test_source_delete_does_not_require_runtime`
-- `tests/test_script_quality.py:146`
+- `tests/test_script_quality.py:160`
   Prueffall: `test_syntax_checks_parse_only_and_do_not_inherit_api_keys`
-- `tests/test_script_quality.py:165`
+- `tests/test_script_quality.py:179`
   Prueffall: `test_registry_menu_wrappers_and_markers_agree`
-- `tests/test_script_quality.py:180`
+- `tests/test_script_quality.py:194`
   Prueffall: `test_workspace_rejects_repository_and_relative_paths`
-- `tests/test_script_quality.py:185`
+- `tests/test_script_quality.py:199`
   Prueffall: `test_explicit_runtime_selection`
-- `tests/test_script_quality.py:192`
+- `tests/test_script_quality.py:206`
   Prueffall: `test_windows_wsl_launcher_is_rejected_without_execution`
 
 ## tests/test_sdnext.py
@@ -7024,4 +7028,4 @@ Parametrisierung und dynamisch erzeugte Tests koennen mehr Laufzeitfaelle liefer
 - `tests/test_yue.py:135`
   Prueffall: `test_real_local_sparse_checkout_excludes_env_and_media`
 
-Statisch benannte Testpositionen: **3150**. Kein Nachweis bestandener Tests.
+Statisch benannte Testpositionen: **3152**. Kein Nachweis bestandener Tests.

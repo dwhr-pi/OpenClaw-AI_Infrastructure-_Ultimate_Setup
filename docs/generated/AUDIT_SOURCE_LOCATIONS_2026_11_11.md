@@ -572,9 +572,9 @@ Neue Dateien muessen vor der Regeneration im Git-Index stehen.
 - `scripts/tools/helpers/native_github_tools.py:726`
 - `scripts/tools/helpers/offload_sources.py:40`
 - `scripts/tools/helpers/offload_sources.py:41`
-- `scripts/tools/helpers/offload_sources.py:71`
-- `scripts/tools/helpers/offload_sources.py:82`
-- `scripts/tools/helpers/offload_sources.py:146`
+- `scripts/tools/helpers/offload_sources.py:72`
+- `scripts/tools/helpers/offload_sources.py:83`
+- `scripts/tools/helpers/offload_sources.py:147`
 - `scripts/tools/helpers/openapi_servers_runtime.py:39`
 - `scripts/tools/helpers/openapi_servers_runtime.py:53`
 - `scripts/tools/helpers/openapi_servers_runtime.py:76`
@@ -1783,8 +1783,8 @@ Neue Dateien muessen vor der Regeneration im Git-Index stehen.
 - `scripts/tools/zotero_uninstall.sh:25`
 - `setup_ultimate.sh:1355`
 - `setup_ultimate.sh:2861`
-- `setup_ultimate.sh:4919`
-- `setup_ultimate.sh:5468`
+- `setup_ultimate.sh:4923`
+- `setup_ultimate.sh:5472`
 - `systemd/openclaw-workspace-backup.service.example:9`
 - `systemd/openclaw-workspace-backup.service.example:14`
 

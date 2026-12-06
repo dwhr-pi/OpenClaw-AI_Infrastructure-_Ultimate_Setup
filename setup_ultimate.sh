@@ -3877,6 +3877,10 @@ install_tool_attempt() {
     dialog --title 'Airbyte: native Installation offen' --msgbox 'Die Airbyte-Plattform hat noch kein abgenommenes natives Build- und Betriebsrezept. abctl setzt Docker und kind voraus. Dieser Versuch wird uebersprungen. Einzelheiten stehen in docs/DOCKER_TO_GITHUB.md.' 13 76
     return 3
   fi
+  if [ "$TOOL_KEY" = AutoGPT ]; then
+    dialog --title 'AutoGPT Platform: native Installation offen' --msgbox 'Fuer Backend, Frontend, Worker und Datenbankmigration fehlen noch abgenommene native Rezepte. Der Upstream-Installer benoetigt Docker. Dieser Eintrag wird uebersprungen. Einzelheiten stehen in docs/DOCKER_REMAINDER_2026-10-27.md.' 13 76
+    return 3
+  fi
   if [ "$TOOL_KEY" = SongSage ]; then
     dialog --title 'SongSage: Forschungs-/Planungseintrag' --msgbox 'Keine Installation verfuegbar: Die offizielle GitHub-Quelle und Code-/Gewichtslizenz des Lyrics-Modells sind nicht bestaetigt. Gleichnamige Fremdprojekte werden nicht installiert. Siehe docs/tools/songsage.md. Kein Installationslauf gestartet; Status bleibt unveraendert.' 13 76
     return 3
