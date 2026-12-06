@@ -23,7 +23,10 @@ def select(base, spec, approved=False, allow_download=False, override="NATIVE_SO
     recipe = spec['recipe']
     name = spec["name"]
     minimum = ".".join(map(str, recipe["python_min"][:2]))
-    managed = ".".join(map(str, max((3, 13), tuple(recipe["python_min"][:2]))))
+    minor = max((3, 13), tuple(recipe["python_min"][:2]))
+    if minor >= tuple(recipe.get("python_max", [99])[:2]):
+        minor = tuple(recipe["python_min"][:2])
+    managed = ".".join(map(str, minor))
     if os.environ.get("OPENCLAW_BUILD_DEPS_DENY") == "1":
         approved = allow_download = False
     env = {key: value for key, value in os.environ.items() if key in ('PATH', 'LANG', 'LC_ALL')}

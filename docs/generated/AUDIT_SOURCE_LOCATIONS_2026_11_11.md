@@ -598,8 +598,8 @@ Neue Dateien muessen vor der Regeneration im Git-Index stehen.
 - `scripts/tools/helpers/rea_source.py:50`
 - `scripts/tools/helpers/rea_source.py:126`
 - `scripts/tools/helpers/rea_source.py:201`
-- `scripts/tools/helpers/script_quality.py:90`
-- `scripts/tools/helpers/script_quality.py:171`
+- `scripts/tools/helpers/script_quality.py:141`
+- `scripts/tools/helpers/script_quality.py:222`
 - `scripts/tools/helpers/sdnext_common.sh:152`
 - `scripts/tools/helpers/security_data_native.py:29`
 - `scripts/tools/helpers/security_data_native.py:31`
@@ -1557,7 +1557,7 @@ Neue Dateien muessen vor der Regeneration im Git-Index stehen.
 - `scripts/tools/helpers/scaffold_tool_common.sh:70`
 - `scripts/tools/helpers/scaffold_tool_common.sh:78`
 - `scripts/tools/helpers/scaffold_tool_common.sh:132`
-- `scripts/tools/helpers/script_quality.py:108`
+- `scripts/tools/helpers/script_quality.py:159`
 - `scripts/tools/helpers/sdnext_common.sh:109`
 - `scripts/tools/helpers/sdnext_common.sh:110`
 - `scripts/tools/helpers/sdnext_common.sh:118`
