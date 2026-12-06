@@ -161,9 +161,14 @@ class DevelopmentGoTests(unittest.TestCase):
 
     def test_heavy_opt_in_is_enforced_before_build(self):
         spec = go.TOOLS["golangci_lint"]
-        with mock.patch.object(go, "resources"), mock.patch.dict(os.environ, INSTALL_HEAVY_TOOLS="0"):
+        self.root.mkdir()
+        with mock.patch.object(go, "resources"), mock.patch.object(go, "require_available_ram"), \
+                mock.patch.object(go, "confirm", side_effect=[False, True]) as confirm, \
+                mock.patch.dict(os.environ, INSTALL_HEAVY_TOOLS="0"):
             with self.assertRaisesRegex(ValueError, "INSTALL_HEAVY_TOOLS"):
                 go.budget(self.root, spec)
+            go.budget(self.root, spec)
+            self.assertEqual(confirm.call_count, 2)
 
     def test_low_disk_error_is_not_success(self):
         with mock.patch.object(go, "resources"), \

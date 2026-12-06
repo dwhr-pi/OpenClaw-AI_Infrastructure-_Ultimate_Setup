@@ -542,8 +542,8 @@ Neue Dateien muessen vor der Regeneration im Git-Index stehen.
 - `scripts/tools/helpers/deepfilternet_common.sh:65`
 - `scripts/tools/helpers/dev_quality.py:172`
 - `scripts/tools/helpers/dev_quality.py:219`
-- `scripts/tools/helpers/development_go.py:172`
-- `scripts/tools/helpers/development_go.py:218`
+- `scripts/tools/helpers/development_go.py:207`
+- `scripts/tools/helpers/development_go.py:253`
 - `scripts/tools/helpers/embedded_debug_hil_source.sh:166`
 - `scripts/tools/helpers/enki_browser_study.py:125`
 - `scripts/tools/helpers/enki_browser_study.py:177`

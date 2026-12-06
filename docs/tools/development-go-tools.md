@@ -25,6 +25,8 @@ Compiler-/Systemumbau.
 
 Im Setup: Hauptmenue 16 oder Tools-Menue 8, Schaltflaeche "62 Quellen pruefen". Die eigentliche
 Installation erfolgt im Tools-Menue beim jeweiligen Tool.
+GolangCI-Lint und KubeLinter fragen nach bestandener Ressourcenpruefung im Terminal nach
+Freigabe fuer den schweren Build. Ohne Terminal bleibt `INSTALL_HEAVY_TOOLS=1` erforderlich.
 
 ```bash
 bash scripts/tools/kubeconform_install.sh --dry-run
@@ -44,9 +46,10 @@ py -3 -B scripts/tools/helpers/development_go.py tflint install --dry-run
 py -3 -B scripts/tools/helpers/development_go.py tflint install
 ```
 
-Python 3.10+, Git und eine vorhandene Go-Toolchain erforderlich. `DEV_GO_BIN` kann deren absoluten
-Pfad auswaehlen; `DEV_QUALITY_PYTHON_BIN` waehlt Python fuer die Bash-Wrapper. Der Installer prueft
-`go version` vor dem Download. `GOTOOLCHAIN=local` verhindert automatische Go-Downloads.
+Python 3.10+ und Git sind erforderlich. Der Installer prueft `go version` vor dem Quellenabruf.
+Unter Linux kann er bei fehlendem oder zu altem Go nach Zustimmung eine SHA256-gepruefte private
+Toolchain bereitstellen. `DEV_GO_BIN` waehlt einen vorhandenen Compiler, `DEV_QUALITY_PYTHON_BIN`
+das Python der Bash-Wrapper. `GOTOOLCHAIN=local` verhindert implizite Go-Downloads beim Build.
 Fehlendes/zu altes Go wird klar protokolliert, nicht am System repariert. Die schnelle Vorpruefung
 startet Go dagegen nicht und sagt deshalb noch nichts ueber die Go-Version aus.
 

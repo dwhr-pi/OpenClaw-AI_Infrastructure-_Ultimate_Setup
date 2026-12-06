@@ -1432,19 +1432,19 @@ Parametrisierung und dynamisch erzeugte Tests koennen mehr Laufzeitfaelle liefer
   Prueffall: `test_marker_failure_rolls_back_new_binary`
 - `tests/test_development_go.py:162`
   Prueffall: `test_heavy_opt_in_is_enforced_before_build`
-- `tests/test_development_go.py:168`
+- `tests/test_development_go.py:173`
   Prueffall: `test_low_disk_error_is_not_success`
-- `tests/test_development_go.py:174`
+- `tests/test_development_go.py:179`
   Prueffall: `test_old_go_rejected_before_fetch`
-- `tests/test_development_go.py:182`
+- `tests/test_development_go.py:187`
   Prueffall: `test_registry_wrappers_menu_and_catalog_have_all_pins`
-- `tests/test_development_go.py:199`
-  Prueffall: `test_relative_and_repository_workspaces_rejected`
 - `tests/test_development_go.py:204`
-  Prueffall: `test_subprocess_failure_is_bounded`
+  Prueffall: `test_relative_and_repository_workspaces_rejected`
 - `tests/test_development_go.py:209`
+  Prueffall: `test_subprocess_failure_is_bounded`
+- `tests/test_development_go.py:214`
   Prueffall: `test_path_guard_needs_only_one_lstat_per_component`
-- `tests/test_development_go.py:216`
+- `tests/test_development_go.py:221`
   Prueffall: `test_path_guard_still_rejects_links_and_windows_reparse_points`
 
 ## tests/test_development_install.py
