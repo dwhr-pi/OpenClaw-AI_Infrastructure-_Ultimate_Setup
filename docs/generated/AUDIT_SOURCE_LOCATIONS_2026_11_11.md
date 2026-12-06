@@ -220,8 +220,8 @@ Neue Dateien muessen vor der Regeneration im Git-Index stehen.
 - `k8s/overlays/metrics-isolation/litellm_metrics_proxy.py:102`
 - `k8s/overlays/metrics-isolation/litellm_metrics_proxy.py:150`
 - `k8s/overlays/metrics-isolation/litellm_metrics_proxy.py:183`
-- `scripts/agents/install_cli.py:405`
-- `scripts/agents/install_cli.py:459`
+- `scripts/agents/install_cli.py:453`
+- `scripts/agents/install_cli.py:507`
 - `scripts/agents/mcp_launcher.py:22`
 - `scripts/agents/mcp_launcher.py:47`
 - `scripts/agents/openhands_task.py:13`
@@ -1203,7 +1203,7 @@ Neue Dateien muessen vor der Regeneration im Git-Index stehen.
 - `k8s/platform/openclaw-hardening-patch.yml:16`
 - `k8s/platform/openclaw-hardening-patch.yml:27`
 - `k8s/platform/traefik-values.yml:32`
-- `scripts/agents/install_cli.py:115`
+- `scripts/agents/install_cli.py:160`
 - `scripts/audio/mcp_audio_server.py:47`
 - `scripts/auto_update.sh:33`
 - `scripts/auto_update.sh:34`
@@ -1783,8 +1783,8 @@ Neue Dateien muessen vor der Regeneration im Git-Index stehen.
 - `scripts/tools/zotero_uninstall.sh:25`
 - `setup_ultimate.sh:1355`
 - `setup_ultimate.sh:2861`
-- `setup_ultimate.sh:4915`
-- `setup_ultimate.sh:5464`
+- `setup_ultimate.sh:4919`
+- `setup_ultimate.sh:5468`
 - `systemd/openclaw-workspace-backup.service.example:9`
 - `systemd/openclaw-workspace-backup.service.example:14`
 

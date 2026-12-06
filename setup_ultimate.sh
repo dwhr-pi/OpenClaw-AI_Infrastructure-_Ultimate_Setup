@@ -3873,6 +3873,10 @@ install_tool_attempt() {
     dialog --title "$TOOL_KEY: nur Planung, kein Installer" --msgbox "${TOOLS[$TOOL_KEY]}\n\nDieser Eintrag besitzt noch kein freigegebenes Build-/Lifecycle-Rezept. Kein Installationslauf, kein Download und keine Cluster-/DNS-Aenderung. Status bleibt unveraendert. Anleitung: docs/tools/infrastructure-candidates.md\n\n$sandbox_info" 22 90
     return 3
   fi
+  if [ "$TOOL_KEY" = Airbyte ]; then
+    dialog --title 'Airbyte: native Installation offen' --msgbox 'Die Airbyte-Plattform hat noch kein abgenommenes natives Build- und Betriebsrezept. abctl setzt Docker und kind voraus. Dieser Versuch wird uebersprungen. Einzelheiten stehen in docs/DOCKER_TO_GITHUB.md.' 13 76
+    return 3
+  fi
   if [ "$TOOL_KEY" = SongSage ]; then
     dialog --title 'SongSage: Forschungs-/Planungseintrag' --msgbox 'Keine Installation verfuegbar: Die offizielle GitHub-Quelle und Code-/Gewichtslizenz des Lyrics-Modells sind nicht bestaetigt. Gleichnamige Fremdprojekte werden nicht installiert. Siehe docs/tools/songsage.md. Kein Installationslauf gestartet; Status bleibt unveraendert.' 13 76
     return 3

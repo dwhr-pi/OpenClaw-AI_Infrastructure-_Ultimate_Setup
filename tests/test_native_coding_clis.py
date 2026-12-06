@@ -160,6 +160,14 @@ class NativeCliTests(unittest.TestCase):
                 with patch.object(cli.platform, "machine", return_value="aarch64"), self.assertRaisesRegex(cli.Refused, "x86_64"):
                     cli.preflight(spec, self.root)
 
+    def test_wsl_requires_space_on_linux_and_the_actual_backing_volume(self):
+        spec = self.tools["aider"]
+        with patch.object(cli.sys, "platform", "linux"), patch.object(cli.os, "getuid", return_value=1000, create=True), patch.object(cli.platform, "machine", return_value="x86_64"), patch.object(cli.platform, "libc_ver", return_value=("glibc", "2.35")), patch.object(cli.platform, "release", return_value="microsoft-standard-WSL2"), patch.object(cli.shutil, "disk_usage", return_value=SimpleNamespace(free=30 * 1024**3)):
+            with patch.object(cli, "wsl_host_free", return_value=15 * 1024**3):
+                cli.preflight(spec, self.root)
+            with patch.object(cli, "wsl_host_free", return_value=9 * 1024**3), self.assertRaisesRegex(cli.Refused, "backing volume needs"):
+                cli.preflight(spec, self.root)
+
     def test_lock_required_and_no_invented_hashes(self):
         with self.assertRaisesRegex(cli.Refused, "needs --hashed-lock"):
             cli.hashed_lock(None, None)
