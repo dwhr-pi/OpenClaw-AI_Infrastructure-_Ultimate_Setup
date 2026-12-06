@@ -1702,6 +1702,9 @@ repair_huginn_google_stack() {
 }
 
 echo -e "${BLUE}Starte Installation von Huginn...${NC}"
+if [[ -d "$HUGINN_DIR/.git" && ! -L "$HUGINN_DIR" && ! -L "$HUGINN_DIR/.git" ]]; then
+  rm -f -- "$HUGINN_DIR/.git/openclaw-huginn-ready"
+fi
 echo -e "${YELLOW}Standard-Referenz: ${HUGINN_REPO_REF}.${NC}"
 echo -e "${YELLOW}Wenn du bewusst einen anderen Upstream-Stand testen willst, kannst du HUGINN_REPO_REF im Setup auswaehlen oder festlegen.${NC}"
 echo -e "${YELLOW}Port-Hinweis: Huginn nutzt upstream oft ${HUGINN_UPSTREAM_DEFAULT_PORT}; dieses Setup verwendet standardmaessig ${HUGINN_WEB_PORT}, damit kein Konflikt mit OpenClaw auf 3000 entsteht.${NC}"
@@ -1884,9 +1887,8 @@ if ! database_config_complete; then
   echo "RAILS_ENV=production bundle exec rake db:migrate"
   echo "RAILS_ENV=production bundle exec rake db:seed"
   echo "RAILS_ENV=production bundle exec rails server -p ${HUGINN_WEB_PORT}"
-  mark_current_tool_installed
-  echo -e "${GREEN}Huginn wurde als vorbereitet markiert.${NC}"
-  exit 0
+  echo -e "${YELLOW}Huginn ist nur vorbereitet. Die Installation ist unvollstaendig.${NC}"
+  exit 1
 fi
 
 echo -e "${GREEN}5/5: Initialisiere Datenbank...${NC}"
@@ -2083,5 +2085,7 @@ echo -e "${YELLOW}Port-Hinweis: Upstream-Default ${HUGINN_UPSTREAM_DEFAULT_PORT}
 echo -e "${YELLOW}Dienst-Status: sudo systemctl status ${HUGINN_SYSTEMD_WEB_SERVICE} ${HUGINN_SYSTEMD_WORKER_SERVICE}${NC}"
 echo -e "${YELLOW}Dienst-Neustart: sudo systemctl restart ${HUGINN_SYSTEMD_WEB_SERVICE} ${HUGINN_SYSTEMD_WORKER_SERVICE}${NC}"
 
+bundle check
+HUGINN_DIR="$HUGINN_DIR" bash "$SCRIPT_DIR/huginn_check.sh" --record
 mark_current_tool_installed
 echo -e "${GREEN}Huginn Installation abgeschlossen.${NC}"

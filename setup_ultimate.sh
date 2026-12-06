@@ -2788,7 +2788,7 @@ sync_ollama_tool_status() {
 sync_core_tool_status() {
   local status_changed=0
   local tool_key
-  local install_path
+  local install_path status_file
 
   ensure_user_workspace
   normalize_status_file "$TOOL_STATUS_FILE" "${TOOL_KEYS[@]}"
@@ -2804,11 +2804,18 @@ sync_core_tool_status() {
     fi
   fi
 
-  if [ -d /opt/huginn ]; then
+  if bash "$INSTALL_DIR/scripts/tools/huginn_check.sh"; then
     if ! grep -Fxq "Huginn" "$TOOL_STATUS_FILE" 2>/dev/null; then
       append_unique_line "$TOOL_STATUS_FILE" "Huginn"
       status_changed=1
     fi
+  else
+    for status_file in "$TOOL_STATUS_FILE" "$USER_STATUS_DIR/installed_tools.txt"; do
+      if grep -Fxq "Huginn" "$status_file" 2>/dev/null; then
+        remove_exact_line "$status_file" "Huginn"
+        status_changed=1
+      fi
+    done
   fi
 
   if [ -d /opt/clawhub-cli ]; then

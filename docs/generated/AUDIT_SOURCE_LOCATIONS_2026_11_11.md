@@ -638,7 +638,7 @@ Neue Dateien muessen vor der Regeneration im Git-Index stehen.
 - `scripts/vps_adapter.py:123`
 - `setup_ultimate.sh:179`
 - `setup_ultimate.sh:2469`
-- `setup_ultimate.sh:2925`
+- `setup_ultimate.sh:2932`
 - `stacks/llmops-platform/docker-compose.yml:24`
 - `stacks/llmops-platform/docker-compose.yml:50`
 - `stacks/llmops-platform/docker-compose.yml:88`
@@ -889,7 +889,7 @@ Neue Dateien muessen vor der Regeneration im Git-Index stehen.
 - `scripts/tools/yara_install.sh:7`
 - `scripts/tools/zenbot_trader_install.sh:39`
 - `scripts/tools/zenbot_trader_install.sh:40`
-- `setup_ultimate.sh:2861`
+- `setup_ultimate.sh:2868`
 - `tools/websitefactory/scripts/check-build.sh:29`
 - `tools/websitefactory/scripts/check-build.sh:37`
 
@@ -1097,7 +1097,7 @@ Neue Dateien muessen vor der Regeneration im Git-Index stehen.
 - `services/inference-gateway/local_policy.py:27`
 - `services/inference-gateway/local_policy.py:28`
 - `setup_ultimate.sh:1710`
-- `setup_ultimate.sh:3120`
+- `setup_ultimate.sh:3127`
 - `stacks/freellmapi/compose.yml:8`
 - `stacks/freellmapi/compose.yml:10`
 - `stacks/llmops-platform/docker-compose.yml:20`
@@ -1620,12 +1620,12 @@ Neue Dateien muessen vor der Regeneration im Git-Index stehen.
 - `scripts/tools/huginn_install.sh:635`
 - `scripts/tools/huginn_install.sh:753`
 - `scripts/tools/huginn_install.sh:754`
-- `scripts/tools/huginn_install.sh:1712`
-- `scripts/tools/huginn_install.sh:1713`
-- `scripts/tools/huginn_install.sh:1762`
-- `scripts/tools/huginn_install.sh:2071`
-- `scripts/tools/huginn_install.sh:2083`
-- `scripts/tools/huginn_install.sh:2084`
+- `scripts/tools/huginn_install.sh:1715`
+- `scripts/tools/huginn_install.sh:1716`
+- `scripts/tools/huginn_install.sh:1765`
+- `scripts/tools/huginn_install.sh:2073`
+- `scripts/tools/huginn_install.sh:2085`
+- `scripts/tools/huginn_install.sh:2086`
 - `scripts/tools/huginn_uninstall.sh:252`
 - `scripts/tools/huginn_uninstall.sh:253`
 - `scripts/tools/huginn_uninstall.sh:301`
@@ -1784,9 +1784,9 @@ Neue Dateien muessen vor der Regeneration im Git-Index stehen.
 - `scripts/tools/zotero_uninstall.sh:24`
 - `scripts/tools/zotero_uninstall.sh:25`
 - `setup_ultimate.sh:1355`
-- `setup_ultimate.sh:2861`
-- `setup_ultimate.sh:4927`
-- `setup_ultimate.sh:5476`
+- `setup_ultimate.sh:2868`
+- `setup_ultimate.sh:4934`
+- `setup_ultimate.sh:5483`
 - `systemd/openclaw-workspace-backup.service.example:9`
 - `systemd/openclaw-workspace-backup.service.example:14`
 
