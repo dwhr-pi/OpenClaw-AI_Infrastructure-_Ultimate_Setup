@@ -23,6 +23,7 @@ SUPPORTED_TOOLS = {
     "perplexity_python": "Perplexity_Python",
     "searxng": "SearXNG",
     "argilla": "Argilla",
+    "healthchecks": "Healthchecks",
     "archivebox": "ArchiveBox",
     "changedetection_io": "Changedetection_IO",
     "litellm": "LiteLLM",

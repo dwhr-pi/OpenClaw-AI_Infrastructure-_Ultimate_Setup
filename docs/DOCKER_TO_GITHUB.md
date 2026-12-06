@@ -230,6 +230,9 @@ von offenen Migrationen.
 - CrowdSec baut den gepinnten Commit mit seiner GitHub-Release-Version `v1.8.2-rc2`.
   Die Versionsangabe wird an Make uebergeben, weil der flache Quellen-Checkout keine Tags
   laedt. Der Installer prueft Go ab 1.27.1 und die native RE2-Buildbibliothek.
+- Healthchecks benoetigt wegen des gepinnten Django 6.1.2 Python ab 3.12. Nach Zustimmung
+  kann der Installer UV und privates Python 3.13 bereitstellen. Die Vorbereitung startet
+  keinen Webdienst und fuehrt keine Datenbankmigration aus.
 - Appsmith baut Client, RTS, MCP und Java-Server. Budibase baut seinen Workspace mit Server, Worker,
   Builder und Client. MongoDB/CouchDB, Redis, S3, Reverse Proxy und Prozessverwaltung werden nicht
   stillschweigend eingerichtet.
