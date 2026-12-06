@@ -671,23 +671,23 @@ Parametrisierung und dynamisch erzeugte Tests koennen mehr Laufzeitfaelle liefer
 
 ## tests/test_browser_use_uv.py
 
-- `tests/test_browser_use_uv.py:20`
+- `tests/test_browser_use_uv.py:21`
   Prueffall: `test_bootstrap_contract_and_explicit_consent_forwarded`
-- `tests/test_browser_use_uv.py:27`
+- `tests/test_browser_use_uv.py:31`
   Prueffall: `test_python_failure_prevents_bootstrap`
-- `tests/test_browser_use_uv.py:33`
+- `tests/test_browser_use_uv.py:37`
   Prueffall: `test_missing_uv_without_consent_never_downloads`
-- `tests/test_browser_use_uv.py:42`
+- `tests/test_browser_use_uv.py:46`
   Prueffall: `test_dry_run_with_consent_remains_readonly`
-- `tests/test_browser_use_uv.py:50`
+- `tests/test_browser_use_uv.py:54`
   Prueffall: `test_prerequisite_failure_prevents_checkout_and_ready_marker`
-- `tests/test_browser_use_uv.py:60`
+- `tests/test_browser_use_uv.py:64`
   Prueffall: `test_build_uses_absolute_private_uv_not_global_path`
-- `tests/test_browser_use_uv.py:77`
+- `tests/test_browser_use_uv.py:82`
   Prueffall: `test_missing_lock_is_created_before_frozen_sync_and_recorded`
-- `tests/test_browser_use_uv.py:110`
+- `tests/test_browser_use_uv.py:115`
   Prueffall: `test_failed_or_empty_lock_never_syncs_or_records_success`
-- `tests/test_browser_use_uv.py:129`
+- `tests/test_browser_use_uv.py:134`
   Prueffall: `test_frozen_sync_cannot_silently_change_lock`
 
 ## tests/test_browseros_study.py
@@ -699,10 +699,12 @@ Parametrisierung und dynamisch erzeugte Tests koennen mehr Laufzeitfaelle liefer
 - `tests/test_browseros_study.py:35`
   Prueffall: `test_windows_crossbuild_refused`
 - `tests/test_browseros_study.py:40`
+  Prueffall: `test_interactive_insufficient_ram_hides_build_and_can_skip_without_writes`
+- `tests/test_browseros_study.py:54`
   Prueffall: `test_experimental_command_is_source_only_no_publication_and_records_artifact`
-- `tests/test_browseros_study.py:76`
+- `tests/test_browseros_study.py:90`
   Prueffall: `test_forged_artifact_paths_rejected`
-- `tests/test_browseros_study.py:83`
+- `tests/test_browseros_study.py:97`
   Prueffall: `test_registry_and_docs_distinguish_source_from_browser`
 
 ## tests/test_caddy_recovery.py
@@ -7028,4 +7030,4 @@ Parametrisierung und dynamisch erzeugte Tests koennen mehr Laufzeitfaelle liefer
 - `tests/test_yue.py:135`
   Prueffall: `test_real_local_sparse_checkout_excludes_env_and_media`
 
-Statisch benannte Testpositionen: **3152**. Kein Nachweis bestandener Tests.
+Statisch benannte Testpositionen: **3153**. Kein Nachweis bestandener Tests.

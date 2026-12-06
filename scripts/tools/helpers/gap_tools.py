@@ -287,11 +287,15 @@ def browser_use_uv_spec():
 def browser_use_prepare(base, approved=False):
     if platform.system() != 'Linux':
         raise ValueError('Browser Use Paketinstallation nur unter Linux/WSL, kein Windows-Crossbuild.')
-    python = os.environ.get('BROWSER_RESEARCH_PYTHON_BIN') or executable('python3')
-    run([python, '-I', '-c', 'import sys,ssl; assert sys.version_info >= (3,11)'], base,
-        {key: value for key, value in os.environ.items() if key in ('PATH', 'LANG', 'LC_ALL')})
+    import archivebox_python
     import native_uv
-    native_uv.prepare(base, browser_use_uv_spec(), approved=approved)
+    spec = browser_use_uv_spec()
+    python_spec = dict(spec, name=SPECS['browser_use']['name'],
+                       recipe=dict(spec['recipe'], python_min=[3, 11], python_max=[4, 0]))
+    python = archivebox_python.select(base, python_spec, approved=approved, allow_download=True,
+                                     override='BROWSER_RESEARCH_PYTHON_BIN')
+    native_uv.prepare(base, spec, approved=approved)
+    return python
 
 
 def perplexity_mcp_node_spec():
@@ -307,7 +311,7 @@ def perplexity_mcp_prepare(base, approved=False):
     native_node_npm.prepare(base, perplexity_mcp_node_spec(), approved=approved)
 
 
-def browser_research_build(runtime, env, mode):
+def browser_research_build(runtime, env, mode, python=None):
     if platform.system() != 'Linux':
         raise ValueError('Dieser Paket-Build ist fuer Linux/WSL freigegeben; Desktop-Browser separat manuell installieren.')
     env.update(ANONYMIZED_TELEMETRY='false', BROWSER_USE_CLOUD_SYNC='false',
@@ -347,7 +351,7 @@ def browser_research_build(runtime, env, mode):
             return ['package/package.json', 'package/dist/index.js']
         wheel = perplexity_sdk_tools.build_artifact(runtime, env, sdk, mode)
 
-    python = os.environ.get('BROWSER_RESEARCH_PYTHON_BIN') or executable('python3')
+    python = python or os.environ.get('BROWSER_RESEARCH_PYTHON_BIN') or executable('python3')
     minimum = '(3,11)' if mode == 'browser-python' else '(3,10)'
     run([python, '-I', '-c', 'import sys,ssl; assert sys.version_info >= ' + minimum], runtime, env)
     if mode in ('browser-python', 'perplexity-python'):
@@ -413,7 +417,7 @@ def install(runtime, marker, base, spec, install_build_deps=False):
         from openapi_servers_runtime import prepare
         prepare(base, approved=install_build_deps)
     if spec['mode'] == 'browser-python':
-        browser_use_prepare(base, approved=install_build_deps)
+        native_python = browser_use_prepare(base, approved=install_build_deps)
     elif spec['mode'] == 'perplexity-mcp':
         perplexity_mcp_prepare(base, approved=install_build_deps)
     elif spec['mode'] in ('perplexity-python', 'perplexity-node'):
@@ -449,7 +453,9 @@ def install(runtime, marker, base, spec, install_build_deps=False):
             elif spec['mode'] == 'godot-build':
                 from game_engine_build import build
                 entries = build(runtime, env, spec['pin'])
-            elif spec['mode'] in ('browser-python', 'perplexity-python', 'perplexity-node', 'perplexity-mcp'):
+            elif spec['mode'] == 'browser-python':
+                entries = browser_research_build(runtime, env, spec['mode'], python=native_python)
+            elif spec['mode'] in ('perplexity-python', 'perplexity-node', 'perplexity-mcp'):
                 entries = browser_research_build(runtime, env, spec['mode'])
             else:
                 entries = qwen_build(runtime, env) if spec["mode"] == "desktop-build" else hermes_build(runtime, env, python)

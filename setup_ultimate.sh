@@ -3997,6 +3997,10 @@ install_tool_attempt() {
     end_operation_measurement "skipped"
     operation_status="skipped"
     echo "${TOOL_KEY}: manuelle Installation verschoben oder Legacy-Sicherheitssperre; keine Installation bestaetigt."
+  elif [ "$TOOL_KEY" = "BrowserOS_Study" ] && [ "$tool_rc" -eq 3 ]; then
+    end_operation_measurement "skipped"
+    operation_status="skipped"
+    echo 'BrowserOS_Study: Installation uebersprungen.'
   elif [[ "$TOOL_KEY" =~ ^(Comet|BrowserOS|Enki_Browser)$ ]] && [ "$tool_rc" -eq 0 ]; then
     end_operation_measurement "success"
     operation_status="success"

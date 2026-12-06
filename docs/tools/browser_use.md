@@ -62,9 +62,9 @@ zurueckgerollt. Ein neues Log pruefen, nicht das alte Protokoll.
   garantieren aber keinen Buildabschluss.
 - Der Build ruft uv ueber seinen **absoluten ermittelten Pfad** auf, nicht erneut ausschliesslich
   ueber den globalen PATH.
-- Vor dem Download wird vorhandenes Python >=3.11 mit SSL geprueft. `BROWSER_RESEARCH_PYTHON_BIN`
-  erlaubt eine bewusste Interpreterwahl. Kein Python-Download oder `ensurepip`-Bootstrap
-  erforderlich.
+- Vor dem Quellenabruf wird Python >=3.11 und <4 mit SSL und venv geprueft. Auf Ubuntu 22.04
+  kann der Installer nach Zustimmung privates Python 3.13 ueber uv bereitstellen. Der Build
+  verwendet den ermittelten Interpreter. `BROWSER_RESEARCH_PYTHON_BIN` bleibt eine explizite Vorgabe.
 - Kein ungeprueftes Sharing mit einer LiteLLM-Toolchain: jede Anwendung behaelt ihren eigenen
   geprueften Slot. Ein vorhandener Browser-Use-Slot wird wieder- verwendet; gemeinsam ist der
   Bootstrap-Code, nicht automatisch jede Installation.

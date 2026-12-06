@@ -19,7 +19,7 @@ def probe(python, base, env, recipe):
                        '; print(sys.executable)'], base, env).strip()
 
 
-def select(base, spec, approved=False, allow_download=False):
+def select(base, spec, approved=False, allow_download=False, override="NATIVE_SOURCE_PYTHON_BIN"):
     recipe = spec['recipe']
     name = spec["name"]
     minimum = ".".join(map(str, recipe["python_min"][:2]))
@@ -27,12 +27,12 @@ def select(base, spec, approved=False, allow_download=False):
         approved = allow_download = False
     env = {key: value for key, value in os.environ.items() if key in ('PATH', 'LANG', 'LC_ALL')}
     env.update(UV_NO_CONFIG='1', UV_PYTHON_DOWNLOADS='never', PYTHONDONTWRITEBYTECODE='1')
-    explicit = os.environ.get('NATIVE_SOURCE_PYTHON_BIN')
+    explicit = os.environ.get(override)
     if explicit:
         try:
             probe(explicit, base, env, recipe)
         except (OSError, subprocess.SubprocessError) as error:
-            raise ValueError(f'{name}: explizites NATIVE_SOURCE_PYTHON_BIN braucht Python >={minimum} mit SSL/venv; keine automatische Ersetzung.') from error
+            raise ValueError(f'{name}: explizites {override} braucht Python >={minimum} mit SSL/venv; keine automatische Ersetzung.') from error
         return explicit
     for candidate in (shutil.which('python3.13'), shutil.which('python3.12'), shutil.which('python3.11'), shutil.which('python3.14'), sys.executable):
         if not candidate:
@@ -70,7 +70,7 @@ def select(base, spec, approved=False, allow_download=False):
         except EOFError:
             approved = False
     if not allow_download or not approved:
-        raise ValueError(f'{name}: Python >={minimum} erforderlich. NATIVE_SOURCE_PYTHON_BIN setzen oder bash scripts/tools/{spec["id"]}_install.sh --install-build-deps bewusst freigeben; kein System-Python ersetzt.')
+        raise ValueError(f'{name}: Python >={minimum} erforderlich. {override} setzen oder bash scripts/tools/{spec["id"]}_install.sh --install-build-deps bewusst freigeben; kein System-Python ersetzt.')
 
     common.reserve(base, {'reserve_mb': recipe['disk_mb'] + 1024})
     uv = native_uv.select(base, spec, approved=True, allow_download=True)

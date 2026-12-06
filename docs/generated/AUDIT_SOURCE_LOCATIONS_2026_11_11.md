@@ -527,8 +527,8 @@ Neue Dateien muessen vor der Regeneration im Git-Index stehen.
 - `scripts/tools/helpers/basic_pitch_common.sh:214`
 - `scripts/tools/helpers/browser_desktop_common.sh:14`
 - `scripts/tools/helpers/browser_desktop_common.sh:18`
-- `scripts/tools/helpers/browseros_study.py:121`
-- `scripts/tools/helpers/browseros_study.py:174`
+- `scripts/tools/helpers/browseros_study.py:129`
+- `scripts/tools/helpers/browseros_study.py:197`
 - `scripts/tools/helpers/candidate_security_native.py:169`
 - `scripts/tools/helpers/candidate_security_native.py:287`
 - `scripts/tools/helpers/candidate_security_native.py:288`
@@ -551,10 +551,10 @@ Neue Dateien muessen vor der Regeneration im Git-Index stehen.
 - `scripts/tools/helpers/find_skills.py:184`
 - `scripts/tools/helpers/find_skills.py:333`
 - `scripts/tools/helpers/find_skills.py:391`
-- `scripts/tools/helpers/gap_tools.py:426`
-- `scripts/tools/helpers/gap_tools.py:496`
-- `scripts/tools/helpers/gap_tools.py:525`
-- `scripts/tools/helpers/gap_tools.py:614`
+- `scripts/tools/helpers/gap_tools.py:430`
+- `scripts/tools/helpers/gap_tools.py:502`
+- `scripts/tools/helpers/gap_tools.py:531`
+- `scripts/tools/helpers/gap_tools.py:620`
 - `scripts/tools/helpers/hf_datasets_common.sh:92`
 - `scripts/tools/helpers/hf_hub_common.sh:42`
 - `scripts/tools/helpers/hf_hub_common.sh:93`
@@ -1459,8 +1459,8 @@ Neue Dateien muessen vor der Regeneration im Git-Index stehen.
 - `scripts/tools/helpers/basic_pitch_common.sh:172`
 - `scripts/tools/helpers/basic_pitch_common.sh:180`
 - `scripts/tools/helpers/basic_pitch_common.sh:302`
-- `scripts/tools/helpers/browseros_study.py:86`
-- `scripts/tools/helpers/browseros_study.py:89`
+- `scripts/tools/helpers/browseros_study.py:94`
+- `scripts/tools/helpers/browseros_study.py:97`
 - `scripts/tools/helpers/candidate_go_controllers.py:105`
 - `scripts/tools/helpers/cargo_build_tools.py:28`
 - `scripts/tools/helpers/cargo_build_tools.py:38`
@@ -1783,8 +1783,8 @@ Neue Dateien muessen vor der Regeneration im Git-Index stehen.
 - `scripts/tools/zotero_uninstall.sh:25`
 - `setup_ultimate.sh:1355`
 - `setup_ultimate.sh:2861`
-- `setup_ultimate.sh:4923`
-- `setup_ultimate.sh:5472`
+- `setup_ultimate.sh:4927`
+- `setup_ultimate.sh:5476`
 - `systemd/openclaw-workspace-backup.service.example:9`
 - `systemd/openclaw-workspace-backup.service.example:14`
 
