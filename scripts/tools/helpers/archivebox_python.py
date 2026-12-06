@@ -1,4 +1,4 @@
-"""Select private Python for the ArchiveBox and Argilla build contracts."""
+"""Select an existing or consent-gated private interpreter for pinned builds."""
 import json
 import os
 from pathlib import Path
@@ -23,6 +23,7 @@ def select(base, spec, approved=False, allow_download=False, override="NATIVE_SO
     recipe = spec['recipe']
     name = spec["name"]
     minimum = ".".join(map(str, recipe["python_min"][:2]))
+    managed = ".".join(map(str, max((3, 13), tuple(recipe["python_min"][:2]))))
     if os.environ.get("OPENCLAW_BUILD_DEPS_DENY") == "1":
         approved = allow_download = False
     env = {key: value for key, value in os.environ.items() if key in ('PATH', 'LANG', 'LC_ALL')}
@@ -44,7 +45,7 @@ def select(base, spec, approved=False, allow_download=False, override="NATIVE_SO
         print(f'{name}: passendes vorhandenes Python:', candidate)
         return candidate
 
-    slot = common.checked(base / 'toolchain' / (spec['id'] + '-python313'))
+    slot = common.checked(base / 'toolchain' / (spec['id'] + '-python' + managed.replace('.', '')))
     marker = common.checked(slot / 'python-ready.json')
     if slot.exists():
         record = json.loads(marker.read_text(encoding='utf-8'))
@@ -63,7 +64,7 @@ def select(base, spec, approved=False, allow_download=False, override="NATIVE_SO
 
     print(f'{name}: Python >={minimum} fehlt; der ausgewaehlte System-Interpreter ist nicht geeignet.')
     if allow_download and not approved and sys.stdin.isatty():
-        print('Privates Python 3.13 via uv/GitHub bereitstellen? [j/N]', flush=True)
+        print(f'Privates Python {managed} via uv/GitHub bereitstellen? [j/N]', flush=True)
         print('Warte auf Ihre Eingabe und Enter. Nur [j/ja/y/yes] erlaubt die Aktion; Nur [Enter] bedeutet: Nein.', flush=True)
         try:
             approved = input().strip().lower() in ('j', 'ja', 'y', 'yes')
@@ -80,9 +81,9 @@ def select(base, spec, approved=False, allow_download=False, override="NATIVE_SO
     env.update(UV_PYTHON_INSTALL_DIR=str(slot / 'managed'), UV_CACHE_DIR=str(slot / 'cache'),
                UV_PYTHON_DOWNLOADS='manual')
     try:
-        print(f'{name}: private Python-3.13-Laufzeit aus Astral python-build-standalone via uv; kein globaler PATH/Launcher.')
-        common.run([uv, 'python', 'install', '3.13', '--no-bin', '--no-config'], base, env)
-        python = Path(common.run([uv, 'python', 'find', '3.13', '--managed-python',
+        print(f'{name}: private Python-{managed}-Laufzeit aus Astral python-build-standalone via uv; kein globaler PATH/Launcher.')
+        common.run([uv, 'python', 'install', managed, '--no-bin', '--no-config'], base, env)
+        python = Path(common.run([uv, 'python', 'find', managed, '--managed-python',
                                   '--no-python-downloads', '--no-config'], base, env).strip())
         if not python.is_absolute() or not python.is_file() or not python.resolve().is_relative_to((slot / 'managed').resolve()):
             raise ValueError(f'{name}: uv lieferte keinen privaten Python-Pfad.')

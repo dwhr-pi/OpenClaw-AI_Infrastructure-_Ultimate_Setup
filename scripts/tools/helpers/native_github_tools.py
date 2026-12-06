@@ -215,7 +215,7 @@ def preflight(outer, spec, install_build_deps=False):
     native_go.prepare(outer, spec, approved=install_build_deps)
     adapters.preflight(spec)
     recipe = spec["recipe"]
-    if spec["id"] in ("archivebox", "argilla", "changedetection_io", "healthchecks"):
+    if spec["id"] in ("archivebox", "argilla", "changedetection_io", "healthchecks", "home_assistant"):
         archivebox_python.select(outer, spec, approved=install_build_deps, allow_download=True)
     elif recipe.get("python_min"):
         python = os.environ.get("NATIVE_SOURCE_PYTHON_BIN", sys.executable)
@@ -452,7 +452,7 @@ def build(prefix, spec):
             run([arg.format_map(substitutions) for arg in step["args"]],
                 common.checked(checkout / step.get("cwd", ".")), env)
         module = checkout / recipe.get("module_dir", ".")
-        python = (archivebox_python.select(prefix.parent, spec) if spec["id"] in ("archivebox", "argilla", "changedetection_io", "healthchecks")
+        python = (archivebox_python.select(prefix.parent, spec) if spec["id"] in ("archivebox", "argilla", "changedetection_io", "healthchecks", "home_assistant")
                   else os.environ.get("NATIVE_SOURCE_PYTHON_BIN", sys.executable))
         venv = prefix / "venv"
         run(["uv", "venv", "--python", python, "--no-python-downloads", str(venv)], prefix, env)

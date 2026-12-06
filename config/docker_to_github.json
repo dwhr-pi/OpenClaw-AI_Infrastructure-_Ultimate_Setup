@@ -947,6 +947,7 @@
         "kind": "python",
         "disk_mb": 16384,
         "distribution": "homeassistant",
+        "private_uv": "0.13.5",
         "python_min": [
           3,
           14,

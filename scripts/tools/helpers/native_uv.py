@@ -24,6 +24,7 @@ SUPPORTED_TOOLS = {
     "searxng": "SearXNG",
     "argilla": "Argilla",
     "hermes_agent_jarvis": "Hermes_Agent_Jarvis",
+    "home_assistant": "Home_Assistant",
     "healthchecks": "Healthchecks",
     "archivebox": "ArchiveBox",
     "changedetection_io": "Changedetection_IO",
@@ -96,7 +97,10 @@ def select(base, spec, approved=False, allow_download=False):
             print("Eingabe beendet (EOF); keine Zustimmung erkannt.", flush=True)
             approved = False
     if not allow_download or not approved:
-        raise ValueError(name + ": private uv-Einrichtung nicht freigegeben. Siehe docs/tools/github-gap-tools.md.")
+        docs = {"hermes_agent_jarvis": "docs/tools/hermes-jarvis-weekend.md",
+                "healthchecks": "docs/DOCKER_TO_GITHUB.md", "home_assistant": "docs/DOCKER_TO_GITHUB.md"}
+        raise ValueError(name + ": private uv-Einrichtung nicht freigegeben. Siehe "
+                         + docs.get(spec["id"], "docs/tools/" + spec["id"] + ".md") + ".")
     # Account for the archive/extraction before changing any toolchain files.
     print("uv-Bootstrap: 256 MiB Puffer zusaetzlich zur " + name + "-Reserve erforderlich.")
     releases.reserve(base, {"reserve_mb": spec["recipe"]["disk_mb"] + 256})
