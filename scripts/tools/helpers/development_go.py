@@ -79,7 +79,7 @@ def build_env(job):
                TEMP=str(job / "tmp"), TMP=str(job / "tmp"), TMPDIR=str(job / "tmp"),
                GOCACHE=str(job / "cache"), GOMODCACHE=str(job / "modules"),
                GOPATH=str(job / "home" / "go"), GOENV="off", GOTOOLCHAIN="local",
-               GOWORK="off", GOFLAGS="", CGO_ENABLED="0", GOMAXPROCS="2",
+               GOWORK="off", GOFLAGS="-modcacherw", CGO_ENABLED="0", GOMAXPROCS="2",
                GOPROXY="https://proxy.golang.org", GOSUMDB="sum.golang.org",
                GONOSUMDB="", GONOPROXY="", GOPRIVATE="", GOINSECURE="")
     return env

@@ -47,7 +47,7 @@ class DevelopmentGoTests(unittest.TestCase):
         self.assertNotIn("ANTHROPIC_API_KEY", env)
         self.assertEqual(env["GOTOOLCHAIN"], "local")
         self.assertEqual(env["GOENV"], "off")
-        self.assertEqual(env["GOFLAGS"], "")
+        self.assertEqual(env["GOFLAGS"], "-modcacherw")
         self.assertEqual(env["GOPRIVATE"], "")
         self.assertEqual(env["CGO_ENABLED"], "0")
         if command[1:] == ["version"]:
