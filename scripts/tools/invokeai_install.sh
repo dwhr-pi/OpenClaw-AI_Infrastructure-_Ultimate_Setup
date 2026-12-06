@@ -12,7 +12,7 @@ if [[ -L "$venv" || (-e "$venv" && ! -x "$venv/bin/python") ]] ||
 fi
 python_bin="${INVOKEAI_PYTHON_BIN:-python3.12}"
 if ! "$python_bin" -I -B -c 'import sys, ssl, venv, ensurepip; sys.exit(sys.version_info[:2] != (3, 12))' 2>/dev/null; then
-  python_bin="$(python3 -B "$ROOT_DIR/scripts/tools/helpers/invokeai_python.py")" || exit 1
+  python_bin="$(python3 -B "$ROOT_DIR/scripts/tools/helpers/media_python312.py" invokeai)" || exit 1
 fi
 "$python_bin" -I -B -c 'import sys, ssl, venv, ensurepip; sys.exit(sys.version_info[:2] != (3, 12))'
 python_bin="$(command -v "$python_bin")"

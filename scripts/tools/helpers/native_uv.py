@@ -25,6 +25,7 @@ SUPPORTED_TOOLS = {
     "argilla": "Argilla",
     "hermes_agent_jarvis": "Hermes_Agent_Jarvis",
     "home_assistant": "Home_Assistant",
+    "just_dub_it": "Just Dub It",
     "invokeai": "InvokeAI",
     "healthchecks": "Healthchecks",
     "archivebox": "ArchiveBox",
