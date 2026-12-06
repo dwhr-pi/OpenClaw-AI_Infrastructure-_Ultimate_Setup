@@ -28,6 +28,7 @@ CONTRACTS = {
     "minio": ([1, 24, 8], "docs/tools/minio.md"),
     "cadvisor": ([1, 25, 0], "docs/tools/cadvisor.md"),
     "node_exporter": ([1, 26, 0], "docs/tools/node-exporter.md"),
+    "crowdsec": ([1, 27, 1], "docs/DOCKER_TO_GITHUB.md"),
     "caddy": ([1, 26, 0], "docs/tools/caddy.md"),
     "watchtower": ([1, 20, 0], "docs/tools/watchtower.md"),
 }

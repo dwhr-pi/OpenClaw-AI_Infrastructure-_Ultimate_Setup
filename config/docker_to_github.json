@@ -674,6 +674,17 @@
         "pin": "725b6659dee54dd7a5f314e587b99512531e4237",
         "kind": "make",
         "target": "build",
+        "upstream_version": "v1.8.2-rc2",
+        "go_min": [
+          1,
+          27,
+          1
+        ],
+        "apt_build_deps": [
+          "build-essential",
+          "pkg-config",
+          "libre2-dev"
+        ],
         "artifact": "source/cmd/crowdsec/crowdsec",
         "binary": "crowdsec",
         "probe": [

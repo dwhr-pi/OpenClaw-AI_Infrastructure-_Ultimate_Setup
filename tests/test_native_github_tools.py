@@ -332,6 +332,8 @@ class NativeGithubTests(unittest.TestCase):
                 for command in commands:
                     self.assertNotIn(command[0], ("docker", "podman", "sudo"))
                     self.assertFalse(any(arg in command for arg in ("start", "serve", "up", "setup", "publish", "push")))
+                if spec["id"] == "crowdsec":
+                    self.assertIn(["make", "build", "BUILD_VERSION=v1.8.2-rc2"], commands)
                 if spec["id"] == "prometheus":
                     self.assertIn(["go", "install", "github.com/prometheus/promu@v0.20.0"], commands)
                 if spec["id"] == "open_webui":

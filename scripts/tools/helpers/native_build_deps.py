@@ -66,6 +66,7 @@ def prepare(spec, approved=False):
         'testssl': ('testssl', TESTSSL_PACKAGES, ('bash', 'openssl', 'hexdump', 'unshare')),
         'valkey': ('Valkey', VALKEY_PACKAGES, ('make', 'cc', 'c++', 'pkg-config')),
         'espeak_ng': ('eSpeak NG', ESPEAK_PACKAGES, ('cmake', 'make', 'cc')),
+        'crowdsec': ('CrowdSec', ('build-essential', 'pkg-config', 'libre2-dev'), ('gcc', 'make', 'pkg-config')),
         'budibase': ('Budibase', ('build-essential', 'python3'), ('cc', 'make', 'python3')),
         'apache_tika': ('Apache Tika', ('openjdk-17-jdk-headless',), ()),
         'outlines': ('Outlines', OUTLINES_PACKAGES, ()),
@@ -94,7 +95,7 @@ def prepare(spec, approved=False):
             return
     if not packages:
         return
-    if (spec["id"] not in ("mosquitto", "litellm", "songrec", "espeak_ng", "outlines", "valkey", 'testssl', 'owasp_zap', 'vaultwarden', 'apache_tika', 'budibase', *SANDBOX_PACKAGES) or
+    if (spec["id"] not in ("mosquitto", "litellm", "songrec", "espeak_ng", "outlines", "valkey", 'testssl', 'owasp_zap', 'vaultwarden', 'apache_tika', 'budibase', 'crowdsec', *SANDBOX_PACKAGES) or
             (spec["id"] == "mosquitto" and tuple(packages) != MOSQUITTO_PACKAGES)):
         raise ValueError("Nicht freigegebene Systempaketliste; keine apt-Aktion.")
     release = os_release()

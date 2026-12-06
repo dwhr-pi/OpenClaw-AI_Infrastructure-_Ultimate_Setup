@@ -210,6 +210,8 @@ def preflight(outer, spec, install_build_deps=False):
         if name in ("node", "npm") and spec["recipe"].get("private_node_npm"):
             continue
         common.executable(name)
+    if spec["id"] == "crowdsec":
+        common.run(["pkg-config", "--exists", "re2"], outer, {k: v for k, v in os.environ.items() if k == "PATH"})
     native_go.prepare(outer, spec, approved=install_build_deps)
     adapters.preflight(spec)
     recipe = spec["recipe"]
@@ -412,7 +414,10 @@ def build(prefix, spec):
             if expected not in (checkout / "Makefile.common").read_text(encoding="utf-8"):
                 raise ValueError("Promu-Buildvertrag abweichend; kein Binary-Fallback.")
             run(["go", "install", "github.com/prometheus/promu@v" + recipe["promu_version"]], checkout, env)
-        run(["make", recipe["target"]], checkout, env)
+        args = ["make", recipe["target"]]
+        if spec["id"] == "crowdsec":
+            args.append("BUILD_VERSION=" + recipe["upstream_version"])
+        run(args, checkout, env)
         artifacts = [recipe["artifact"]]
         binary = prefix / artifacts[0]
     elif kind in ("npm", "pnpm"):
