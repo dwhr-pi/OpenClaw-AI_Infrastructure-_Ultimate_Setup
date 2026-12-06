@@ -22,6 +22,7 @@ SUPPORTED_TOOLS = {
     "browser_use": "Browser_Use",
     "perplexity_python": "Perplexity_Python",
     "searxng": "SearXNG",
+    "argilla": "Argilla",
     "archivebox": "ArchiveBox",
     "changedetection_io": "Changedetection_IO",
     "litellm": "LiteLLM",

@@ -321,7 +321,7 @@ class NativeGithubTests(unittest.TestCase):
                         path.parent.mkdir(parents=True, exist_ok=True)
                         path.write_text("built fixture")
                     return "fixture==1"
-                with patch.object(tool, "run", side_effect=run), patch.object(tool.adapters, "prepare"), patch.object(tool.native_go, "activate"), patch.object(tool.native_uv, "activate"), patch.object(tool.native_node, "activate"), patch.object(tool.native_node_npm, "activate"), patch.object(tool.archivebox_python, "select", return_value="/fixture/python3.13"), patch.object(tool.litellm_rust, "activate"), patch('valkey_native.receipts', return_value=[]), patch('kube_bench_native.receipts', return_value=[]):
+                with patch.object(tool, "run", side_effect=run), patch.object(tool.adapters, "prepare"), patch.object(tool.native_go, "activate"), patch.object(tool.native_uv, "activate"), patch.object(tool.native_node, "activate"), patch.object(tool.native_node_npm, "activate"), patch.object(tool.archivebox_python, "select", return_value="/fixture/python3.13"), patch.object(tool.tika_toolchain, "configure"), patch.object(tool.litellm_rust, "activate"), patch('valkey_native.receipts', return_value=[]), patch('kube_bench_native.receipts', return_value=[]):
                     # Packaging adapters have separate negative/positive contract tests.
                     artifacts = tool.build(prefix, spec)
                 self.assertTrue(artifacts)
@@ -403,10 +403,36 @@ class NativeGithubTests(unittest.TestCase):
         self.prefix.mkdir(parents=True)
         (self.prefix / "source").mkdir()
         spec = tool.TOOLS["apache_tika"]
-        with patch.object(tool, "run", return_value=""):
+        with patch.object(tool, "run", return_value=""), patch.object(tool.tika_toolchain, "configure"):
             with self.assertRaisesRegex(ValueError, "Buildartefakt fehlt"):
                 tool.build(self.prefix, spec)
         self.assertFalse(self.marker.exists())
+
+    def test_tika_prepares_missing_jdk_and_private_maven(self):
+        helper = tool.tika_toolchain
+        spec = tool.TOOLS["apache_tika"]
+        java_home = self.prefix / "jdk"
+        maven = self.prefix / "maven" / "bin" / "mvn"
+        env = {"PATH": ""}
+        with patch.object(helper, "jdk", side_effect=[None, java_home]), \
+             patch.object(helper.native_build_deps, "prepare") as apt, \
+             patch.object(helper.shutil, "which", return_value=None), \
+             patch.object(helper, "private_maven", return_value=maven) as private, \
+             patch.object(helper, "maven_ok", return_value=True):
+            helper.configure(self.prefix, spec, env, prepare=True, approved=True)
+        apt.assert_called_once_with(spec, approved=True)
+        private.assert_called_once_with(self.prefix, env, True, True)
+        self.assertEqual(env["JAVA_HOME"], str(java_home))
+        self.assertEqual(env["PATH"].split(os.pathsep)[0], str(maven.parent))
+
+    def test_tika_maven_download_denial_is_enforced(self):
+        self.prefix.mkdir(parents=True)
+        helper = tool.tika_toolchain
+        with patch.dict(os.environ, {"OPENCLAW_BUILD_DEPS_DENY": "1"}), \
+             patch.object(helper.releases, "download") as download, \
+             self.assertRaisesRegex(ValueError, "nicht freigegeben"):
+            helper.private_maven(self.prefix, {}, prepare=True, approved=True)
+        download.assert_not_called()
 
     def test_every_recipe_declares_its_toolchain_without_key_errors(self):
         for spec in tool.TOOLS.values():

@@ -280,6 +280,9 @@
         "pin": "205414aec2c6a97e27cf657fbf565cb656ac8d1a",
         "kind": "pipeline",
         "disk_mb": 16384,
+        "apt_build_deps": [
+          "openjdk-17-jdk-headless"
+        ],
         "tools": [
           "java",
           "javac",
@@ -449,6 +452,8 @@
         "disk_mb": 16384,
         "ram_mb": 4096,
         "distribution": "argilla-server",
+        "private_uv": "0.13.5",
+        "private_node_npm": "22.23.4",
         "module_dir": "argilla-server",
         "python_min": [
           3,

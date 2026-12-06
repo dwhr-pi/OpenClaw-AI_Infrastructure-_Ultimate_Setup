@@ -18,6 +18,7 @@ from find_skills import require_available_ram
 import native_github_adapters as adapters
 import native_build_deps as build_deps
 import native_go
+import tika_toolchain
 import native_uv
 import native_node
 import native_node_npm
@@ -185,8 +186,13 @@ def preflight(outer, spec, install_build_deps=False):
         litellm_build_timeout()  # Validate before downloads, apt or source checkout.
     if spec["id"] in ("litellm", "xerj"):
         litellm_rust_bootstrap.prepare(outer, spec, approved=install_build_deps)
-    build_deps.prepare(spec, approved=install_build_deps)
+    if spec["id"] == "apache_tika":
+        tika_toolchain.configure(outer, spec, os.environ.copy(), prepare=True, approved=install_build_deps)
+    else:
+        build_deps.prepare(spec, approved=install_build_deps)
     for name in ["git"] + requirements(spec):
+        if spec["id"] == "apache_tika" and name in ("java", "javac", "mvn"):
+            continue
         if spec["id"] in ("litellm", "xerj") and name in ("cargo", "rustc"):
             continue  # Direct installed toolchain verified separately, independent of PATH.
         if name == "go" and spec["recipe"].get("go_min"):
@@ -201,7 +207,7 @@ def preflight(outer, spec, install_build_deps=False):
     native_go.prepare(outer, spec, approved=install_build_deps)
     adapters.preflight(spec)
     recipe = spec["recipe"]
-    if spec["id"] == "archivebox":
+    if spec["id"] in ("archivebox", "argilla"):
         archivebox_python.select(outer, spec, approved=install_build_deps, allow_download=True)
     elif recipe.get("python_min"):
         python = os.environ.get("NATIVE_SOURCE_PYTHON_BIN", sys.executable)
@@ -299,6 +305,8 @@ def build(prefix, spec):
         return artifacts
     litellm_rust.activate(prefix.parent, spec, env)
     native_go.activate(prefix.parent, spec, env)
+    if spec["id"] == "apache_tika":
+        tika_toolchain.configure(prefix.parent, spec, env)
     native_uv.activate(prefix.parent, spec, env)
     native_node.activate(prefix.parent, spec, env)
     native_node_npm.activate(prefix.parent, spec, env)
@@ -424,7 +432,7 @@ def build(prefix, spec):
             run([arg.format_map(substitutions) for arg in step["args"]],
                 common.checked(checkout / step.get("cwd", ".")), env)
         module = checkout / recipe.get("module_dir", ".")
-        python = (archivebox_python.select(prefix.parent, spec) if spec["id"] == "archivebox"
+        python = (archivebox_python.select(prefix.parent, spec) if spec["id"] in ("archivebox", "argilla")
                   else os.environ.get("NATIVE_SOURCE_PYTHON_BIN", sys.executable))
         venv = prefix / "venv"
         run(["uv", "venv", "--python", python, "--no-python-downloads", str(venv)], prefix, env)

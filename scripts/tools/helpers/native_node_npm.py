@@ -13,6 +13,7 @@ import webinar_releases as releases
 
 NPM = "10.9.9"
 SUPPORTED_TOOLS = {
+    'argilla': ('Argilla', 'argilla', 'ARGILLA_INSTALL_RUNTIME_LIBS'),
     'node_red': ('Node-RED', 'node-red', 'NODE_RED_INSTALL_RUNTIME_LIBS'),
     'perplexity_mcp': ('Perplexity_MCP', 'perplexity_mcp', 'PERPLEXITY_MCP_INSTALL_RUNTIME_LIBS'),
 }

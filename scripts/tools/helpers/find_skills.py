@@ -207,7 +207,8 @@ def require_available_ram(minimum_mb):
     if not match:
         raise ValueError("RAM-Reserve nicht messbar: MemAvailable oder MemFree in /proc/meminfo pruefen.")
     if int(match[1]) < minimum_mb * 1024:
-        raise ValueError(f"Zu wenig verfuegbarer RAM: mindestens {minimum_mb} MiB Reserve erforderlich.")
+        raise ValueError(f"Zu wenig verfuegbarer RAM: {int(match[1]) // 1024} MiB gemessen, "
+                         f"mindestens {minimum_mb} MiB Reserve erforderlich.")
 
 
 def resources(base, target):

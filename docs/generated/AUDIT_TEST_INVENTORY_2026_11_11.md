@@ -4018,8 +4018,12 @@ Parametrisierung und dynamisch erzeugte Tests koennen mehr Laufzeitfaelle liefer
 - `tests/test_native_github_tools.py:402`
   Prueffall: `test_missing_pipeline_output_is_failure_not_source_only_success`
 - `tests/test_native_github_tools.py:411`
+  Prueffall: `test_tika_prepares_missing_jdk_and_private_maven`
+- `tests/test_native_github_tools.py:428`
+  Prueffall: `test_tika_maven_download_denial_is_enforced`
+- `tests/test_native_github_tools.py:437`
   Prueffall: `test_every_recipe_declares_its_toolchain_without_key_errors`
-- `tests/test_native_github_tools.py:416`
+- `tests/test_native_github_tools.py:442`
   Prueffall: `test_official_codeberg_exception_does_not_mark_a_clone_as_installed`
 
 ## tests/test_native_go.py
@@ -7020,4 +7024,4 @@ Parametrisierung und dynamisch erzeugte Tests koennen mehr Laufzeitfaelle liefer
 - `tests/test_yue.py:135`
   Prueffall: `test_real_local_sparse_checkout_excludes_env_and_media`
 
-Statisch benannte Testpositionen: **3148**. Kein Nachweis bestandener Tests.
+Statisch benannte Testpositionen: **3150**. Kein Nachweis bestandener Tests.

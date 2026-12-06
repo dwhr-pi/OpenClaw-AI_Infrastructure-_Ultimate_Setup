@@ -223,12 +223,16 @@ keinen Buildmarker. Die Tabelle oben und das Manifest unterscheiden verfuegbare 
 von offenen Migrationen.
 
 - Apache Tika baut die Server-Distribution einschliesslich Bibliotheken als ZIP. Die einzelne
-  Server-JAR ohne `lib/` waere kein vollstaendiges Paket.
+  Server-JAR ohne `lib/` waere kein vollstaendiges Paket. Der Installer verwendet ein vorhandenes
+  JDK 17 oder bietet auf Debian-/Ubuntu-Systemen das Headless-JDK als APT-Buildabhaengigkeit an.
+  Fehlt Maven ab 3.9, bietet der Installer das fest gepinnte Apache Maven 3.10.0 als privates,
+  SHA256-geprueftes Buildwerkzeug an.
 - Appsmith baut Client, RTS, MCP und Java-Server. Budibase baut seinen Workspace mit Server, Worker,
   Builder und Client. MongoDB/CouchDB, Redis, S3, Reverse Proxy und Prozessverwaltung werden nicht
   stillschweigend eingerichtet.
 - Argilla baut das Frontend in das statische Verzeichnis seines Serverpakets, bevor dieses lokal
-  installiert wird. Keine Default-Benutzer, Suchindizes oder Datenbankmigrationen. Redis und
+  installiert wird. Fehlendes uv, Node/npm und ein passendes Python koennen im Tool-Verzeichnis
+  nach Zustimmung bereitgestellt werden. Keine Default-Benutzer, Suchindizes oder Datenbankmigrationen. Redis und
   Elasticsearch/OpenSearch separat bereitstellen.
 - ArchiveBox installiert das Python-Paket aus dem Checkout, ohne `init`/`setup`, Browserinstallation
   oder Archivierungsauftrag. Der Pin verlangt Python >=3.13.

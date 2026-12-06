@@ -275,6 +275,7 @@ Nur Nachpruefkandidaten; Status TOT wird fuer keinen dieser Pfade behauptet.
 - `scripts/tools/helpers/native_sandbox_toolchains.py`
 - `scripts/tools/helpers/outlines_python.py`
 - `scripts/tools/helpers/python_reviewed_native.py`
+- `scripts/tools/helpers/tika_toolchain.py`
 - `scripts/tools/helpers/valkey_native.py`
 - `scripts/tools/kube_bench_check.sh`
 - `scripts/tools/levo_2_check.sh`

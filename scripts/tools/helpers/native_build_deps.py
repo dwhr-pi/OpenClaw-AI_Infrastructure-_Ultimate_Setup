@@ -66,6 +66,7 @@ def prepare(spec, approved=False):
         'testssl': ('testssl', TESTSSL_PACKAGES, ('bash', 'openssl', 'hexdump', 'unshare')),
         'valkey': ('Valkey', VALKEY_PACKAGES, ('make', 'cc', 'c++', 'pkg-config')),
         'espeak_ng': ('eSpeak NG', ESPEAK_PACKAGES, ('cmake', 'make', 'cc')),
+        'apache_tika': ('Apache Tika', ('openjdk-17-jdk-headless',), ()),
         'outlines': ('Outlines', OUTLINES_PACKAGES, ()),
         'vaultwarden': ('Vaultwarden', VAULTWARDEN_PACKAGES, ('cc', 'pkg-config', 'perl')),
     }
@@ -92,7 +93,7 @@ def prepare(spec, approved=False):
             return
     if not packages:
         return
-    if (spec["id"] not in ("mosquitto", "litellm", "songrec", "espeak_ng", "outlines", "valkey", 'testssl', 'owasp_zap', 'vaultwarden', *SANDBOX_PACKAGES) or
+    if (spec["id"] not in ("mosquitto", "litellm", "songrec", "espeak_ng", "outlines", "valkey", 'testssl', 'owasp_zap', 'vaultwarden', 'apache_tika', *SANDBOX_PACKAGES) or
             (spec["id"] == "mosquitto" and tuple(packages) != MOSQUITTO_PACKAGES)):
         raise ValueError("Nicht freigegebene Systempaketliste; keine apt-Aktion.")
     release = os_release()
