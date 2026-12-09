@@ -4268,7 +4268,7 @@ Parametrisierung und dynamisch erzeugte Tests koennen mehr Laufzeitfaelle liefer
 - `tests/test_native_tool_menu.py:82`
   Prueffall: `test_labels_preserve_blockers_and_ordering`
 - `tests/test_native_tool_menu.py:93`
-  Prueffall: `test_future_metadata_additions_are_registered_exactly_once_after_z`
+  Prueffall: `test_future_metadata_additions_are_registered_once_and_sorted`
 - `tests/test_native_tool_menu.py:103`
   Prueffall: `test_metadata_has_no_startup_probe_and_stdin_guard_is_nounset_safe`
 
@@ -6752,7 +6752,7 @@ Parametrisierung und dynamisch erzeugte Tests koennen mehr Laufzeitfaelle liefer
 - `tests/test_webinar_platform_menu.py:79`
   Prueffall: `test_cancel_platform_and_decline_confirmation_do_nothing`
 - `tests/test_webinar_platform_menu.py:98`
-  Prueffall: `test_separator_is_between_core_and_alphabetical_tools`
+  Prueffall: `test_checklist_preserves_input_order_without_separator`
 - `tests/test_webinar_platform_menu.py:117`
   Prueffall: `test_button_dispatch_does_not_change_linux_status`
 - `tests/test_webinar_platform_menu.py:130`

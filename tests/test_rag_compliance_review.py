@@ -206,7 +206,7 @@ class RAGComplianceReviewTests(unittest.TestCase):
 
     def test_menu_wrapper_docs_and_profiles_link_to_review_without_install(self):
         setup = (ROOT / "setup_ultimate.sh").read_text(encoding="utf-8")
-        self.assertIn('"18" "Recht und RAG-Compliance: Offline-Pruefung"', setup)
+        self.assertIn('"18" "Recht und RAG-Compliance: Offline-Prüfung"', setup)
         self.assertIn("show_rag_compliance_review || true", setup)
         wrapper = (ROOT / "scripts/check_rag_compliance.sh").read_text()
         self.assertIn('set -- doctor', wrapper)
