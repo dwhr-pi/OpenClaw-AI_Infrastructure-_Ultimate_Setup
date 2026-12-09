@@ -5,14 +5,40 @@ werden sollen, ohne das Original-Setup zu gefaehrden.
 
 ## Grundsatz
 
-Ein Fork ist technisch und bei Open-Source-Projekten grundsaetzlich moeglich. Der Schutz dieses
+Für Installationsquellen ist ein eigener, kleiner Bestand überprüfter Mirrors
+sinnvoller als pauschales Forken der gesamten Registry. Ein GitHub-Organisationskonto
+kann die Mirrors verwalten. Codex oder Qwen können mit begrenzten Berechtigungen
+Upstream-Änderungen in Prüf-Branches spiegeln oder Pull Requests vorbereiten.
+Ein neuer Upstream-Stand wird erst nach Prüfung im Setup als neuer Pin freigegeben.
+
+Der native GitHub-Installer unterstützt im geprüften Rezept optional
+`mirror_repo` im Format `Owner/Repository`. Schlägt der Git-Abruf fehl, fragt
+er dort **denselben Commit** an und hält die verwendete Quelle im Quellen-Nachweis
+fest. Repo-spezifische Hash- und Buildprüfungen laufen anschließend wie gewohnt.
+Ein abweichender Pin, ein fehlgeschlagener Hashcheck oder ein fehlgeschlagener
+Build löst keinen Wechsel aus. Einzelne Mirrors müssen vor ihrer Aufnahme
+auf Verfügbarkeit, Herkunft und Weitergaberechte geprüft werden.
+
+Ein öffentliches GitHub-Repository darf über GitHubs Fork-Funktion geforkt
+werden. Ein separater Reupload oder ein Sammel-Repository setzt dagegen
+für jede Komponente ausreichende Weitergaberechte voraus. Lizenztexte,
+Copyright-Hinweise und weitere Auflagen gelten auch ohne `.git`. Das gilt
+ebenfalls für übersetzte Dokumentation sowie gesondert lizenzierte Modelle
+und Medien. Bei einer Beschwerde die betroffenen Rechte und GitHub-Regeln
+prüfen, die Veröffentlichung ggf. aussetzen und den offiziellen Einspruchsweg nutzen.
+
+- [GitHub-Regeln zu Forks](https://docs.github.com/en/pull-requests/reference/forks)
+- [GitHub zur Lizenzierung](https://docs.github.com/en/repositories/managing-your-repositorys-settings-and-features/customizing-your-repository/licensing-a-repository)
+- [GitHub-Richtlinie bei Urheberrechtsbeschwerden](https://docs.github.com/en/site-policy/content-removal-policies/dmca-takedown-policy)
+
+Ein Fork ist technisch und bei Open-Source-Projekten grundsätzlich möglich. Der Schutz dieses
 Setups ist deshalb kein klassischer Kopierschutz. Er ist ein Support- und Integritaetsmodell:
 
-- Das Original kann pruefen, ob es noch aus der erwarteten Quelle stammt.
-- Automatische Selbstheilung via Update gilt nur fuer verifizierte Originale.
-- Forks koennen weiterentwickelt werden, erhalten aber nicht automatisch den gleichen Supportstatus.
-- Genehmigte Forks oder Sonderbranches koennen bewusst zugelassen werden, wenn sie signiert,
-  dokumentiert und begrenzt unterstuetzt werden.
+- Das Original kann prüfen, ob es noch aus der erwarteten Quelle stammt.
+- Automatische Selbstheilung via Update gilt nur für verifizierte Originale.
+- Forks können weiterentwickelt werden, erhalten aber nicht automatisch den gleichen Supportstatus.
+- Genehmigte Forks oder Sonderbranches können bewusst zugelassen werden, wenn sie signiert,
+  dokumentiert und begrenzt unterstützt werden.
 
 ## Supportstatus
 

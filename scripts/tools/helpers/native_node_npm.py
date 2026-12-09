@@ -74,6 +74,9 @@ def unpack(archive, payload, arch):
 
 
 def select(base, spec, approved=False, allow_download=False):
+    approved = approved or os.environ.get("OPENCLAW_BATCH_APPROVE_NODE") == "1"
+    if os.environ.get("OPENCLAW_BUILD_DEPS_DENY") == "1":
+        approved = allow_download = False
     version = spec["recipe"].get("private_node_npm")
     if version is None:
         return None

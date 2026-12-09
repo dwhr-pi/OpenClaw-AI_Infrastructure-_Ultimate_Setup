@@ -1093,6 +1093,9 @@ confirm_heavy_or_experimental_tool() {
   if ! is_heavy_or_experimental_tool "$tool_key"; then
     return 0
   fi
+  if [[ " ${FUNCNAME[*]} " == *" run_ordered_tool_actions "* && "${TOOL_BATCH_HEAVY_POLICY:-ask}" == all ]]; then
+    return 0
+  fi
 
   reset_terminal_display
   echo -e "${YELLOW}Sicherheitsabfrage:${NC} ${tool_key} ist schwer/experimentell oder kann grosse Downloads, Docker-Images, GPU-/Kubernetes-/Monorepo-Builds oder viele Abhaengigkeiten ausloesen."
@@ -2060,7 +2063,9 @@ handle_manual_tool_post_action() {
     retry_available=1
   fi
 
-  if ! is_preference_enabled "${INSTALL_MONITORING_MANUAL_FLOW:-false}" && [ "$operation_status" != "failed" ] && [ "$retry_available" -eq 0 ]; then
+  if { [[ "${TOOL_BATCH_HEAVY_POLICY:-ask}" == all ]] ||
+    ! is_preference_enabled "${INSTALL_MONITORING_MANUAL_FLOW:-false}"; } &&
+    [ "$operation_status" != "failed" ] && [ "$retry_available" -eq 0 ]; then
     return 0
   fi
 
@@ -2214,7 +2219,8 @@ confirm_tool_batch_step() {
   local upcoming_preview="$3"
   local step_choice
 
-  if ! is_preference_enabled "${INSTALL_MONITORING_MANUAL_FLOW:-false}"; then
+  if [[ "${TOOL_BATCH_HEAVY_POLICY:-ask}" == all ]] ||
+    ! is_preference_enabled "${INSTALL_MONITORING_MANUAL_FLOW:-false}"; then
     return 0
   fi
 
@@ -2417,11 +2423,28 @@ show_options_menu() {
       "19" "Verschluesselter ENV-Tresor / Zugangsdaten verwalten" \
       "20" "Installations-Reset / alte Sperren freigeben (datenerhaltend)" \
       "21" "Installationsstatus / Programmliste exportieren und wiederherstellen" \
-      "22" "Offline-Handbuch / Markdownserver einrichten und lesen" 2>/tmp/options_choice; then
+      "22" "Offline-Handbuch / Markdownserver einrichten und lesen" \
+      "23" "Stapel-Voreinstellungen für Installationen" \
+      "24" "Testinstallation im separaten Labor anzeigen" \
+      "25" "Werkzeuge nach Kategorie anzeigen" 2>/tmp/options_choice; then
       return 0
     fi
 
     case "$(cat /tmp/options_choice)" in
+      25)
+        dialog --title 'Werkzeuge nach Kategorie' --textbox "$INSTALL_DIR/docs/TOOL_CATEGORIES.md" 32 110
+        ;;
+      24)
+        dialog --title 'Testinstallation (Linux oder WSL)' --msgbox "Das Testlabor installiert und deinstalliert in einer eigenen Umgebung. Es hat geprüfte Adapter für zehn Tools. Für WSL startet scripts/benchmarks/wsl_install_lab.ps1 unter Windows den Lauf. Für Linux gibt es scripts/benchmarks/linux_install_lab.py. Die folgende Anleitung enthält die Auswahl und Freigaben." 13 83
+        if grep -qi microsoft /proc/sys/kernel/osrelease; then
+          dialog --title 'WSL-Testlabor' --textbox "$INSTALL_DIR/docs/WSL_INSTALL_LAB.md" 32 110
+        else
+          dialog --title 'Linux-Testlabor' --textbox "$INSTALL_DIR/docs/LINUX_INSTALL_LAB.md" 32 110
+        fi
+        ;;
+      23)
+        configure_tool_batch_defaults
+        ;;
       22)
         run_bash_script "$INSTALL_DIR/scripts/markdown_docs_server_menu.sh"
         ;;
@@ -2670,10 +2693,43 @@ select_tool_batch_build_deps_policy() {
   dialog --stdout --default-item ask \
     --ok-label "${TXT_OK_LABEL:-OK}" --cancel-label "${TXT_BACK_LABEL:-Zurueck}" \
     --title "Stapelinstallation: Build-Voraussetzungen" \
-    --menu "Einmalige Auswahl nur fuer diesen Stapel. Alle: fehlende freigegebene Buildwerkzeuge, Laufzeiten und Entwicklungsbibliotheken fuer die ausgewaehlten Tools einrichten. apt kann Abhaengigkeiten aktualisieren; private Toolchains brauchen weiterhin Integritaetsnachweise und Speicherreserve. Nein: nur vorhandene Buildwerkzeuge nutzen; bei fehlender Basis scheitert das betreffende Tool ohne erneute Voraussetzungen-Frage. Kein System-Python-Wechsel, keine Fremdquellen. Lizenz-, Sicherheits-, Modell- und Dienststartfreigaben werden nicht ersetzt. Abbrechen: keine Stapelaktion ausfuehren." 22 90 3 \
-    ask "Wie bisher: Voraussetzungen je Tool bestaetigen" \
-    all "Alle benoetigten freigegebenen Voraussetzungen installieren" \
-    existing "Nein: keine zusaetzlichen Buildwerkzeuge installieren"
+    --menu "Vor Beginn für alle ausgewählten Schritte entscheiden. Bei Durchlauf entfallen Schritt- und Schwergewichtabfragen. Lizenz- und Risikofreigaben werden einzeln eingeholt. Fehlerdialoge bleiben aktiv." 18 95 4 \
+    ask "Wie bisher: je Tool fragen" \
+    all "Durchlauf: freigegebene Build-Voraussetzungen und schwere Tools" \
+    all-existing "Durchlauf: schwere Tools mit vorhandenen Voraussetzungen" \
+    existing "Keine zusätzlichen Buildwerkzeuge, sonst je Tool fragen"
+}
+
+configure_tool_batch_defaults() {
+  local policy
+  if dialog --defaultno --yesno "Gespeicherte Voreinstellung entfernen und vor jedem Stapel erneut auswählen? Nein öffnet die Auswahl für eine neue Voreinstellung." 9 78; then
+    persist_setup_preference TOOL_BATCH_DEFAULT_POLICY ''
+    return
+  fi
+  policy="$(select_tool_batch_build_deps_policy)" || return 0
+  case "$policy" in
+    ask | all | all-existing | existing)
+      persist_setup_preference TOOL_BATCH_DEFAULT_POLICY "$policy" ;;
+  esac
+}
+
+confirm_tool_risk() {
+  case "$1" in
+    Coqui_TTS | OpenVoice | RVC | EMO | Personnel_Documents_AI | Zenbot_trader | Web3_APIs | Exchange_APIs | *Voice_Clone* | *Avatar*)
+      python3 -I -B "$INSTALL_DIR/scripts/security/risk_consent.py" --subject "$1" ;;
+  esac
+}
+
+confirm_tool_batch_license() {
+  local file
+  case "$1" in
+    Just_Dub_It) file="$INSTALL_DIR/licenses/just-dub-it/LTX-2-Community.txt" ;;
+    ProPainter) file="$INSTALL_DIR/licenses/propainter/S-Lab-1.0.txt" ;;
+    *) return 0 ;;
+  esac
+  [[ -f "$file" && ! -L "$file" && -s "$file" ]] || return 1
+  dialog --title "$1: Lizenztext" --textbox "$file" 28 90 || return 1
+  dialog --defaultno --title "$1: Lizenzentscheidung" --yesno "Lizenz für diese Installation akzeptieren?" 8 68
 }
 
 run_ordered_tool_actions() {
@@ -2686,6 +2742,9 @@ run_ordered_tool_actions() {
   local -a remaining_tools=()
   local index
   local TOOL_BATCH_BUILD_DEPS_POLICY=ask
+  local TOOL_BATCH_HEAVY_POLICY=ask
+  local -A TOOL_BATCH_REVIEWED=() batch_skipped=()
+  local policy="${TOOL_BATCH_DEFAULT_POLICY:-}"
 
   if [ "${#uninstall_queue_ref[@]}" -eq 0 ] && [ "${#install_queue_ref[@]}" -eq 0 ]; then
     echo -e "${YELLOW}Keine Tool-Aenderungen fuer ${context_label} ausgewaehlt.${NC}"
@@ -2697,15 +2756,33 @@ run_ordered_tool_actions() {
     "${uninstall_queue_ref[*]}" \
     "${install_queue_ref[*]}"
 
-  if [ "${#install_queue_ref[@]}" -gt 1 ]; then
-    TOOL_BATCH_BUILD_DEPS_POLICY="$(select_tool_batch_build_deps_policy)" || return 1
-    case "$TOOL_BATCH_BUILD_DEPS_POLICY" in
-      ask | all | existing) ;;
-      *)
-        printf '%s\n' 'Abbruch: Ungueltige Voraussetzungen-Auswahl. Keine Stapelaktion gestartet.'
-        return 1
-        ;;
-    esac
+  if [ -z "$policy" ]; then
+    policy="$(select_tool_batch_build_deps_policy)" || return 1
+    if dialog --defaultno --yesno "Diese Auswahl für künftige Durchläufe speichern? Unter Optionen lässt sie sich jederzeit ändern." 8 72; then
+      case "$policy" in
+        ask | all | all-existing | existing)
+          persist_setup_preference TOOL_BATCH_DEFAULT_POLICY "$policy" || return 1 ;;
+      esac
+    fi
+  fi
+  case "$policy" in
+    ask | existing) TOOL_BATCH_BUILD_DEPS_POLICY="$policy" ;;
+    all) TOOL_BATCH_BUILD_DEPS_POLICY=all; TOOL_BATCH_HEAVY_POLICY=all ;;
+    all-existing) TOOL_BATCH_BUILD_DEPS_POLICY=existing; TOOL_BATCH_HEAVY_POLICY=all ;;
+    *) return 1 ;;
+  esac
+  if [[ "$TOOL_BATCH_HEAVY_POLICY" == all ]]; then
+    for tool_key in "${install_queue_ref[@]}"; do
+      if [[ "$tool_key" == GitOps_Bootstrap ]]; then
+        plan_gitops_bootstrap_from_setup || return 1
+        batch_skipped["$tool_key"]=1
+      elif confirm_tool_risk "$tool_key" && confirm_tool_batch_license "$tool_key"; then
+        TOOL_BATCH_REVIEWED["$tool_key"]=1
+      else
+        batch_skipped["$tool_key"]=1
+        printf '%s\n' "$tool_key wird ohne Freigabe übersprungen."
+      fi
+    done
   fi
 
   for index in "${!uninstall_queue_ref[@]}"; do
@@ -2733,6 +2810,7 @@ run_ordered_tool_actions() {
   for index in "${!install_queue_ref[@]}"; do
     tool_key="${install_queue_ref[$index]}"
     [ -n "$tool_key" ] || continue
+    [[ "${batch_skipped[$tool_key]:-0}" != 1 ]] || continue
     remaining_tools=("${install_queue_ref[@]:$((index + 1))}")
     upcoming_preview="$(format_tool_queue_preview 6 "${remaining_tools[@]}")"
     confirm_tool_batch_step "Installation" "$tool_key" "$upcoming_preview"
@@ -3713,7 +3791,26 @@ run_tool_script() {
   local script_name="${TOOL_SCRIPT_NAMES[$tool_key]}"
   local -a tool_args=()
   local OPENCLAW_BUILD_DEPS_DENY="${OPENCLAW_BUILD_DEPS_DENY:-0}"
+  local OPENCLAW_BATCH_APPROVE_NODE=0 OPENCLAW_BATCH_HEAVY_APPROVED=0
   export OPENCLAW_BUILD_DEPS_DENY
+  export OPENCLAW_BATCH_APPROVE_NODE OPENCLAW_BATCH_HEAVY_APPROVED
+  if [[ "$action" == install && " ${FUNCNAME[*]} " == *" run_ordered_tool_actions "* ]]; then
+    case "${TOOL_BATCH_BUILD_DEPS_POLICY:-ask}" in
+      all) OPENCLAW_BATCH_APPROVE_NODE=1 ;;
+      existing) OPENCLAW_BUILD_DEPS_DENY=1 ;;
+    esac
+    if [[ "${TOOL_BATCH_HEAVY_POLICY:-ask}" == all ]]; then
+      OPENCLAW_BATCH_HEAVY_APPROVED=1
+      local INSTALL_HEAVY_TOOLS=1
+      export INSTALL_HEAVY_TOOLS
+    fi
+    if [[ "${TOOL_BATCH_REVIEWED[$tool_key]:-0}" == 1 ]]; then
+      case "$tool_key" in
+        Just_Dub_It) local JUST_DUB_IT_ACCEPT_LICENSE=1; export JUST_DUB_IT_ACCEPT_LICENSE ;;
+        ProPainter) local PROPAINTER_ACCEPT_LICENSE=1; export PROPAINTER_ACCEPT_LICENSE ;;
+      esac
+    fi
+  fi
 
   if [ -z "$script_name" ]; then
     echo -e "${RED}Fehler: Kein Skript-Mapping für Tool '$tool_key' gefunden.${NC}"
@@ -3893,7 +3990,14 @@ install_tool_attempt() {
     return 3
   fi
   case "$TOOL_KEY" in
-    Ollama | OpenClaw | K3s)
+    Ollama | OpenClaw)
+      if ! dialog --title "$TOOL_KEY nativ installieren" --yesno "Gepinnten lokalen Core-Build ausführen? Voraussetzung sind Ubuntu 24.04 mit systemd und ein geprüfter Buildvertrag. Der Dienst bleibt deaktiviert. Details: docs/P0_B_CORE_SOURCES.md" 11 76; then
+        return 3
+      fi
+      bash "$INSTALL_DIR/scripts/tools/${TOOL_KEY,,}_install.sh" --install-native
+      return $?
+      ;;
+    K3s)
       local core_guard_rc=0
       bash "$INSTALL_DIR/scripts/tools/${TOOL_KEY,,}_install.sh" --plan || core_guard_rc=$?
       if [ "$core_guard_rc" -eq 3 ]; then
@@ -3904,14 +4008,11 @@ install_tool_attempt() {
       return 0
       ;;
   esac
-  case "$TOOL_KEY" in
-    Coqui_TTS | OpenVoice | RVC | EMO | Personnel_Documents_AI | Zenbot_trader | Web3_APIs | Exchange_APIs | *Voice_Clone* | *Avatar*)
-      if ! python3 -I -B "$INSTALL_DIR/scripts/security/risk_consent.py" --subject "$TOOL_KEY"; then
-        echo 'Hochrisiko-Tool nicht freigegeben; keine Installation oder Statusaenderung.'
-        return 0
-      fi
-      ;;
-  esac
+  if ! { [[ " ${FUNCNAME[*]} " == *" run_ordered_tool_actions "* &&
+          "${TOOL_BATCH_REVIEWED[$TOOL_KEY]:-0}" == 1 ]] || confirm_tool_risk "$TOOL_KEY"; }; then
+    echo 'Hochrisiko-Tool nicht freigegeben; keine Installation oder Statusaenderung.'
+    return 0
+  fi
   LAST_OPERATION_LOG_FILE=""
   ACTIVE_OPERATION_LOG_FILE=""
   local COMFYUI_GGUF_MODE="${COMFYUI_GGUF_MODE:-integrate}"
@@ -4326,9 +4427,6 @@ show_tool_management_menu() {
       TOOL_CHECKLIST_OPTIONS+=("$tool_key" "${tool_metric_summary} | ${TOOLS[$tool_key]}" "$STATUS")
     else
       TOOL_CHECKLIST_OPTIONS+=("$tool_key" "${TOOLS[$tool_key]}" "$STATUS")
-    fi
-    if [ "$tool_key" = "Ruflo" ]; then
-      TOOL_CHECKLIST_OPTIONS+=("__TOOLS_SEPARATOR__" "---------------- Weitere Tools A-Z ----------------" "off")
     fi
   done
   if [ "$overview_metrics_enabled" != "true" ]; then
@@ -5037,8 +5135,6 @@ show_main_menu() {
     "7" "${TXT_MENU_7:-Ruflo: Installation & Management}" \
     "──────────" "${TXT_SEPARATOR_LINE:-────────────────────────────────────────────────────────}" \
     "8" "${TXT_MENU_8:-Tools: Installieren & Deinstallieren}" \
-    "16" "62 Werkzeugquellen: installieren / verwalten" \
-    "18" "Recht und RAG-Compliance: Offline-Pruefung" \
     "9" "${TXT_MENU_9:-Profile: Blöcke, Gesamtprofile & Einzeltools}" \
     "───────────" "${TXT_SEPARATOR_LINE:-────────────────────────────────────────────────────────}" \
     "10" "${TXT_MENU_10:-Dokumentation & API-Key Guide}" \
@@ -5046,7 +5142,11 @@ show_main_menu() {
     "12" "${TXT_MENU_12:-OpenClaw starten (Dev-Modus)}" \
     "13" "${TXT_MENU_13:-Home Assistant starten}" \
     "14" "${TXT_MENU_14:-Installierte Dienste starten}" \
-    "15" "${TXT_MENU_15:-MEDIA STUDIO: Voice, Singer, Choir, Avatar, Film}" 2>/tmp/menu_choice
+    "15" "${TXT_MENU_15:-MEDIA STUDIO: Voice, Singer, Choir, Avatar, Film}" \
+    "16" "62 Werkzeugquellen: installieren / verwalten" \
+    "17" "Beenden" \
+    "18" "Recht und RAG-Compliance: Offline-Prüfung" \
+    "19" "Installationsfehler lokal auswerten: Codex, Qwen und Claude" 2>/tmp/menu_choice
 
   dialog_rc=$?
   if [ $dialog_rc -eq 3 ]; then
@@ -5442,6 +5542,13 @@ while true; do
       ;;
     18)
       show_rag_compliance_review || true
+      ;;
+    19)
+      dialog --title 'Lokale Installationsdiagnose und Reparatur' --textbox "$INSTALL_DIR/docs/INSTALLATION_REPAIR_WORKFLOW.md" 32 110 || true
+      if dialog --defaultno --yesno 'Das neueste Installationsprotokoll lokal auswerten?' 8 68; then
+        USER_WORKSPACE_DIR="$USER_WORKSPACE_DIR" bash "$INSTALL_DIR/scripts/tool_log_diagnostics.sh" --no-email --no-color || true
+        read -r -p 'Drücken Sie Enter, um zum Startmenü zurückzukehren.'
+      fi
       ;;
     8)
       if show_management_loading_notice "$TXT_LOADING_TOOLS_LABEL" "$TXT_LOADING_TOOLS_DETAIL"; then

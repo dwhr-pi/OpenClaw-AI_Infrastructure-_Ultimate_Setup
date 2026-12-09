@@ -316,6 +316,7 @@ def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('action', choices=('plan', 'run-one', 'run-all'), nargs='?', default='plan')
     parser.add_argument('--tool')
+    parser.add_argument('--selected-tool', action='append', default=[])
     parser.add_argument('--distribution')
     parser.add_argument('--nonce')
     parser.add_argument('--approvals')
@@ -324,7 +325,9 @@ def main(argv=None):
     parser.add_argument('--timeout-seconds', type=int, default=18000)
     parser.add_argument('--confirm-build-and-uninstall', action='store_true')
     args = parser.parse_args(argv)
-    rows = plan()
+    rows = selected_plan(args.selected_tool)
+    if args.selected_tool and args.action == 'run-one':
+        parser.error('Use --tool with run-one')
     if args.action == 'plan':
         print(json.dumps({'executed': False, 'tools': rows}, indent=2))
         return 0
@@ -375,6 +378,16 @@ def main(argv=None):
     if result.get('executed') and not result.get('cleanup_ok'):
         return 2
     return 1 if result['status'].startswith('failed_') else 0
+
+
+def selected_plan(selection):
+    rows = plan()
+    if not selection:
+        return rows
+    unknown = set(selection) - {row['tool'] for row in rows}
+    if unknown:
+        raise ValueError('Unknown tool IDs: ' + ', '.join(sorted(unknown)))
+    return [row for row in rows if row['tool'] in selection]
 
 
 if __name__ == '__main__':

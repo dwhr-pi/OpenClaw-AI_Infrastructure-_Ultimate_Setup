@@ -437,7 +437,16 @@ def install(runtime, marker, base, spec, install_build_deps=False):
         python = hermes_python(runtime, env, hermes_uv) if spec["mode"] == "python-package" else None
         git(runtime, "init", "--initial-branch=main")
         git(runtime, "remote", "add", "origin", "https://github.com/" + spec["repo"] + ".git")
-        git(runtime, "fetch", "--depth=1", "origin", spec["pin"])
+        fetched_from = "https://github.com/" + spec["repo"] + ".git"
+        try:
+            git(runtime, "fetch", "--depth=1", "origin", spec["pin"])
+        except (subprocess.CalledProcessError, subprocess.TimeoutExpired):
+            mirror = spec.get("mirror_repo")
+            if not mirror or runtime.name != "source" or spec["mode"] != "source":
+                raise
+            fetched_from = "https://github.com/" + mirror + ".git"
+            print("Freigegebener GitHub-Mirror für denselben Commit:", fetched_from, flush=True)
+            git(runtime, "fetch", "--depth=1", fetched_from, spec["pin"])
         git(runtime, "checkout", "--detach", "FETCH_HEAD")
         if git(runtime, "rev-parse", "HEAD") != spec["pin"]:
             raise ValueError("GitHub-Pin stimmt nicht.")
@@ -477,6 +486,8 @@ def install(runtime, marker, base, spec, install_build_deps=False):
                       source_prepared=spec['mode'] == 'source',
                       runtime_tested=False, local_smoke_passed=spec['mode'] == 'native-build',
                       files=inventory(runtime))
+        if spec.get("mirror_repo"):
+            record["fetched_from"] = fetched_from
         descriptor, pending = tempfile.mkstemp(prefix="ready-pending-", dir=base)
         try:
             with os.fdopen(descriptor, "w", encoding="utf-8") as stream:

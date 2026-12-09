@@ -104,15 +104,15 @@ class ArtifactLockTests(unittest.TestCase):
 
 
 class GitopsContractTests(unittest.TestCase):
-    def interactive_input_fixture(self, text):
+    def interactive_input_fixture(self, text, saved_artifacts=''):
         wrapper = (ROOT / 'scripts/tools/gitops_bootstrap_install.sh').read_text(encoding='utf-8')
         helper = re.search(r'^gitops_read_plan_value\(\) \{\n.*?^\}', wrapper, re.M | re.S).group()
-        start = wrapper.index("  if ! gitops_read_plan_value 'Absoluter Pfad")
+        start = wrapper.index("  if ! gitops_read_plan_value '")
         end = wrapper.index('  exec 3<&-', start)
-        command = ('set -euo pipefail\nexec 3<&0\n' + helper + '\n' + wrapper[start:end]
+        command = ('set -euo pipefail\nexec 3<&0\nsaved_artifacts=$1\n' + helper + '\n' + wrapper[start:end]
                    + '\nprintf "fixture-plan:%s|%s\\n" "$artifacts" "$address"\n')
         # Exercise real input/branch logic with a pipe, not /dev/tty or the planner.
-        return subprocess.run([BASH, '--noprofile', '--norc', '-c', command], input=text,
+        return subprocess.run([BASH, '--noprofile', '--norc', '-c', command, 'fixture', saved_artifacts], input=text,
                               cwd=ROOT, capture_output=True, text=True, timeout=30)
 
     @unittest.skipUnless(BASH and Path(BASH).is_file(), 'Native Bash required')
@@ -153,6 +153,9 @@ class GitopsContractTests(unittest.TestCase):
             self.assertEqual(result.returncode, 0, result.stderr)
             self.assertIn('fixture-plan:' + bash_path + '|10.7.0.2', result.stdout)
             self.assertEqual(path.read_text(), '{}')
+            restored = self.interactive_input_fixture('1\n10.7.0.2\n', saved_artifacts=bash_path)
+            self.assertEqual(restored.returncode, 0, restored.stderr)
+            self.assertIn('fixture-plan:' + bash_path + '|10.7.0.2', restored.stdout)
 
     def test_menu_wrapper_is_plan_only_and_can_defer_without_success_marker(self):
         wrapper = (ROOT / 'scripts/tools/gitops_bootstrap_install.sh').read_text(encoding='utf-8')
@@ -166,7 +169,8 @@ class GitopsContractTests(unittest.TestCase):
     def test_menu_planning_logs_planned_skipped_or_failed_without_installing(self):
         setup = (ROOT / 'setup_ultimate.sh').read_text(encoding='utf-8')
         functions = '\n'.join(re.search(r'^' + name + r'\(\) \{\n.*?^\}', setup, re.M | re.S).group()
-                              for name in ('plan_gitops_bootstrap_from_setup', 'install_tool_attempt', 'install_tool'))
+                              for name in ('confirm_tool_risk', 'plan_gitops_bootstrap_from_setup',
+                                           'install_tool_attempt', 'install_tool'))
         for code, status in ((0, 'planned'), (3, 'skipped'), (1, 'failed')):
             # Nur extrahierte Funktionen und Mocks; kein komplettes Setup starten.
             command = '''set -euo pipefail
@@ -270,7 +274,7 @@ printf 'rc:%s\n' "$rc"
             self.assertTrue((file.parent / target.split('#', 1)[0]).resolve().is_file(), target)
 
     @unittest.skipUnless(BASH and Path(BASH).is_file(), 'Bash unavailable')
-    def test_new_tools_join_alphabetical_tail_after_fixed_core(self):
+    def test_new_tools_join_global_alphabetical_order(self):
         setup = (ROOT / 'setup_ultimate.sh').read_text(encoding='utf-8')
         function = re.search(r'^sort_tool_menu_keys\(\) \{\n.*?^\}', setup, re.M | re.S).group()
         command = ('set -euo pipefail\n'
@@ -280,7 +284,7 @@ printf 'rc:%s\n' "$rc"
                                 cwd=ROOT, capture_output=True, text=True, timeout=30)
         self.assertEqual(result.returncode, 0, result.stderr)
         self.assertEqual(result.stdout.splitlines(),
-                         ['Ollama', 'OpenClaw', 'Ruflo', 'Act', 'GitOps_Bootstrap', 'Kubeseal', 'Zotero'])
+                         ['Act', 'GitOps_Bootstrap', 'Kubeseal', 'Ollama', 'OpenClaw', 'Ruflo', 'Zotero'])
 
     @unittest.skipUnless(BASH and Path(BASH).is_file(), 'Bash unavailable')
     def test_shell_syntax_only_without_executing_scripts(self):

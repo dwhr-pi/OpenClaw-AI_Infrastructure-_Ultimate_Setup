@@ -58,6 +58,11 @@ for key, item in TOOLS.items():
         host = recipe.get("source_host", "github.com")
         if host != "github.com" and not (key == "forgejo" and host == "codeberg.org" and recipe["repo"] == "forgejo/forgejo"):
             raise ValueError("Nicht freigegebene Quellen-Ausnahme.")
+        mirror = recipe.get("mirror_repo")
+        if mirror is not None and (host != "github.com" or not isinstance(mirror, str)
+                or not re.fullmatch(r"[A-Za-z0-9_-][A-Za-z0-9_.-]*/[A-Za-z0-9_-][A-Za-z0-9_.-]*", mirror)
+                or mirror.lower() == recipe["repo"].lower()):
+            raise ValueError("Ungueltiger freigegebener GitHub-Mirror.")
         if (not re.fullmatch(r"[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+", recipe["repo"]) or
                 not re.fullmatch(r"[0-9a-f]{40}", recipe["pin"]) or
                 recipe["kind"] not in ("go", "rust", "cmake", "make", "python", "requirements", "npm", "pnpm", "pipeline", "candidate-native") or
@@ -100,6 +105,8 @@ def source_origin(recipe):
 
 def fetch_source(checkout, marker, prefix, spec, recipe):
     if recipe.get("source_host", "github.com") == "github.com":
+        if recipe.get("mirror_repo"):
+            spec = dict(spec, mirror_repo=recipe["mirror_repo"])
         common.install(checkout, marker, prefix, spec)
         return
     # The only approved non-GitHub primary source is Forgejo's authoritative repository.

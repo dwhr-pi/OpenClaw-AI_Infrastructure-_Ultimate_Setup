@@ -25,8 +25,18 @@ def approve(tags, stream, interactive):
         return False
     required = 'ACK:' + ','.join(tags)
     print('Hochrisiko: ' + ', '.join(tags) + '. Nur eigene/freigegebene Daten und Stimmen verwenden.')
-    print('Einmalige Freigabe eingeben: ' + required + ' [Enter: Nein]')
-    return stream.readline().rstrip('\r\n') == required
+    if 'sensitive-personal-data' in tags:
+        print('Gemeint sind z. B. Personalakten und andere sensible personenbezogene Daten.')
+    print('Diese Entscheidung gilt nur für den aktuellen Vorgang.')
+    print('[1] Ich habe die Risiken geprüft und bestätige ' + required)
+    print('[2] Bestätigungstext aus Sicherheitsgründen manuell eingeben')
+    print('[Enter] Ablehnen')
+    answer = stream.readline().strip()
+    if answer == '2':
+        print('Geben Sie genau ' + required + ' ein. Enter ohne Text lehnt ab.')
+        answer = stream.readline().strip()
+        return answer == required
+    return answer in ('1', required)
 
 
 def main(argv=None):

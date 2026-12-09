@@ -19,7 +19,6 @@ SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 source "$SCRIPT_DIR/lib/mail_crypto.sh"
 # shellcheck disable=SC1091
 source "$SCRIPT_DIR/lib/repo_origin_check.sh"
-load_secure_mail_settings
 LINE_COUNT="${LINE_COUNT:-220}"
 TOOL_NAME=""
 LOG_FILE=""
@@ -268,14 +267,13 @@ send_report_email() {
 maybe_send_email() {
   local report_file="$1"
   local report_id="$2"
+  if [ "$EMAIL_MODE" = "never" ]; then
+    return 0
+  fi
   load_secure_mail_settings
 
   local recipient="${EMAIL_TO:-${DEFAULT_EMAIL_TO:-}}"
   local answer
-
-  if [ "$EMAIL_MODE" = "never" ]; then
-    return 0
-  fi
 
   if [ -z "$recipient" ]; then
     echo -e "${YELLOW}Kein Diagnose-Empfaenger konfiguriert. Nutze 'E-Mail-Diagnose Konfiguration' im Setup-Menue.${NC}"

@@ -248,16 +248,26 @@ eigenen Commit entsteht.
 
 ## Persistenz, Backup und Abnahme
 
+Lege die geprüfte Artefaktliste unter
+`~/.openclaw_ultimate_user_data/gitops/artifacts.json` ab. Das lokale
+Setup-Backup übernimmt sie unter `user_workspace/gitops/artifacts.json`.
+Bei einer Wiederherstellung kopierst du die geprüfte Datei an ihren
+Standardpfad zurück. Überprüfe Herkunft und Pins vor der Verwendung.
+Der geführte GitOps-Plan bietet bei vorhandener Datei **1** zur Wiederverwendung
+an. Für eine neue Liste dient
+[`gitops-bootstrap.artifacts.example.json`](../config/gitops-bootstrap.artifacts.example.json)
+als Vorlage. Tunnel-Token gehören in die getrennte Secret-Verwaltung.
+
 Local Path ist weder verteilter Speicher noch HA; Pods/PVs bleiben an Nodes gebunden.
-`Prune=false,Delete=false` schuetzt vor normalem GitOps-Loeschen, nicht vor explizitem
+`Prune=false,Delete=false` schützt vor normalem GitOps-Löschen, nicht vor explizitem
 PVC-/Nodeverlust. 5Gi auf Local Path sind keine garantierte Dateisystemquota. Node-Disk und
-Windows-VHDX-Host separat ueberwachen. Longhorn/OpenEBS nicht standardmaessig auf Free-VPS/Pi
+Windows-VHDX-Host separat überwachen. Longhorn/OpenEBS nicht standardmäßig auf Free-VPS/Pi
 verteilen; erst mit ausreichenden Disks, Nodes, Netzwerk und gemessenem Restorebedarf entscheiden.
 
-Qdrant-Snapshots ueber die versionsgerechte Snapshot-API erstellen und auf ein unabhaengiges Ziel
+Qdrant-Snapshots über die versionsgerechte Snapshot-API erstellen und auf ein unabhängiges Ziel
 exportieren; keine laufenden DB-Rohdateien blind kopieren. Snapshots, Deployment-Pins,
-Controller-Recovery-Keys und private Konfiguration mit Restic verschluesselt auf separaten
-Datentraeger/anderen Host sichern; S3 ist optional, nicht das einzige Primaer-MinIO desselben
+Controller-Recovery-Keys und private Konfiguration mit Restic verschlüsselt auf separaten
+Datentraeger/anderen Host sichern; S3 ist optional, nicht das einzige Primär-MinIO desselben
 Clusters. Modellgewichte durch Hash-/Lizenz-/Quellenmanifest reproduzierbar halten oder bewusst mit
 sichern. Die vorhandenen [Backup-Runbooks](BACKUP_AND_RESTORE.md) weiterverwenden; das
 Compose-Wartungsbackup ist kein neuer K8s-PVC-Backupjob. Restore isoliert testen,
