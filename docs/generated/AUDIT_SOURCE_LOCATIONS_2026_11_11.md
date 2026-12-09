@@ -14,7 +14,7 @@ Neue Dateien muessen vor der Regeneration im Git-Index stehen.
 
 ## Bewegliches Wort latest/main/master (lexikalisch)
 
-658 Fundstellen, keine automatische Risikoeinstufung.
+660 Fundstellen, keine automatische Risikoeinstufung.
 
 - `.github/workflows/build-and-push.yml:4`
 - `.github/workflows/build-and-push.yml:16`
@@ -243,11 +243,11 @@ Neue Dateien muessen vor der Regeneration im Git-Index stehen.
 - `scripts/audit_tool_coverage.py:299`
 - `scripts/auto_update.sh:39`
 - `scripts/benchmarks/install_lab.py:315`
-- `scripts/benchmarks/install_lab.py:382`
+- `scripts/benchmarks/install_lab.py:395`
 - `scripts/benchmarks/install_lab_reports.py:182`
 - `scripts/benchmarks/install_lab_reports.py:209`
-- `scripts/benchmarks/linux_install_lab.py:168`
-- `scripts/benchmarks/linux_install_lab.py:191`
+- `scripts/benchmarks/linux_install_lab.py:170`
+- `scripts/benchmarks/linux_install_lab.py:195`
 - `scripts/benchmarks/ollama_benchmark.py:170`
 - `scripts/benchmarks/ollama_benchmark.py:197`
 - `scripts/benchmarks/rag_evaluate.py:44`
@@ -277,8 +277,8 @@ Neue Dateien muessen vor der Regeneration im Git-Index stehen.
 - `scripts/documentation_server/server.py:294`
 - `scripts/helpers/system_diagnostics.py:76`
 - `scripts/helpers/system_diagnostics.py:87`
-- `scripts/helpers/tool_menu_order.py:56`
-- `scripts/helpers/tool_menu_order.py:72`
+- `scripts/helpers/tool_menu_order.py:46`
+- `scripts/helpers/tool_menu_order.py:62`
 - `scripts/home-watcher/gpu_health_gate.py:154`
 - `scripts/home-watcher/gpu_health_gate.py:184`
 - `scripts/huginn_config_manager.sh:137`
@@ -466,14 +466,14 @@ Neue Dateien muessen vor der Regeneration im Git-Index stehen.
 - `scripts/security/private_env.py:138`
 - `scripts/security/release_manifest.py:75`
 - `scripts/security/release_manifest.py:90`
-- `scripts/security/risk_consent.py:32`
-- `scripts/security/risk_consent.py:44`
+- `scripts/security/risk_consent.py:42`
+- `scripts/security/risk_consent.py:54`
 - `scripts/security/update_verified_release.py:59`
 - `scripts/security/update_verified_release.py:81`
 - `scripts/tool_commands.py:133`
 - `scripts/tool_commands.py:176`
-- `scripts/tool_log_diagnostics.sh:311`
-- `scripts/tool_log_diagnostics.sh:353`
+- `scripts/tool_log_diagnostics.sh:309`
+- `scripts/tool_log_diagnostics.sh:351`
 - `scripts/tool_start_manager.sh:373`
 - `scripts/tool_start_manager.sh:385`
 - `scripts/tools/act_install.sh:79`
@@ -552,9 +552,9 @@ Neue Dateien muessen vor der Regeneration im Git-Index stehen.
 - `scripts/tools/helpers/find_skills.py:333`
 - `scripts/tools/helpers/find_skills.py:391`
 - `scripts/tools/helpers/gap_tools.py:438`
-- `scripts/tools/helpers/gap_tools.py:510`
-- `scripts/tools/helpers/gap_tools.py:539`
-- `scripts/tools/helpers/gap_tools.py:628`
+- `scripts/tools/helpers/gap_tools.py:521`
+- `scripts/tools/helpers/gap_tools.py:550`
+- `scripts/tools/helpers/gap_tools.py:639`
 - `scripts/tools/helpers/hf_datasets_common.sh:92`
 - `scripts/tools/helpers/hf_hub_common.sh:42`
 - `scripts/tools/helpers/hf_hub_common.sh:93`
@@ -568,10 +568,10 @@ Neue Dateien muessen vor der Regeneration im Git-Index stehen.
 - `scripts/tools/helpers/moshi_common.sh:186`
 - `scripts/tools/helpers/moss_tts_common.sh:189`
 - `scripts/tools/helpers/musetalk_runtime.py:169`
-- `scripts/tools/helpers/native_github_tools.py:109`
-- `scripts/tools/helpers/native_github_tools.py:654`
-- `scripts/tools/helpers/native_github_tools.py:660`
-- `scripts/tools/helpers/native_github_tools.py:746`
+- `scripts/tools/helpers/native_github_tools.py:116`
+- `scripts/tools/helpers/native_github_tools.py:661`
+- `scripts/tools/helpers/native_github_tools.py:667`
+- `scripts/tools/helpers/native_github_tools.py:753`
 - `scripts/tools/helpers/offload_sources.py:40`
 - `scripts/tools/helpers/offload_sources.py:41`
 - `scripts/tools/helpers/offload_sources.py:72`
@@ -637,8 +637,8 @@ Neue Dateien muessen vor der Regeneration im Git-Index stehen.
 - `scripts/vps_adapter.py:106`
 - `scripts/vps_adapter.py:123`
 - `setup_ultimate.sh:179`
-- `setup_ultimate.sh:2469`
-- `setup_ultimate.sh:2932`
+- `setup_ultimate.sh:2492`
+- `setup_ultimate.sh:3019`
 - `stacks/llmops-platform/docker-compose.yml:24`
 - `stacks/llmops-platform/docker-compose.yml:50`
 - `stacks/llmops-platform/docker-compose.yml:88`
@@ -672,6 +672,8 @@ Neue Dateien muessen vor der Regeneration im Git-Index stehen.
 - `tools/websitefactory/src/generate-site.mjs:32`
 - `tools/websitefactory/src/generate-site.mjs:33`
 - `tools/websitefactory/src/generate-site.mjs:34`
+- `tools/zen-music-ai-studio/inventory.py:32`
+- `tools/zen-music-ai-studio/inventory.py:49`
 - `verify_and_install.sh:25`
 - `verify_and_install.sh:58`
 
@@ -825,7 +827,7 @@ Neue Dateien muessen vor der Regeneration im Git-Index stehen.
 - `scripts/tools/helpers/freellmapi_common.sh:227`
 - `scripts/tools/helpers/freellmapi_common.sh:255`
 - `scripts/tools/helpers/gap_native_build.py:107`
-- `scripts/tools/helpers/native_github_tools.py:468`
+- `scripts/tools/helpers/native_github_tools.py:475`
 - `scripts/tools/helpers/node_tool_common.sh:125`
 - `scripts/tools/helpers/python_tool_common.sh:34`
 - `scripts/tools/helpers/python_tool_common.sh:45`
@@ -889,7 +891,7 @@ Neue Dateien muessen vor der Regeneration im Git-Index stehen.
 - `scripts/tools/yara_install.sh:7`
 - `scripts/tools/zenbot_trader_install.sh:39`
 - `scripts/tools/zenbot_trader_install.sh:40`
-- `setup_ultimate.sh:2868`
+- `setup_ultimate.sh:2955`
 - `tools/websitefactory/scripts/check-build.sh:29`
 - `tools/websitefactory/scripts/check-build.sh:37`
 
@@ -1082,10 +1084,10 @@ Neue Dateien muessen vor der Regeneration im Git-Index stehen.
 - `scripts/tools/authelia_install.sh:67`
 - `scripts/tools/authentik_install.sh:48`
 - `scripts/tools/gitops_bootstrap_install.sh:34`
-- `scripts/tools/gitops_bootstrap_install.sh:51`
-- `scripts/tools/gitops_bootstrap_install.sh:53`
-- `scripts/tools/gitops_bootstrap_install.sh:56`
-- `scripts/tools/gitops_bootstrap_install.sh:57`
+- `scripts/tools/gitops_bootstrap_install.sh:58`
+- `scripts/tools/gitops_bootstrap_install.sh:60`
+- `scripts/tools/gitops_bootstrap_install.sh:63`
+- `scripts/tools/gitops_bootstrap_install.sh:64`
 - `scripts/tools/helpers/candidate_security_native.py:310`
 - `scripts/tools/helpers/freellmapi_common.sh:147`
 - `scripts/tools/helpers/python_reviewed_native.py:197`
@@ -1096,8 +1098,8 @@ Neue Dateien muessen vor der Regeneration im Git-Index stehen.
 - `services/inference-gateway/local_policy.py:26`
 - `services/inference-gateway/local_policy.py:27`
 - `services/inference-gateway/local_policy.py:28`
-- `setup_ultimate.sh:1710`
-- `setup_ultimate.sh:3127`
+- `setup_ultimate.sh:1713`
+- `setup_ultimate.sh:3214`
 - `stacks/freellmapi/compose.yml:8`
 - `stacks/freellmapi/compose.yml:10`
 - `stacks/llmops-platform/docker-compose.yml:20`
@@ -1415,7 +1417,7 @@ Neue Dateien muessen vor der Regeneration im Git-Index stehen.
 - `scripts/tools/github_cli_uninstall.sh:7`
 - `scripts/tools/gitleaks_install.sh:9`
 - `scripts/tools/gitleaks_uninstall.sh:7`
-- `scripts/tools/gitops_bootstrap_install.sh:56`
+- `scripts/tools/gitops_bootstrap_install.sh:63`
 - `scripts/tools/grype_install.sh:145`
 - `scripts/tools/grype_install.sh:160`
 - `scripts/tools/grype_uninstall.sh:11`
@@ -1522,10 +1524,10 @@ Neue Dateien muessen vor der Regeneration im Git-Index stehen.
 - `scripts/tools/helpers/musetalk_runtime.py:48`
 - `scripts/tools/helpers/native_build_deps.py:147`
 - `scripts/tools/helpers/native_build_deps.py:165`
-- `scripts/tools/helpers/native_github_tools.py:127`
-- `scripts/tools/helpers/native_github_tools.py:245`
-- `scripts/tools/helpers/native_github_tools.py:247`
-- `scripts/tools/helpers/native_github_tools.py:634`
+- `scripts/tools/helpers/native_github_tools.py:134`
+- `scripts/tools/helpers/native_github_tools.py:252`
+- `scripts/tools/helpers/native_github_tools.py:254`
+- `scripts/tools/helpers/native_github_tools.py:641`
 - `scripts/tools/helpers/native_go.py:74`
 - `scripts/tools/helpers/native_node.py:78`
 - `scripts/tools/helpers/native_node.py:93`
@@ -1783,10 +1785,10 @@ Neue Dateien muessen vor der Regeneration im Git-Index stehen.
 - `scripts/tools/zotero_uninstall.sh:23`
 - `scripts/tools/zotero_uninstall.sh:24`
 - `scripts/tools/zotero_uninstall.sh:25`
-- `setup_ultimate.sh:1355`
-- `setup_ultimate.sh:2868`
-- `setup_ultimate.sh:4934`
-- `setup_ultimate.sh:5483`
+- `setup_ultimate.sh:1358`
+- `setup_ultimate.sh:2955`
+- `setup_ultimate.sh:5040`
+- `setup_ultimate.sh:5598`
 - `systemd/openclaw-workspace-backup.service.example:9`
 - `systemd/openclaw-workspace-backup.service.example:14`
 

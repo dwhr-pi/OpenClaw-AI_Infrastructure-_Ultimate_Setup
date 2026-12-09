@@ -2709,14 +2709,16 @@ configure_tool_batch_defaults() {
   policy="$(select_tool_batch_build_deps_policy)" || return 0
   case "$policy" in
     ask | all | all-existing | existing)
-      persist_setup_preference TOOL_BATCH_DEFAULT_POLICY "$policy" ;;
+      persist_setup_preference TOOL_BATCH_DEFAULT_POLICY "$policy"
+      ;;
   esac
 }
 
 confirm_tool_risk() {
   case "$1" in
     Coqui_TTS | OpenVoice | RVC | EMO | Personnel_Documents_AI | Zenbot_trader | Web3_APIs | Exchange_APIs | *Voice_Clone* | *Avatar*)
-      python3 -I -B "$INSTALL_DIR/scripts/security/risk_consent.py" --subject "$1" ;;
+      python3 -I -B "$INSTALL_DIR/scripts/security/risk_consent.py" --subject "$1"
+      ;;
   esac
 }
 
@@ -2761,14 +2763,21 @@ run_ordered_tool_actions() {
     if dialog --defaultno --yesno "Diese Auswahl für künftige Durchläufe speichern? Unter Optionen lässt sie sich jederzeit ändern." 8 72; then
       case "$policy" in
         ask | all | all-existing | existing)
-          persist_setup_preference TOOL_BATCH_DEFAULT_POLICY "$policy" || return 1 ;;
+          persist_setup_preference TOOL_BATCH_DEFAULT_POLICY "$policy" || return 1
+          ;;
       esac
     fi
   fi
   case "$policy" in
     ask | existing) TOOL_BATCH_BUILD_DEPS_POLICY="$policy" ;;
-    all) TOOL_BATCH_BUILD_DEPS_POLICY=all; TOOL_BATCH_HEAVY_POLICY=all ;;
-    all-existing) TOOL_BATCH_BUILD_DEPS_POLICY=existing; TOOL_BATCH_HEAVY_POLICY=all ;;
+    all)
+      TOOL_BATCH_BUILD_DEPS_POLICY=all
+      TOOL_BATCH_HEAVY_POLICY=all
+      ;;
+    all-existing)
+      TOOL_BATCH_BUILD_DEPS_POLICY=existing
+      TOOL_BATCH_HEAVY_POLICY=all
+      ;;
     *) return 1 ;;
   esac
   if [[ "$TOOL_BATCH_HEAVY_POLICY" == all ]]; then
@@ -3806,8 +3815,14 @@ run_tool_script() {
     fi
     if [[ "${TOOL_BATCH_REVIEWED[$tool_key]:-0}" == 1 ]]; then
       case "$tool_key" in
-        Just_Dub_It) local JUST_DUB_IT_ACCEPT_LICENSE=1; export JUST_DUB_IT_ACCEPT_LICENSE ;;
-        ProPainter) local PROPAINTER_ACCEPT_LICENSE=1; export PROPAINTER_ACCEPT_LICENSE ;;
+        Just_Dub_It)
+          local JUST_DUB_IT_ACCEPT_LICENSE=1
+          export JUST_DUB_IT_ACCEPT_LICENSE
+          ;;
+        ProPainter)
+          local PROPAINTER_ACCEPT_LICENSE=1
+          export PROPAINTER_ACCEPT_LICENSE
+          ;;
       esac
     fi
   fi
@@ -3990,14 +4005,7 @@ install_tool_attempt() {
     return 3
   fi
   case "$TOOL_KEY" in
-    Ollama | OpenClaw)
-      if ! dialog --title "$TOOL_KEY nativ installieren" --yesno "Gepinnten lokalen Core-Build ausführen? Voraussetzung sind Ubuntu 24.04 mit systemd und ein geprüfter Buildvertrag. Der Dienst bleibt deaktiviert. Details: docs/P0_B_CORE_SOURCES.md" 11 76; then
-        return 3
-      fi
-      bash "$INSTALL_DIR/scripts/tools/${TOOL_KEY,,}_install.sh" --install-native
-      return $?
-      ;;
-    K3s)
+    Ollama | OpenClaw | K3s)
       local core_guard_rc=0
       bash "$INSTALL_DIR/scripts/tools/${TOOL_KEY,,}_install.sh" --plan || core_guard_rc=$?
       if [ "$core_guard_rc" -eq 3 ]; then
@@ -4009,7 +4017,7 @@ install_tool_attempt() {
       ;;
   esac
   if ! { [[ " ${FUNCNAME[*]} " == *" run_ordered_tool_actions "* &&
-          "${TOOL_BATCH_REVIEWED[$TOOL_KEY]:-0}" == 1 ]] || confirm_tool_risk "$TOOL_KEY"; }; then
+    "${TOOL_BATCH_REVIEWED[$TOOL_KEY]:-0}" == 1 ]] || confirm_tool_risk "$TOOL_KEY"; }; then
     echo 'Hochrisiko-Tool nicht freigegeben; keine Installation oder Statusaenderung.'
     return 0
   fi

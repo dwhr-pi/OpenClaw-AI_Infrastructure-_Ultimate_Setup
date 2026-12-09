@@ -1263,31 +1263,31 @@ Parametrisierung und dynamisch erzeugte Tests koennen mehr Laufzeitfaelle liefer
   Prueffall: `test_setup_consent_and_songsage_guard_precede_transaction`
 - `tests/test_creative_prerequisites.py:91`
   Prueffall: `test_menu_forwards_consent_only_for_approved_mutations`
-- `tests/test_creative_prerequisites.py:176`
+- `tests/test_creative_prerequisites.py:177`
   Prueffall: `test_batch_no_reuses_only_existing_basis_without_repeated_questions_or_leaking_denial`
-- `tests/test_creative_prerequisites.py:187`
+- `tests/test_creative_prerequisites.py:188`
   Prueffall: `test_batch_buttons_use_all_ten_selected_language_packs`
-- `tests/test_creative_prerequisites.py:196`
+- `tests/test_creative_prerequisites.py:197`
   Prueffall: `test_explicit_denial_blocks_apt_and_terminal_reprompt_even_if_approved_is_set`
-- `tests/test_creative_prerequisites.py:210`
+- `tests/test_creative_prerequisites.py:211`
   Prueffall: `test_explicit_denial_blocks_missing_go_without_terminal_reprompt`
-- `tests/test_creative_prerequisites.py:226`
+- `tests/test_creative_prerequisites.py:227`
   Prueffall: `test_explicit_denial_never_rebootstraps_disappearing_private_go`
-- `tests/test_creative_prerequisites.py:243`
+- `tests/test_creative_prerequisites.py:244`
   Prueffall: `test_batch_all_approves_only_supported_tools_without_repeated_dialogs`
-- `tests/test_creative_prerequisites.py:254`
+- `tests/test_creative_prerequisites.py:255`
   Prueffall: `test_batch_ask_keeps_individual_default_no_dialogs`
-- `tests/test_creative_prerequisites.py:259`
+- `tests/test_creative_prerequisites.py:260`
   Prueffall: `test_batch_cancel_or_invalid_choice_prevents_uninstall_and_install`
-- `tests/test_creative_prerequisites.py:267`
+- `tests/test_creative_prerequisites.py:268`
   Prueffall: `test_batch_consent_never_leaks_to_single_tool_or_readonly_action`
-- `tests/test_creative_prerequisites.py:279`
+- `tests/test_creative_prerequisites.py:280`
   Prueffall: `test_next_batch_requires_its_own_choice`
-- `tests/test_creative_prerequisites.py:286`
+- `tests/test_creative_prerequisites.py:287`
   Prueffall: `test_prerequisite_buttons_follow_all_setup_languages_not_system_locale`
-- `tests/test_creative_prerequisites.py:301`
+- `tests/test_creative_prerequisites.py:302`
   Prueffall: `test_prerequisite_buttons_preserve_overrides_and_missing_key_fallback`
-- `tests/test_creative_prerequisites.py:311`
+- `tests/test_creative_prerequisites.py:312`
   Prueffall: `test_planned_infrastructure_is_rejected_before_installer_or_log`
 
 ## tests/test_credentials_backup.py
@@ -2254,29 +2254,29 @@ Parametrisierung und dynamisch erzeugte Tests koennen mehr Laufzeitfaelle liefer
   Prueffall: `test_nonempty_invalid_path_fails_before_address_prompt`
 - `tests/test_gitops_small_vps.py:139`
   Prueffall: `test_normalized_path_preserves_inner_spaces_and_empty_address_defers`
-- `tests/test_gitops_small_vps.py:157`
+- `tests/test_gitops_small_vps.py:160`
   Prueffall: `test_menu_wrapper_is_plan_only_and_can_defer_without_success_marker`
-- `tests/test_gitops_small_vps.py:166`
+- `tests/test_gitops_small_vps.py:169`
   Prueffall: `test_menu_planning_logs_planned_skipped_or_failed_without_installing`
-- `tests/test_gitops_small_vps.py:193`
+- `tests/test_gitops_small_vps.py:197`
   Prueffall: `test_bootstrap_defaults_to_offline_and_requires_explicit_apply`
-- `tests/test_gitops_small_vps.py:208`
+- `tests/test_gitops_small_vps.py:212`
   Prueffall: `test_qdrant_is_private_persistent_bounded_and_uses_secret_reference`
-- `tests/test_gitops_small_vps.py:218`
+- `tests/test_gitops_small_vps.py:222`
   Prueffall: `test_agent_pod_and_namespace_budgets_are_separate`
-- `tests/test_gitops_small_vps.py:230`
+- `tests/test_gitops_small_vps.py:234`
   Prueffall: `test_secret_helper_uses_stdin_certificate_pin_and_no_plaintext_file`
-- `tests/test_gitops_small_vps.py:239`
+- `tests/test_gitops_small_vps.py:243`
   Prueffall: `test_monitoring_does_not_invent_ollama_metrics_and_enforces_digests`
-- `tests/test_gitops_small_vps.py:254`
+- `tests/test_gitops_small_vps.py:258`
   Prueffall: `test_app_of_apps_is_not_automatic_or_pruning`
-- `tests/test_gitops_small_vps.py:263`
+- `tests/test_gitops_small_vps.py:267`
   Prueffall: `test_new_documentation_links_resolve_locally`
-- `tests/test_gitops_small_vps.py:273`
-  Prueffall: `test_new_tools_join_alphabetical_tail_after_fixed_core`
-- `tests/test_gitops_small_vps.py:286`
+- `tests/test_gitops_small_vps.py:277`
+  Prueffall: `test_new_tools_join_global_alphabetical_order`
+- `tests/test_gitops_small_vps.py:290`
   Prueffall: `test_shell_syntax_only_without_executing_scripts`
-- `tests/test_gitops_small_vps.py:295`
+- `tests/test_gitops_small_vps.py:299`
   Prueffall: `test_helm_refuses_missing_digests_and_renders_pinned_fixtures`
 
 ## tests/test_gpu_platform_blueprint.py
@@ -2464,11 +2464,11 @@ Parametrisierung und dynamisch erzeugte Tests koennen mehr Laufzeitfaelle liefer
 
 ## tests/test_infrastructure_candidates.py
 
-- `tests/test_infrastructure_candidates.py:20`
-  Prueffall: `test_unique_registry_and_complete_trailing_block`
-- `tests/test_infrastructure_candidates.py:35`
-  Prueffall: `test_tail_is_after_xerj_and_stable_without_duplicates`
-- `tests/test_infrastructure_candidates.py:44`
+- `tests/test_infrastructure_candidates.py:26`
+  Prueffall: `test_unique_registry_and_complete_candidate_catalog`
+- `tests/test_infrastructure_candidates.py:41`
+  Prueffall: `test_candidates_sort_alphabetically_without_duplicates`
+- `tests/test_infrastructure_candidates.py:50`
   Prueffall: `test_blocked_actions_and_status_do_not_touch_user_data`
 
 ## tests/test_infrastructure_increment.py
@@ -6247,24 +6247,24 @@ Parametrisierung und dynamisch erzeugte Tests koennen mehr Laufzeitfaelle liefer
 ## tests/test_tool_menu_order.py
 
 - `tests/test_tool_menu_order.py:23`
-  Prueffall: `test_actual_baseline_is_unique_sorted_and_new_keys_stay_appended`
+  Prueffall: `test_actual_baseline_is_unique_and_new_keys_are_sorted`
 - `tests/test_tool_menu_order.py:34`
   Prueffall: `test_bad_input_is_not_executed_or_echoed`
 - `tests/test_tool_menu_order.py:64`
   Prueffall: `test_all_registered_tools_are_sorted_without_losing_entries`
-- `tests/test_tool_menu_order.py:103`
+- `tests/test_tool_menu_order.py:88`
   Prueffall: `test_future_tools_and_case_insensitive_order`
-- `tests/test_tool_menu_order.py:116`
+- `tests/test_tool_menu_order.py:101`
   Prueffall: `test_formerly_appended_tools_join_the_alphabetical_list`
-- `tests/test_tool_menu_order.py:125`
+- `tests/test_tool_menu_order.py:107`
   Prueffall: `test_browser_and_study_tools_join_a_z_after_separator`
-- `tests/test_tool_menu_order.py:131`
-  Prueffall: `test_core_order_above_separator_is_preserved`
-- `tests/test_tool_menu_order.py:135`
+- `tests/test_tool_menu_order.py:113`
+  Prueffall: `test_core_tools_are_sorted_with_the_catalog`
+- `tests/test_tool_menu_order.py:117`
   Prueffall: `test_missing_invalid_or_duplicate_baseline_keeps_all_entries`
-- `tests/test_tool_menu_order.py:146`
+- `tests/test_tool_menu_order.py:128`
   Prueffall: `test_crlf_and_unterminated_baseline_and_failed_sort`
-- `tests/test_tool_menu_order.py:155`
+- `tests/test_tool_menu_order.py:137`
   Prueffall: `test_duplicate_menu_key_does_not_change_selection`
 
 ## tests/test_tool_observability.py

@@ -1,6 +1,8 @@
 # Werkzeuge nach Kategorie
 
-Die Hauptgruppen erklären die Rolle eines Tools. Die Detailgruppen darunter verwenden die Zuordnung der Setup-Registry. Ein Katalogeintrag allein sagt nichts über Installierbarkeit oder Laufzeitstatus aus.
+Die Hauptgruppen erklären die Rolle eines Tools.
+Die Detailgruppen darunter verwenden die Zuordnung der Setup-Registry.
+Ein Katalogeintrag allein sagt nichts über Installierbarkeit oder Laufzeitstatus aus.
 
 | Hauptgruppe | Aufgabe und Beispiele |
 | --- | --- |
