@@ -2426,11 +2426,23 @@ show_options_menu() {
       "22" "Offline-Handbuch / Markdownserver einrichten und lesen" \
       "23" "Stapel-Voreinstellungen für Installationen" \
       "24" "Testinstallation im separaten Labor anzeigen" \
-      "25" "Werkzeuge nach Kategorie anzeigen" 2>/tmp/options_choice; then
+      "25" "Werkzeuge nach Kategorie anzeigen" \
+      "26" "systemd für den nächsten WSL2-Start vorbereiten" 2>/tmp/options_choice; then
       return 0
     fi
 
     case "$(cat /tmp/options_choice)" in
+      26)
+        if ! is_wsl_environment; then
+          dialog --title 'systemd' --msgbox \
+            'Außerhalb von WSL wird PID 1 durch die Distribution oder den Host-Start bestimmt. Dieser Menüpunkt ändert dort nichts.' 9 72 || true
+        elif dialog --defaultno --title 'systemd für WSL2 vorbereiten' --yesno \
+          "Darf das Setup /etc/wsl.conf in dieser Distribution mit sudo sichern und systemd=true setzen? Die Änderung wirkt erst, nachdem diese WSL-Distribution beendet und erneut gestartet wurde. Bereits aktivierte Dienste können beim nächsten Start anlaufen. Das Setup beendet WSL nicht selbst." 14 84; then
+          local systemd_message
+          systemd_message="$(sudo /usr/bin/python3 -I -B "$INSTALL_DIR/scripts/security/prepare_wsl_systemd.py" --apply 2>&1)" || true
+          dialog --title 'systemd: Ergebnis' --msgbox "$systemd_message" 13 84 || true
+        fi
+        ;;
       25)
         dialog --title 'Werkzeuge nach Kategorie' --textbox "$INSTALL_DIR/docs/TOOL_CATEGORIES.md" 32 110
         ;;
@@ -2734,6 +2746,49 @@ confirm_tool_batch_license() {
   dialog --defaultno --title "$1: Lizenzentscheidung" --yesno "Lizenz für diese Installation akzeptieren?" 8 68
 }
 
+select_aider_build_lock() {
+  local verification choice
+  local guide='docs/agents/NATIVE_CLI_BUILDS.md'
+  local guide_url='https://github.com/dwhr-pi/OpenClaw-AI_Infrastructure-_Ultimate_Setup/blob/main/docs/agents/NATIVE_CLI_BUILDS.md#aider'
+  if [[ "${1:-install}" == install ]] &&
+    python3 -I -B "$INSTALL_DIR/scripts/agents/install_cli.py" aider check >/dev/null 2>&1; then
+    return 0
+  fi
+  while true; do
+    choice="$(dialog --stdout --default-item skip --title 'Aider: Build-Voraussetzungen' --menu \
+      'Für einen neuen Build braucht Aider eine Lockdatei. Du kannst sie aus dem gepinnten Quellstand erzeugen lassen, eine geprüfte Datei verwenden oder Aider überspringen.' 16 84 4 \
+      skip 'Aider überspringen' generate 'Lockdatei automatisch erzeugen und installieren' \
+      lock 'Ich habe eine geprüfte Lockdatei' help 'Anleitung und Online-Link anzeigen')" || return 1
+    case "$choice" in
+      generate)
+        if dialog --defaultno --title 'Aider: Download freigeben' --yesno \
+          'Darf das Setup den gepinnten Aider-Quellstand und passende Wheels von PyPI abrufen? Es speichert die SHA256-Lockdatei privat und installiert nach der Prüfung aus den heruntergeladenen Wheels.' 12 78; then
+          aider_generate_lock=1
+          return 0
+        fi
+        ;;
+      help)
+        dialog --title 'Aider: Woher bekomme ich die Lockdatei?' --msgbox \
+          "Verwende eine bereits geprüfte Datei für den Aider-Quellstand, deine Python-Version und Plattform. Falls du keine hast, beschreibt die Anleitung, wie die Datei vorbereitet und geprüft wird.\n\nOffline im Setup-Checkout: $guide, Abschnitt Aider.\n\nOnline: $guide_url\n\nDanach kannst du Aider erneut auswählen." 18 92 || true
+        dialog --title 'Offline-Anleitung: Abschnitt Aider' --textbox "$INSTALL_DIR/$guide" 28 92 || true
+        ;;
+      lock) break ;;
+      *) return 1 ;;
+    esac
+  done
+  aider_lock_path="$(dialog --stdout --title 'Aider: Geprüfte Lockdatei' --inputbox \
+    "Absoluter Pfad zur geprüften Datei. Abbrechen überspringt Aider. Hilfe offline: $guide, Abschnitt Aider." 11 76)" || return 1
+  [[ -n "$aider_lock_path" ]] || return 1
+  aider_lock_sha="$(dialog --stdout --title 'Aider: Lockdatei prüfen' --inputbox \
+    "Erwarteter SHA256-Wert der Lockdatei (64 Hex-Zeichen) aus der unabhängigen Prüfung. Hilfe: $guide, Abschnitt Aider." 10 76)" || return 1
+  if ! verification="$(python3 -I -B "$INSTALL_DIR/scripts/agents/install_cli.py" aider \
+    --verify-lock-only --hashed-lock "$aider_lock_path" --lock-sha256 "$aider_lock_sha" 2>&1)"; then
+    dialog --title 'Aider: Lockdatei konnte nicht geprüft werden' --msgbox \
+      "$verification\n\nAider wird übersprungen. Anleitung: $guide, Abschnitt Aider." 13 80 || true
+    return 1
+  fi
+}
+
 run_ordered_tool_actions() {
   local context_label="$1"
   local -n uninstall_queue_ref="$2"
@@ -2745,12 +2800,28 @@ run_ordered_tool_actions() {
   local index
   local TOOL_BATCH_BUILD_DEPS_POLICY=ask
   local TOOL_BATCH_HEAVY_POLICY=ask
+  local aider_lock_path='' aider_lock_sha='' aider_generate_lock=0
   local -A TOOL_BATCH_REVIEWED=() batch_skipped=()
   local policy="${TOOL_BATCH_DEFAULT_POLICY:-}"
 
   if [ "${#uninstall_queue_ref[@]}" -eq 0 ] && [ "${#install_queue_ref[@]}" -eq 0 ]; then
     echo -e "${YELLOW}Keine Tool-Aenderungen fuer ${context_label} ausgewaehlt.${NC}"
     return 0
+  fi
+
+  if [[ -n "${USER_WORKSPACE_DIR:-}" &&
+    (-e "$USER_WORKSPACE_DIR/install_transactions/.runner-lock" ||
+    -L "$USER_WORKSPACE_DIR/install_transactions/.runner-lock") ]]; then
+    local lock_report
+    lock_report="$(python3 -I -B "$INSTALL_DIR/scripts/lib/install_rollback.py" --inspect-lock 2>&1)" || true
+    if dialog --defaultno --title 'Installationssperre prüfen' --yesno \
+      "Ein Installationslauf oder eine alte Sperre blockiert die Auswahl.\n\n$lock_report\n\nDen datenerhaltenden Installations-Reset öffnen? Dort prüfst du den Zustand und entscheidest separat über eine Freigabe. Details: docs/INSTALLATION_RESET.md." 19 90; then
+      run_bash_script "$INSTALL_DIR/scripts/installation_reset_menu.sh" || true
+    fi
+    if [[ -e "$USER_WORKSPACE_DIR/install_transactions/.runner-lock" ||
+      -L "$USER_WORKSPACE_DIR/install_transactions/.runner-lock" ]]; then
+      return 1
+    fi
   fi
 
   show_tool_action_plan_intro \
@@ -2780,6 +2851,11 @@ run_ordered_tool_actions() {
       ;;
     *) return 1 ;;
   esac
+  for tool_key in "${install_queue_ref[@]}"; do
+    if [[ "$tool_key" == Aider ]] && ! select_aider_build_lock; then
+      batch_skipped["$tool_key"]=1
+    fi
+  done
   if [[ "$TOOL_BATCH_HEAVY_POLICY" == all ]]; then
     for tool_key in "${install_queue_ref[@]}"; do
       if [[ "$tool_key" == GitOps_Bootstrap ]]; then
@@ -3880,6 +3956,17 @@ run_tool_script() {
   if [[ "$tool_key" == Markdown_Docs_Server && "$action" =~ ^(install|update)$ ]]; then
     tool_args+=(--interactive)
   fi
+  if [[ "$tool_key" == Aider && "$action" =~ ^(install|update)$ ]]; then
+    if [[ "${aider_generate_lock:-0}" != 1 && (-z "${aider_lock_path:-}" || -z "${aider_lock_sha:-}") ]]; then
+      local aider_lock_path='' aider_lock_sha='' aider_generate_lock=0
+      select_aider_build_lock "$action" || return 3
+    fi
+    if [[ "${aider_generate_lock:-0}" == 1 ]]; then
+      tool_args+=(--generate-lock)
+    elif [[ -n "${aider_lock_path:-}" && -n "${aider_lock_sha:-}" ]]; then
+      tool_args+=(--hashed-lock "$aider_lock_path" --lock-sha256 "$aider_lock_sha")
+    fi
+  fi
   if [ "$action" = "install" ]; then
     run_bash_script "$INSTALL_DIR/scripts/tools/run_install_transaction.sh" "$tool_key" "$INSTALL_DIR/scripts/tools/${script_name}_${action}.sh" "${tool_args[@]}"
   else
@@ -4005,7 +4092,26 @@ install_tool_attempt() {
     return 3
   fi
   case "$TOOL_KEY" in
-    Ollama | OpenClaw | K3s)
+    Ollama | OpenClaw)
+      local core_host_message core_probe=--check-host
+      local -a core_args=(--install-native)
+      [[ "$TOOL_KEY" != Ollama ]] || core_probe=--check-ollama-host
+      if ! core_host_message="$(python3 -I -B "$INSTALL_DIR/scripts/security/core_native_install.py" "$core_probe" 2>&1)"; then
+        dialog --title "$TOOL_KEY: Installationsvoraussetzungen" --msgbox "$core_host_message" 13 80 || true
+        return 3
+      fi
+      local core_prompt="Gepinnten lokalen Core-Build ausführen? Ein geprüfter Buildvertrag ist erforderlich. Der Dienst bleibt deaktiviert. Details: docs/P0_B_CORE_SOURCES.md"
+      if [[ "$core_host_message" == experimental-ubuntu-2204 ]]; then
+        core_prompt="Ubuntu 22.04: experimenteller Ollama-Build ohne Laufzeit-Abnahme. Geprüfter Buildvertrag und aktives systemd bleiben erforderlich. Der Dienst bleibt deaktiviert. Details: docs/P0_B_CORE_SOURCES.md. Experimentellen Build versuchen?"
+        core_args+=(--experimental-ubuntu-2204)
+      fi
+      if ! dialog --defaultno --title "$TOOL_KEY nativ installieren" --yesno "$core_prompt" 13 80; then
+        return 3
+      fi
+      bash "$INSTALL_DIR/scripts/tools/${TOOL_KEY,,}_install.sh" "${core_args[@]}"
+      return $?
+      ;;
+    K3s)
       local core_guard_rc=0
       bash "$INSTALL_DIR/scripts/tools/${TOOL_KEY,,}_install.sh" --plan || core_guard_rc=$?
       if [ "$core_guard_rc" -eq 3 ]; then

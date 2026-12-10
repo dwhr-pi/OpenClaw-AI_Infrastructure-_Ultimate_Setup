@@ -19,6 +19,31 @@ import gap_tools as tools
 
 
 class CreativePrerequisites(unittest.TestCase):
+    def test_aider_help_then_skip_never_requests_a_path_or_verifies(self):
+        bash = 'C:/Program Files/Git/bin/bash.exe' if os.name == 'nt' else shutil.which('bash')
+        if not bash or not Path(bash).is_file():
+            self.skipTest('Bash not available')
+        setup = (ROOT / 'setup_ultimate.sh').read_text(encoding='utf-8')
+        function = re.search(r'^select_aider_build_lock\(\) \{\n.*?^\}', setup, re.M | re.S).group()
+        command = '''
+INSTALL_DIR=/fixture
+python3() { echo unexpected-python >&2; return 99; }
+dialog() {
+  case " $* " in
+    *" --menu "*) if [[ -z "${help_seen:-}" ]]; then echo help; else echo skip; fi ;;
+    *" --msgbox "*) printf '%s\\n' "$*"; help_seen=1 ;;
+    *" --textbox "*) printf '%s\\n' "$*" ;;
+    *) echo unexpected-dialog >&2; return 99 ;;
+  esac
+}
+''' + function + '\nselect_aider_build_lock update; test "$?" -eq 1\n'
+        result = subprocess.run([bash, '--noprofile', '--norc', '-s'], input=command,
+                                text=True, capture_output=True, encoding='utf-8', timeout=15)
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertEqual(result.stderr, '')
+        self.assertIn('--textbox /fixture/docs/agents/NATIVE_CLI_BUILDS.md', result.stdout)
+        self.assertIn('NATIVE_CLI_BUILDS.md#aider', result.stdout)
+
     def test_missing_packages_need_consent_and_install_only_allowlist(self):
         for key, packages in (('espeak_ng', deps.ESPEAK_PACKAGES), ('outlines', deps.OUTLINES_PACKAGES),
                               ('valkey', deps.VALKEY_PACKAGES)):

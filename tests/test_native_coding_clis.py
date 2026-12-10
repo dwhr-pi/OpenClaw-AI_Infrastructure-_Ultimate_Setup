@@ -11,6 +11,7 @@ import tempfile
 from types import SimpleNamespace
 import unittest
 from unittest.mock import Mock, patch
+import zipfile
 
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -293,6 +294,28 @@ class NativeCliTests(unittest.TestCase):
         with patch.object(cli, "preflight"), self.assertRaisesRegex(cli.Refused, "needs --hashed-lock"):
             cli.prepare("aider", self.tools["aider"], base, args)
         self.assertFalse(base.exists())
+
+    def test_aider_generates_lock_from_downloaded_wheels_only(self):
+        source = self.root / "source"
+        source.mkdir()
+        (source / "requirements.txt").write_text('fixture==1.0; python_version >= "3.10"\n', encoding="utf-8")
+        wheel = self.root / "locked-wheels" / "fixture-1.0-py3-none-any.whl"
+
+        def fake_run(command, *_args):
+            if "download" in command:
+                self.assertIn("--no-deps", command)
+                self.assertIn("--only-binary=:all:", command)
+                self.assertIn('exceptiongroup==1.3.0; python_version < "3.11"', command)
+                self.assertIn('async-timeout==5.0.1; python_version < "3.11"', command)
+                with zipfile.ZipFile(wheel, "w") as archive:
+                    archive.writestr("fixture-1.0.dist-info/METADATA", "Name: fixture\nVersion: 1.0\n")
+                    archive.writestr("fixture/vendor/other-2.0.dist-info/METADATA", "Name: other\nVersion: 2.0\n")
+
+        with patch.object(cli, "executable", return_value="/usr/bin/python3"), \
+                patch.object(cli, "run", side_effect=fake_run):
+            lock, sha = cli.aider_wheel_lock(self.root, source, {})
+        self.assertEqual(lock.read_text(), f"fixture==1.0 --hash=sha256:{cli.digest(wheel)}\n")
+        self.assertEqual(cli.hashed_lock(lock, sha), lock)
 
     def test_failed_build_retains_existing_activation(self):
         base = self.root / "native-coding"
