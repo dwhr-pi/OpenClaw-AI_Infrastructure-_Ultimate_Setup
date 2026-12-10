@@ -76,21 +76,51 @@ weitere Build-Dateien herunterladen.
 
 Die festen
 [requirements](https://github.com/Aider-AI/aider/blob/5dc9490bb35f9729ef2c95d00a19ccd30c26339c/requirements.txt)
-enthalten keine Hashes und teilweise Versionsbereiche. Fuer einen neuen Build sind ein extern
-gepruefter `--hashed-lock` und dessen `--lock-sha256` zwingend. Der Lock muss alle
-plattform-/Python-spezifischen Abhaengigkeiten einschliesslich `build`, `setuptools`,
-`setuptools-scm` und deren Abhaengigkeiten abdecken. Format:
+enthalten keine Hashes und teilweise Versionsbereiche. Für einen neuen Build ist ein
+Hash-Lock erforderlich. Bei einer extern geprüften Datei sind `--hashed-lock` und
+`--lock-sha256` gemeinsam anzugeben. Der Lock muss alle
+plattform-/Python-spezifischen Abhängigkeiten einschließlich `build`, `setuptools`,
+`setuptools-scm` und deren Abhängigkeiten abdecken. Format:
 `package[extras]==version --hash=sha256:...`; Kommentare und Fortsetzungszeilen sind erlaubt,
 Includes, URLs, Indizes, Versionsbereiche und Umgebungsmarker nicht. Installation nur gehashter
 Wheels mit `--require-hashes --only-binary=:all: --no-deps`.
 
+Das Setup fragt Pfad und unabhängig geprüften SHA256-Wert im Fenster
+„Build-Voraussetzungen“ vor dem Stapellauf ab. Es prüft Dateiformat und Hash
+offline. Bei abgebrochener oder fehlgeschlagener Freigabe überspringt es
+Aider. Eine fertige Lockdatei wird mit dem Setup derzeit nicht ausgeliefert.
+
+**Wenn du noch keine Lockdatei hast:** Wähle „Lockdatei automatisch erzeugen
+und installieren“ und bestätige den GitHub- und PyPI-Abruf. Das Setup prüft
+den gepinnten Quellstand und lädt Wheels für die aktive Python-Version.
+Es erzeugt daraus eine lokale SHA256-Lockdatei und installiert mit
+`--require-hashes` aus demselben lokalen Wheel-Verzeichnis. Das schützt die
+Build-Eingaben vor Änderungen zwischen Download und Installation. Eine
+unabhängige Prüfung der darüber bereitgestellten Paketversionen bleibt ein
+separater Nachweis. Fehlt ein kompatibles Wheel, stoppt der Build.
+
+Für einen unabhängig vorbereiteten Lock bleibt die manuelle Auswahl möglich.
+
+1. Erfasse in einer separaten Build-Umgebung alle zum Quellstand gehörenden
+   Laufzeit- und Build-Abhängigkeiten einschließlich ihrer transitiven Pakete.
+2. Wähle für jedes Paket eine exakte, kompatible Version und prüfe die
+   Herkunft und SHA256-Werte der vorgesehenen Wheels. Schreibe jeweils eine
+   Zeile im oben beschriebenen Format. Die Upstream-`requirements.txt`
+   reicht dafür alleine nicht aus.
+3. Prüfe den vollständigen Lock und halte seinen SHA256-Wert getrennt fest.
+   `sha256sum /absoluter/pfad/aider-lock.txt` berechnet den Dateihash zum
+   Abgleich. Der Hash allein sagt nichts über die Herkunft der Pakete aus.
+4. Wähle Aider erneut und gib den absoluten Dateipfad und den erwarteten
+   Hash ein. Die Vorabprüfung bestätigt Format und Integrität. Ob der Lock
+   vollständig ist, zeigt erst der anschließende Build mit `pip check`.
+
 Eine private venv nutzt vorhandenes `python3` (>=3.10,<3.15). Build:
 `python -I -m build --wheel --no-isolation`; lokales Wheel mit `--no-index --no-deps` installieren,
-danach `pip check`. Keine globale Python-Aenderung, kein Editiermodus und keine ungeprueften
+danach `pip check`. Keine globale Python-Änderung, kein Editiermodus und keine ungeprüften
 Backend-Downloads. Fehlende Pakete bedeuten Abbruch.
 
 Artefakt: `venv/bin/aider`, Einstiegspunkt `aider.main:main`. Lock-Hash und venv-Verzeichnisinhalt
-werden zusaetzlich nachgewiesen.
+werden zusätzlich nachgewiesen.
 
 ### Codex
 

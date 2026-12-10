@@ -1252,42 +1252,44 @@ Parametrisierung und dynamisch erzeugte Tests koennen mehr Laufzeitfaelle liefer
 ## tests/test_creative_prerequisites.py
 
 - `tests/test_creative_prerequisites.py:22`
+  Prueffall: `test_aider_help_then_skip_never_requests_a_path_or_verifies`
+- `tests/test_creative_prerequisites.py:47`
   Prueffall: `test_missing_packages_need_consent_and_install_only_allowlist`
-- `tests/test_creative_prerequisites.py:49`
+- `tests/test_creative_prerequisites.py:74`
   Prueffall: `test_unapproved_package_lists_rejected`
-- `tests/test_creative_prerequisites.py:56`
+- `tests/test_creative_prerequisites.py:81`
   Prueffall: `test_unsupported_os_and_package_failure_stop`
-- `tests/test_creative_prerequisites.py:71`
+- `tests/test_creative_prerequisites.py:96`
   Prueffall: `test_espeak_plan_accepts_flag_without_apt`
-- `tests/test_creative_prerequisites.py:79`
+- `tests/test_creative_prerequisites.py:104`
   Prueffall: `test_setup_consent_and_songsage_guard_precede_transaction`
-- `tests/test_creative_prerequisites.py:91`
+- `tests/test_creative_prerequisites.py:116`
   Prueffall: `test_menu_forwards_consent_only_for_approved_mutations`
-- `tests/test_creative_prerequisites.py:177`
+- `tests/test_creative_prerequisites.py:202`
   Prueffall: `test_batch_no_reuses_only_existing_basis_without_repeated_questions_or_leaking_denial`
-- `tests/test_creative_prerequisites.py:188`
+- `tests/test_creative_prerequisites.py:213`
   Prueffall: `test_batch_buttons_use_all_ten_selected_language_packs`
-- `tests/test_creative_prerequisites.py:197`
+- `tests/test_creative_prerequisites.py:222`
   Prueffall: `test_explicit_denial_blocks_apt_and_terminal_reprompt_even_if_approved_is_set`
-- `tests/test_creative_prerequisites.py:211`
+- `tests/test_creative_prerequisites.py:236`
   Prueffall: `test_explicit_denial_blocks_missing_go_without_terminal_reprompt`
-- `tests/test_creative_prerequisites.py:227`
+- `tests/test_creative_prerequisites.py:252`
   Prueffall: `test_explicit_denial_never_rebootstraps_disappearing_private_go`
-- `tests/test_creative_prerequisites.py:244`
+- `tests/test_creative_prerequisites.py:269`
   Prueffall: `test_batch_all_approves_only_supported_tools_without_repeated_dialogs`
-- `tests/test_creative_prerequisites.py:255`
-  Prueffall: `test_batch_ask_keeps_individual_default_no_dialogs`
-- `tests/test_creative_prerequisites.py:260`
-  Prueffall: `test_batch_cancel_or_invalid_choice_prevents_uninstall_and_install`
-- `tests/test_creative_prerequisites.py:268`
-  Prueffall: `test_batch_consent_never_leaks_to_single_tool_or_readonly_action`
 - `tests/test_creative_prerequisites.py:280`
+  Prueffall: `test_batch_ask_keeps_individual_default_no_dialogs`
+- `tests/test_creative_prerequisites.py:285`
+  Prueffall: `test_batch_cancel_or_invalid_choice_prevents_uninstall_and_install`
+- `tests/test_creative_prerequisites.py:293`
+  Prueffall: `test_batch_consent_never_leaks_to_single_tool_or_readonly_action`
+- `tests/test_creative_prerequisites.py:305`
   Prueffall: `test_next_batch_requires_its_own_choice`
-- `tests/test_creative_prerequisites.py:287`
-  Prueffall: `test_prerequisite_buttons_follow_all_setup_languages_not_system_locale`
-- `tests/test_creative_prerequisites.py:302`
-  Prueffall: `test_prerequisite_buttons_preserve_overrides_and_missing_key_fallback`
 - `tests/test_creative_prerequisites.py:312`
+  Prueffall: `test_prerequisite_buttons_follow_all_setup_languages_not_system_locale`
+- `tests/test_creative_prerequisites.py:327`
+  Prueffall: `test_prerequisite_buttons_preserve_overrides_and_missing_key_fallback`
+- `tests/test_creative_prerequisites.py:337`
   Prueffall: `test_planned_infrastructure_is_rejected_before_installer_or_log`
 
 ## tests/test_credentials_backup.py
@@ -3845,95 +3847,97 @@ Parametrisierung und dynamisch erzeugte Tests koennen mehr Laufzeitfaelle liefer
 
 ## tests/test_native_coding_clis.py
 
-- `tests/test_native_coding_clis.py:36`
+- `tests/test_native_coding_clis.py:37`
   Prueffall: `test_catalog_fixed_full_pins_and_licenses`
-- `tests/test_native_coding_clis.py:50`
+- `tests/test_native_coding_clis.py:51`
   Prueffall: `test_default_plan_has_no_side_effects`
-- `tests/test_native_coding_clis.py:60`
+- `tests/test_native_coding_clis.py:61`
   Prueffall: `test_plan_overrides_every_action`
-- `tests/test_native_coding_clis.py:69`
+- `tests/test_native_coding_clis.py:70`
   Prueffall: `test_wrapper_matrix_quoted_and_no_scaffold`
-- `tests/test_native_coding_clis.py:80`
+- `tests/test_native_coding_clis.py:81`
   Prueffall: `test_legacy_data_root_default_plan_and_state`
-- `tests/test_native_coding_clis.py:89`
+- `tests/test_native_coding_clis.py:90`
   Prueffall: `test_dry_run_alias_overrides_all_wrapper_actions_on_windows`
-- `tests/test_native_coding_clis.py:98`
+- `tests/test_native_coding_clis.py:99`
   Prueffall: `test_roots_reject_repository_and_descendants_for_every_tool`
-- `tests/test_native_coding_clis.py:106`
+- `tests/test_native_coding_clis.py:107`
   Prueffall: `test_roots_reject_repository_data_from_environment`
-- `tests/test_native_coding_clis.py:110`
+- `tests/test_native_coding_clis.py:111`
   Prueffall: `test_roots_allow_external_sibling_without_prefix_false_positive`
-- `tests/test_native_coding_clis.py:115`
+- `tests/test_native_coding_clis.py:116`
   Prueffall: `test_repository_data_refused_before_any_lifecycle_action`
-- `tests/test_native_coding_clis.py:123`
+- `tests/test_native_coding_clis.py:124`
   Prueffall: `test_windows_actions_refused_before_path_handling`
-- `tests/test_native_coding_clis.py:130`
+- `tests/test_native_coding_clis.py:131`
   Prueffall: `test_environment_drops_credentials_and_hooks`
-- `tests/test_native_coding_clis.py:139`
+- `tests/test_native_coding_clis.py:140`
   Prueffall: `test_git_disables_hooks_credentials_and_file_transport`
-- `tests/test_native_coding_clis.py:146`
+- `tests/test_native_coding_clis.py:147`
   Prueffall: `test_preflight_restrictions`
-- `tests/test_native_coding_clis.py:163`
+- `tests/test_native_coding_clis.py:164`
   Prueffall: `test_wsl_requires_space_on_linux_and_the_actual_backing_volume`
-- `tests/test_native_coding_clis.py:171`
+- `tests/test_native_coding_clis.py:172`
   Prueffall: `test_lock_required_and_no_invented_hashes`
-- `tests/test_native_coding_clis.py:185`
+- `tests/test_native_coding_clis.py:186`
   Prueffall: `test_unknown_contract_refused`
-- `tests/test_native_coding_clis.py:194`
+- `tests/test_native_coding_clis.py:195`
   Prueffall: `test_wrong_origin_and_pin_refused`
-- `tests/test_native_coding_clis.py:200`
+- `tests/test_native_coding_clis.py:201`
   Prueffall: `test_cargo_locked_existing_toolchain`
-- `tests/test_native_coding_clis.py:210`
+- `tests/test_native_coding_clis.py:211`
   Prueffall: `test_cargo_wrong_toolchain_fails_before_build`
-- `tests/test_native_coding_clis.py:215`
+- `tests/test_native_coding_clis.py:216`
   Prueffall: `test_bun_frozen_real_build_and_prepared_dependencies`
-- `tests/test_native_coding_clis.py:225`
+- `tests/test_native_coding_clis.py:226`
   Prueffall: `test_bun_missing_prepared_dependencies_fails`
-- `tests/test_native_coding_clis.py:230`
+- `tests/test_native_coding_clis.py:231`
   Prueffall: `test_bun_version_mismatch`
-- `tests/test_native_coding_clis.py:235`
+- `tests/test_native_coding_clis.py:236`
   Prueffall: `test_aider_private_venv_hashed_wheel_no_dependency_resolution`
-- `tests/test_native_coding_clis.py:252`
+- `tests/test_native_coding_clis.py:253`
   Prueffall: `test_openhands_source_only_never_runs_build`
-- `tests/test_native_coding_clis.py:258`
+- `tests/test_native_coding_clis.py:259`
   Prueffall: `test_tree_hash_detects_sdk_changes`
-- `tests/test_native_coding_clis.py:264`
+- `tests/test_native_coding_clis.py:265`
   Prueffall: `test_guard_rejects_mocked_ancestor_symlink`
-- `tests/test_native_coding_clis.py:268`
+- `tests/test_native_coding_clis.py:269`
   Prueffall: `test_private_path_refuses_escape`
-- `tests/test_native_coding_clis.py:272`
+- `tests/test_native_coding_clis.py:273`
   Prueffall: `test_unowned_current_never_deactivated`
-- `tests/test_native_coding_clis.py:277`
+- `tests/test_native_coding_clis.py:278`
   Prueffall: `test_unsafe_current_targets_refused`
-- `tests/test_native_coding_clis.py:282`
+- `tests/test_native_coding_clis.py:283`
   Prueffall: `test_advisory_lock_contention_closes_descriptor`
-- `tests/test_native_coding_clis.py:290`
+- `tests/test_native_coding_clis.py:291`
   Prueffall: `test_aider_missing_lock_refused_before_creating_directories`
-- `tests/test_native_coding_clis.py:297`
+- `tests/test_native_coding_clis.py:298`
+  Prueffall: `test_aider_generates_lock_from_downloaded_wheels_only`
+- `tests/test_native_coding_clis.py:320`
   Prueffall: `test_failed_build_retains_existing_activation`
-- `tests/test_native_coding_clis.py:310`
+- `tests/test_native_coding_clis.py:333`
   Prueffall: `test_install_reuses_verified_same_pin_without_build_prerequisites`
-- `tests/test_native_coding_clis.py:321`
+- `tests/test_native_coding_clis.py:344`
   Prueffall: `test_install_rejects_invalid_evidence_instead_of_rebuilding`
-- `tests/test_native_coding_clis.py:325`
+- `tests/test_native_coding_clis.py:348`
   Prueffall: `test_install_rechecks_evidence_after_build_preflight_race`
-- `tests/test_native_coding_clis.py:332`
+- `tests/test_native_coding_clis.py:355`
   Prueffall: `test_main_install_and_update_select_reuse_or_rebuild`
-- `tests/test_native_coding_clis.py:340`
+- `tests/test_native_coding_clis.py:363`
   Prueffall: `test_run_discards_build_output_and_sets_timeout`
-- `tests/test_native_coding_clis.py:350`
+- `tests/test_native_coding_clis.py:373`
   Prueffall: `test_run_metadata_is_bounded_without_pipe_buffers`
-- `tests/test_native_coding_clis.py:364`
+- `tests/test_native_coding_clis.py:387`
   Prueffall: `test_subprocess_failures_and_timeouts_are_redacted_and_do_not_activate`
-- `tests/test_native_coding_clis.py:386`
+- `tests/test_native_coding_clis.py:409`
   Prueffall: `test_sdk_source_prepare_records_false_readiness_before_activation`
-- `tests/test_native_coding_clis.py:417`
+- `tests/test_native_coding_clis.py:440`
   Prueffall: `test_absent_status_does_not_create_state`
-- `tests/test_native_coding_clis.py:427`
+- `tests/test_native_coding_clis.py:450`
   Prueffall: `test_uninstall_only_deactivates_owned_pointer`
-- `tests/test_native_coding_clis.py:439`
+- `tests/test_native_coding_clis.py:462`
   Prueffall: `test_source_and_built_states_integrity`
-- `tests/test_native_coding_clis.py:465`
+- `tests/test_native_coding_clis.py:488`
   Prueffall: `test_no_recursive_removal_or_legacy_cleanup`
 
 ## tests/test_native_github_adapters.py
@@ -6920,6 +6924,15 @@ Parametrisierung und dynamisch erzeugte Tests koennen mehr Laufzeitfaelle liefer
 - `tests/test_windmill.py:199`
   Prueffall: `test_deactivation_preserves_data`
 
+## tests/test_wsl_systemd_config.py
+
+- `tests/test_wsl_systemd_config.py:14`
+  Prueffall: `test_existing_sections_and_comments_remain`
+- `tests/test_wsl_systemd_config.py:20`
+  Prueffall: `test_adds_boot_or_setting_without_replacing_other_entries`
+- `tests/test_wsl_systemd_config.py:26`
+  Prueffall: `test_refuses_ambiguous_config`
+
 ## tests/test_xerj.py
 
 - `tests/test_xerj.py:53`
@@ -7030,4 +7043,4 @@ Parametrisierung und dynamisch erzeugte Tests koennen mehr Laufzeitfaelle liefer
 - `tests/test_yue.py:135`
   Prueffall: `test_real_local_sparse_checkout_excludes_env_and_media`
 
-Statisch benannte Testpositionen: **3153**. Kein Nachweis bestandener Tests.
+Statisch benannte Testpositionen: **3158**. Kein Nachweis bestandener Tests.

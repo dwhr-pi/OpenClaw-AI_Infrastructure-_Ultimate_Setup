@@ -1,5 +1,21 @@
 # Maintainer-Vorgaben
 
+## Wartungsauftrag
+
+- Wenn der Nutzer `GOD CONTINUE` als Auftrag gibt, folge
+  [GOD CONTINUE](docs/GOD_CONTINUE.md). Die nachstehenden Vorgaben bleiben
+  für jede Wartungsrunde verbindlich.
+- `GOD PR CONTINUE` beauftragt zusätzlich Commit, Push und Draft-PR für die
+  geprüften Änderungen der Runde.
+- Bei `GOD CONTINUE – Promptliste` zeige die dokumentierten Befehle mit
+  Kurzbeschreibung und je einem kopierbaren Codeblock. Starte keine Aktion.
+- Hänge neue Tool-Menüschlüssel in `config/tool_menu_additions.txt` jeweils
+  als letzten Eintrag an. Die alphabetische Basisliste bleibt eingefroren.
+- Prüfe bei eigenständigen Tools vorhandene öffentliche GitHub-Repositories.
+  Hole vor Zugriffen außerhalb der freigegebenen Projektbereiche die
+  Freigabe mit absolutem Pfad und Zweck ein. Berichte den lokalen Pfad und
+  den GitHub-Status. Das Hinzufügen in GitHub Desktop entscheidet der Nutzer.
+
 ## Installation
 
 - Tools und Programme bevorzugt aus ihren Git-Quellen herunterladen, pruefen, nativ bauen und installieren.

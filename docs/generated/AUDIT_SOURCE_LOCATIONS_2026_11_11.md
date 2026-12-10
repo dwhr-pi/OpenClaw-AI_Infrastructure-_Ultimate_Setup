@@ -14,7 +14,7 @@ Neue Dateien muessen vor der Regeneration im Git-Index stehen.
 
 ## Bewegliches Wort latest/main/master (lexikalisch)
 
-660 Fundstellen, keine automatische Risikoeinstufung.
+661 Fundstellen, keine automatische Risikoeinstufung.
 
 - `.github/workflows/build-and-push.yml:4`
 - `.github/workflows/build-and-push.yml:16`
@@ -220,8 +220,8 @@ Neue Dateien muessen vor der Regeneration im Git-Index stehen.
 - `k8s/overlays/metrics-isolation/litellm_metrics_proxy.py:102`
 - `k8s/overlays/metrics-isolation/litellm_metrics_proxy.py:150`
 - `k8s/overlays/metrics-isolation/litellm_metrics_proxy.py:183`
-- `scripts/agents/install_cli.py:453`
-- `scripts/agents/install_cli.py:507`
+- `scripts/agents/install_cli.py:505`
+- `scripts/agents/install_cli.py:571`
 - `scripts/agents/mcp_launcher.py:22`
 - `scripts/agents/mcp_launcher.py:47`
 - `scripts/agents/openhands_task.py:13`
@@ -637,8 +637,9 @@ Neue Dateien muessen vor der Regeneration im Git-Index stehen.
 - `scripts/vps_adapter.py:106`
 - `scripts/vps_adapter.py:123`
 - `setup_ultimate.sh:179`
-- `setup_ultimate.sh:2492`
-- `setup_ultimate.sh:3019`
+- `setup_ultimate.sh:2504`
+- `setup_ultimate.sh:2752`
+- `setup_ultimate.sh:3095`
 - `stacks/llmops-platform/docker-compose.yml:24`
 - `stacks/llmops-platform/docker-compose.yml:50`
 - `stacks/llmops-platform/docker-compose.yml:88`
@@ -891,7 +892,7 @@ Neue Dateien muessen vor der Regeneration im Git-Index stehen.
 - `scripts/tools/yara_install.sh:7`
 - `scripts/tools/zenbot_trader_install.sh:39`
 - `scripts/tools/zenbot_trader_install.sh:40`
-- `setup_ultimate.sh:2955`
+- `setup_ultimate.sh:3031`
 - `tools/websitefactory/scripts/check-build.sh:29`
 - `tools/websitefactory/scripts/check-build.sh:37`
 
@@ -1099,7 +1100,7 @@ Neue Dateien muessen vor der Regeneration im Git-Index stehen.
 - `services/inference-gateway/local_policy.py:27`
 - `services/inference-gateway/local_policy.py:28`
 - `setup_ultimate.sh:1713`
-- `setup_ultimate.sh:3214`
+- `setup_ultimate.sh:3290`
 - `stacks/freellmapi/compose.yml:8`
 - `stacks/freellmapi/compose.yml:10`
 - `stacks/llmops-platform/docker-compose.yml:20`
@@ -1132,7 +1133,7 @@ Neue Dateien muessen vor der Regeneration im Git-Index stehen.
 
 ## Privilegien-/Host-Kandidat
 
-657 Fundstellen, keine automatische Risikoeinstufung.
+660 Fundstellen, keine automatische Risikoeinstufung.
 
 - `.github/workflows/next-level-health.yml:17`
 - `.github/workflows/next-level-health.yml:18`
@@ -1207,7 +1208,7 @@ Neue Dateien muessen vor der Regeneration im Git-Index stehen.
 - `k8s/platform/openclaw-hardening-patch.yml:16`
 - `k8s/platform/openclaw-hardening-patch.yml:27`
 - `k8s/platform/traefik-values.yml:32`
-- `scripts/agents/install_cli.py:160`
+- `scripts/agents/install_cli.py:162`
 - `scripts/audio/mcp_audio_server.py:47`
 - `scripts/auto_update.sh:33`
 - `scripts/auto_update.sh:34`
@@ -1299,6 +1300,7 @@ Neue Dateien muessen vor der Regeneration im Git-Index stehen.
 - `scripts/security/ensure_minisign.sh:40`
 - `scripts/security/ensure_minisign.sh:41`
 - `scripts/security/ensure_minisign.sh:42`
+- `scripts/security/prepare_wsl_systemd.py:42`
 - `scripts/security/setup-crowdsec.sh:19`
 - `scripts/security/setup-fail2ban.sh:20`
 - `scripts/security/setup-ufw.sh:21`
@@ -1786,9 +1788,11 @@ Neue Dateien muessen vor der Regeneration im Git-Index stehen.
 - `scripts/tools/zotero_uninstall.sh:24`
 - `scripts/tools/zotero_uninstall.sh:25`
 - `setup_ultimate.sh:1358`
-- `setup_ultimate.sh:2955`
-- `setup_ultimate.sh:5040`
-- `setup_ultimate.sh:5598`
+- `setup_ultimate.sh:2440`
+- `setup_ultimate.sh:2442`
+- `setup_ultimate.sh:3031`
+- `setup_ultimate.sh:5146`
+- `setup_ultimate.sh:5704`
 - `systemd/openclaw-workspace-backup.service.example:9`
 - `systemd/openclaw-workspace-backup.service.example:14`
 

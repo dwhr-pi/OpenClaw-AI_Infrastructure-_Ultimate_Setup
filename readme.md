@@ -1,5 +1,7 @@
 # OpenClaw & AI Infrastructure - Ultimate Setup
 
+[GOD CONTINUE – Wartungsauftrag und kopierbare Promptliste](docs/GOD_CONTINUE.md).
+
 [Erste Schritte bei Installationsfehlern: lokale Logs mit Codex, Qwen oder Claude auswerten](docs/INSTALLATION_REPAIR_WORKFLOW.md).
 Im Startmenü öffnet Punkt **19** den Ablauf für Diagnose, Testlabor und geprüfte Reparaturvorschläge.
 

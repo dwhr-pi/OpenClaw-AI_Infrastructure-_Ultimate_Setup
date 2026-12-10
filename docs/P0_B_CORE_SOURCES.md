@@ -27,6 +27,30 @@ noch nichts. Das ist eine beabsichtigte Sicherheitsbarriere, keine fehlgeschlage
 fertige Native-Integration. Es gibt keinen `--force`, unsignierten Ersatzdownload,
 automatischen Paketmanager-Fallback oder versteckten Service-Start.
 
+Der Menüpfad nutzt das lokale Core-Playbook auf Ubuntu 24.04 mit systemd.
+Ubuntu 24.04 unter WSL2 ist eine vorgesehene Abnahmeplattform.
+Ubuntu 22.04 kann Ollama nach ausdrücklicher Freigabe experimentell bauen,
+wenn systemd aktiv ist und die Buildverträge erfüllt sind. Für OpenClaw gilt
+weiterhin Ubuntu 24.04. Ein erfolgreicher Plan belegt keinen Laufzeittest.
+Unter WSL2 lässt sich systemd über **Optionen → 26** nach Zustimmung für
+den nächsten Start vorbereiten. Das Setup sichert und ergänzt dabei
+`/etc/wsl.conf`. Beende und starte die betroffene Distribution anschließend
+bewusst neu. Auf nativem Linux hängt der Wechsel von PID 1 vom Startpfad der
+Distribution ab. [Microsoft-Anleitung zu systemd in WSL](https://learn.microsoft.com/en-us/windows/wsl/systemd)
+Er benötigt `ansible-playbook`, die bereits bereitgestellten Build-Werkzeuge
+und `~/.config/openclaw-core/build.json` als private Datei mit Modus `0600`.
+Diese Datei enthält ausschließlich überprüfte Quell-Pins und Toolchain-Angaben.
+Für Ollama sind `core_ollama_commit`, `core_go_version` und `core_go_bin`
+erforderlich. Für OpenClaw sind es `core_openclaw_commit`, `core_node_version`,
+`core_node_bin`, `core_pnpm_version` und `core_pnpm_bin`. Die Versionswerte
+müssen zur Ausgabe der jeweiligen Tools passen. Beide Komponenten können in
+derselben Datei beschrieben werden.
+
+Das Menü übergibt nur die ausgewählte Komponente. Das Playbook legt nach dem
+Build seinen eigenen Nachweis unter `/opt/openclaw-core/` ab und registriert
+die separate systemd-Unit. Das Menü übernimmt diesen Build nicht in den
+Legacy-Installationsstatus. Einrichtung, Start und Migration bleiben getrennt.
+
 ## Rein lesender Plan
 
 Die weiteren Legacy-Einstiege `scripts/base_install.sh` und

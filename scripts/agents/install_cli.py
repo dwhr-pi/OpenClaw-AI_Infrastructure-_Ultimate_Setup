@@ -4,6 +4,7 @@
 import argparse
 import base64
 from contextlib import contextmanager, nullcontext
+from email.parser import BytesParser
 import hashlib
 import json
 import os
@@ -16,6 +17,7 @@ import subprocess
 import sys
 import tempfile
 import uuid
+import zipfile
 
 
 CATALOG = Path(__file__).resolve().parents[2] / "config/agents/native_clis.json"
@@ -264,6 +266,49 @@ def hashed_lock(path, expected):
     return path
 
 
+def aider_wheel_lock(version, source, env):
+    python = executable("python3", env)
+    resolver = version / "lock-resolver"
+    wheelhouse = version / "locked-wheels"
+    wheelhouse.mkdir(mode=0o700)
+    requirements = source / "requirements.txt"
+    backends = ("build==1.3.0", "setuptools==80.9.0", "setuptools-scm==9.2.2",
+                "pyproject-hooks==1.2.0", "tomli==2.2.1")
+    # The upstream lock omits these runtime dependencies on Python 3.10.
+    compatibility = ('exceptiongroup==1.3.0; python_version < "3.11"',
+                     'async-timeout==5.0.1; python_version < "3.11"')
+    # Accept only named requirements at the reviewed source pin, without URLs or pip options.
+    requirement = re.compile(r'[A-Za-z0-9_.-]+[<>=!,A-Za-z0-9_.+ -]+'
+                             r'(?:;\s*python_version\s*(?:<|>=)\s*"3\.\d+")?')
+    for raw in requirements.read_text(encoding="utf-8").splitlines():
+        line = raw.split("#", 1)[0].strip()
+        if line and not requirement.fullmatch(line):
+            raise Refused("Unzulässiger Eintrag im gepinnten Aider-Abhängigkeitsvertrag.")
+    run([python, "-I", "-m", "venv", resolver], version, env)
+    run([resolver / "bin/python", "-I", "-m", "pip", "download", "--isolated",
+         "--index-url", "https://pypi.org/simple", "--no-deps", "--only-binary=:all:",
+         "--dest", wheelhouse, "-r", requirements, *backends, *compatibility], version, env)
+    records = {}
+    for wheel in sorted(wheelhouse.glob("*.whl")):
+        with zipfile.ZipFile(wheel) as archive:
+            metadata = [entry for entry in archive.infolist()
+                        if re.fullmatch(r"[^/]+\.dist-info/METADATA", entry.filename)]
+            if len(metadata) != 1 or metadata[0].file_size > 8 * 1024**2:
+                raise Refused("Ungültige Metadaten im Aider-Abhängigkeitswheel: " + wheel.name)
+            headers = BytesParser().parsebytes(archive.read(metadata[0]), headersonly=True)
+        name, release = headers.get("Name", ""), headers.get("Version", "")
+        canonical = re.sub(r"[-_.]+", "-", name).lower()
+        if (not re.fullmatch(r"[a-z0-9-]+", canonical) or not re.fullmatch(r"[A-Za-z0-9_.+!-]+", release)
+                or canonical in records):
+            raise Refused("Ungültiger oder doppelter Paketpin im Aider-Wheelverzeichnis.")
+        records[canonical] = f"{canonical}=={release} --hash=sha256:{digest(wheel)}"
+    lock = version / "requirements.hashed.txt"
+    lock.write_text("\n".join(records[name] for name in sorted(records)) + "\n", encoding="utf-8")
+    checksum = digest(lock)
+    hashed_lock(lock, checksum)
+    return lock, checksum
+
+
 def build(tool, spec, version, env, lock=None):
     source = version / "source"
     kind = spec["kind"]
@@ -300,8 +345,10 @@ def build(tool, spec, version, env, lock=None):
         python = executable("python3", env)
         run([python, "-I", "-m", "venv", version / "venv"], version, env)
         py = version / "venv/bin/python"
+        wheelhouse = version / "locked-wheels"
+        indexes = ["--no-index", "--find-links", wheelhouse] if wheelhouse.is_dir() else []
         run([py, "-I", "-m", "pip", "install", "--isolated", "--require-hashes", "--only-binary=:all:",
-             "--no-deps", "-r", lock], version, env)
+             "--no-deps", *indexes, "-r", lock], version, env)
         run([py, "-I", "-m", "build", "--wheel", "--no-isolation", "--outdir", version / "wheels"], source, env)
         wheels = list((version / "wheels").glob("aider_chat-*.whl"))
         if len(wheels) != 1:
@@ -400,7 +447,9 @@ def prepare(tool, spec, base, args, rebuild=False):
             if current["state"] != "absent":
                 return current
     preflight(spec, base)
-    lock = hashed_lock(args.hashed_lock, args.lock_sha256) if spec["kind"] == "python" else None
+    generate_lock = tool == "aider" and getattr(args, "generate_lock", False)
+    lock = hashed_lock(args.hashed_lock, args.lock_sha256) if spec["kind"] == "python" and not generate_lock else None
+    lock_checksum = args.lock_sha256 if lock else None
     # Parent directories are private and never reused through symlinks.
     base.mkdir(parents=True, exist_ok=True, mode=0o700)
     private_path(base, base)
@@ -428,6 +477,9 @@ def prepare(tool, spec, base, args, rebuild=False):
         git(["fetch", "--depth=1", "--no-tags", "origin", spec["commit"]], source, env)
         git(["checkout", "--detach", spec["commit"]], source, env)
         verify_source(source, spec, env)
+        if generate_lock:
+            lock, lock_checksum = aider_wheel_lock(version, source, env)
+            print("Aider: Lockdatei erzeugt und geprüft:", lock, "SHA256:", lock_checksum, file=sys.stderr)
         artifact = build(tool, spec, version, env, lock)
         artifact = private_path(Path(os.path.normpath(artifact)), base)
         if not artifact.is_file() or (spec["kind"] != "source-only" and not os.access(artifact, os.X_OK)):
@@ -437,7 +489,7 @@ def prepare(tool, spec, base, args, rebuild=False):
             "owner": OWNER, "uid": os.getuid(), "tool": tool, "commit": spec["commit"],
             "origin": spec["origin"], "license": spec["license"], "contracts": spec["contracts"],
             "artifact": artifact.relative_to(version).as_posix(), "sha256": digest(artifact),
-            "runtime_ready": spec["kind"] != "source-only", "lock_sha256": args.lock_sha256 if lock else None,
+            "runtime_ready": spec["kind"] != "source-only", "lock_sha256": lock_checksum,
         }
         if spec["kind"] in ("source-only", "python"):
             data["tree_sha256"] = tree_hash(version / ("source" if spec["kind"] == "source-only" else "venv"))
@@ -459,10 +511,21 @@ def main(argv=None):
     parser.add_argument("--toolchain-bin", help="Existing trusted tool binaries; no toolchain installation")
     parser.add_argument("--hashed-lock")
     parser.add_argument("--lock-sha256")
+    parser.add_argument("--verify-lock-only", action="store_true")
+    parser.add_argument("--generate-lock", action="store_true")
     args = parser.parse_args(argv)
     spec = catalog()[args.tool]
     action = "plan" if args.plan else args.action
+    if args.generate_lock and (args.tool != "aider" or action not in ("install", "update")
+                               or args.hashed_lock or args.lock_sha256 or args.verify_lock_only):
+        parser.error("--generate-lock requires Aider install/update without an external lock")
     try:
+        if args.verify_lock_only:
+            if args.tool != "aider":
+                parser.error("--verify-lock-only is reserved for Aider")
+            hashed_lock(args.hashed_lock, args.lock_sha256)
+            print("Aider: SHA256 und Format der Lockdatei bestätigt.")
+            return 0
         # Planning is portable, even on Windows; Linux guards apply to lifecycle state.
         if action == "plan":
             data = args.data_dir or os.environ.get("OPENCLAW_USER_DATA_DIR") or str(Path.home() / ".openclaw_ultimate_user_data")
@@ -491,7 +554,8 @@ def main(argv=None):
                         return 1
         print(json.dumps(result, indent=2))
         return 0
-    except (Refused, OSError, ValueError, KeyError, subprocess.CalledProcessError, subprocess.TimeoutExpired) as exc:
+    except (Refused, OSError, ValueError, KeyError, zipfile.BadZipFile,
+            subprocess.CalledProcessError, subprocess.TimeoutExpired) as exc:
         # Never print subprocess output: dependency tools may emit credentials or tracing.
         if isinstance(exc, subprocess.TimeoutExpired):
             message = "Subprocess timed out; no activation performed"

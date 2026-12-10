@@ -18,6 +18,7 @@
     core_pnpm_bin: /usr/local/bin/pnpm
     core_build_jobs: 1
     core_start_services: false
+    core_experimental_ubuntu_2204: false
     core_openclaw_config_reviewed: false
     core_token_file: /etc/openclaw-core/gateway.token
     core_prefix: /opt/openclaw-core
@@ -30,7 +31,10 @@
       ansible.builtin.assert:
         that:
           - ansible_distribution == 'Ubuntu'
-          - ansible_distribution_version == '24.04'
+          - >-
+            ansible_distribution_version == '24.04' or
+            (ansible_distribution_version == '22.04' and core_experimental_ubuntu_2204 | bool
+            and core_components == ['ollama'] and not (core_start_services | bool))
           - ansible_service_mgr == 'systemd'
           - core_operator is match('^[a-z_][a-z0-9_-]*$')
           - core_operator != 'root'
