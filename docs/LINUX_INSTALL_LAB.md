@@ -29,7 +29,11 @@ Builds brauchen eigene gepruefte Lifecycle-Adapter; reine Quellenbereitstellung 
 python3 -I -B scripts/benchmarks/linux_install_lab.py plan
 ```
 
-Das prueft weder einen laufenden Dienst noch Root-, Cgroup- oder installierte User-Daten.
+Mit `--selected-tool TOOL-ID` lässt sich der Plan auf einzelne Tools begrenzen.
+Für mehrere Tools die Option je ID wiederholen. Dieselbe Auswahl beim Aufruf
+von `run` übergeben, damit nur diese Installations- und Deinstallationszyklen laufen.
+
+Das prüft weder einen laufenden Dienst noch Root-, Cgroup- oder installierte User-Daten.
 Die gemeinsame Freigabedatei ist unter [Lizenz-/Rezeptfreigaben](WSL_INSTALL_LAB.md#lizenzen-und-buildfreigaben)
 beschrieben. Leere oder veraltete Freigaben erlauben keine Vorbereitung eines Testlaufs.
 

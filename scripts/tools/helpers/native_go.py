@@ -10,6 +10,11 @@ import gap_tools as common
 import private_go
 
 
+SHELL_CONTRACTS = {
+    "actionlint": ([1, 25, 0], "docs/INSTALLATION_POLICY.md"),
+    "clawbake": ([1, 25, 0], "docs/INSTALLATION_POLICY.md"),
+    "github_cli": ([1, 27, 0], "docs/INSTALLATION_POLICY.md"),
+}
 CONTRACTS = {
     "kubescape": ([1, 27, 0], "docs/tools/native-security-candidates.md"),
     "nuclei": ([1, 26, 0], "docs/tools/native-security-candidates.md"),
@@ -23,6 +28,7 @@ CONTRACTS = {
     "minio": ([1, 24, 8], "docs/tools/minio.md"),
     "cadvisor": ([1, 25, 0], "docs/tools/cadvisor.md"),
     "node_exporter": ([1, 26, 0], "docs/tools/node-exporter.md"),
+    "crowdsec": ([1, 27, 1], "docs/DOCKER_TO_GITHUB.md"),
     "caddy": ([1, 26, 0], "docs/tools/caddy.md"),
     "watchtower": ([1, 20, 0], "docs/tools/watchtower.md"),
 }
@@ -40,7 +46,7 @@ def select(base, spec, approved=False, allow_download=False):
     minimum = spec["recipe"].get("go_min")
     if minimum is None:
         return None, None
-    contract = CONTRACTS.get(spec["id"])
+    contract = CONTRACTS.get(spec["id"]) or SHELL_CONTRACTS.get(spec["id"])
     if not contract or minimum != contract[0]:
         raise ValueError(spec["name"] + ": Nicht freigegebener privater Go-Buildvertrag. "
                          "Quellenmanifest und native_go.CONTRACTS muessen uebereinstimmen; "
@@ -66,7 +72,8 @@ def select(base, spec, approved=False, allow_download=False):
     if not slot.exists():
         print(name + ": Go >=" + version + " fehlt oder ist zu alt. Privates " + private_go.VERSION +
               " aus offiziellem Go-Archiv mit fester SHA256 moeglich; kein apt-Go, sudo oder globaler PATH-Wechsel.")
-        print("Gezielt erneut starten: bash scripts/tools/" + spec["id"] + "_install.sh --install-build-deps")
+        if spec["id"] not in SHELL_CONTRACTS:
+            print("Gezielt erneut starten: bash scripts/tools/" + spec["id"] + "_install.sh --install-build-deps")
         if allow_download and not approved and sys.stdin.isatty():
             print("Private Go-Toolchain jetzt herunterladen und einrichten? [j/N]", flush=True)
             print("Warte auf Ihre Eingabe und Enter. Nur [j/ja/y/yes] erlaubt die Aktion; Nur [Enter] bedeutet: Nein.", flush=True)

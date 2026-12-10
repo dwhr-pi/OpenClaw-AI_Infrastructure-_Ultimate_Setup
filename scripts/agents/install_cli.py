@@ -2,6 +2,7 @@
 """Opt-in pinned native builds. Default is a side-effect-free JSON plan."""
 
 import argparse
+import base64
 from contextlib import contextmanager, nullcontext
 import hashlib
 import json
@@ -108,19 +109,66 @@ def roots(tool, data_dir=None):
     return base
 
 
+WSL_HOST_PROBE = r"""
+$ErrorActionPreference = 'Stop'
+$distros = @(Get-ChildItem 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Lxss' |
+  Get-ItemProperty | Where-Object { $_.DistributionName -ceq $env:OPENCLAW_PROBE_DISTRO })
+if ($distros.Count -ne 1 -or $distros[0].Version -ne 2) { exit 1 }
+$base = $distros[0].BasePath
+if ($base.StartsWith('\\?\')) { $base = $base.Substring(4) }
+$vhd = $distros[0].VhdFileName
+if (-not $vhd) { $vhd = 'ext4.vhdx' }
+if ($base -notmatch '^[A-Za-z]:\\' -or $vhd -notmatch '^[^\\/:]+\.vhdx$') { exit 1 }
+$file = Get-Item -LiteralPath (Join-Path $base $vhd)
+$ancestor = $file
+while ($ancestor) {
+  if ($ancestor.Attributes -band [IO.FileAttributes]::ReparsePoint) { exit 1 }
+  if ($ancestor -is [IO.FileInfo]) { $ancestor = $ancestor.Directory }
+  else { $ancestor = $ancestor.Parent }
+}
+$drive = [IO.DriveInfo]::new([IO.Path]::GetPathRoot($file.FullName))
+[Console]::WriteLine($drive.AvailableFreeSpace)
+"""
+
+
+def wsl_host_free():
+    distro = os.environ.get("WSL_DISTRO_NAME")
+    if not distro:
+        raise Refused("WSL: distribution name unavailable; host storage could not be verified")
+    env = os.environ.copy()
+    env["OPENCLAW_PROBE_DISTRO"] = distro
+    env["WSLENV"] = "OPENCLAW_PROBE_DISTRO"
+    command = base64.b64encode(WSL_HOST_PROBE.encode("utf-16le")).decode("ascii")
+    try:
+        result = subprocess.run(
+            ["/mnt/c/Windows/System32/WindowsPowerShell/v1.0/powershell.exe",
+             "-NoProfile", "-NonInteractive", "-EncodedCommand", command],
+            env=env, stdin=subprocess.DEVNULL, capture_output=True, timeout=15, check=True,
+        )
+    except (OSError, subprocess.SubprocessError) as exc:
+        raise Refused("WSL: backing volume could not be verified; build refused") from exc
+    value = result.stdout.strip()
+    if not re.fullmatch(rb"[0-9]{1,20}", value):
+        raise Refused("WSL: invalid backing volume measurement; build refused")
+    return int(value)
+
+
 def preflight(spec, base):
     if sys.platform != "linux" or platform.machine() != "x86_64" or platform.libc_ver()[0] != "glibc":
         raise Refused("Build/preparation supports native Linux x86_64 glibc only")
     if os.getuid() == 0:
         raise Refused("Run as a nonroot user; no sudo/apt/system changes")
     release = platform.release().lower()
-    if "microsoft" in release or "wsl" in release or os.environ.get("WSL_INTEROP") or os.environ.get("WSL_DISTRO_NAME"):
-        raise Refused("WSL host-resource guard not validated; build refused")
+    wsl = ("microsoft" in release or "wsl" in release or os.environ.get("WSL_INTEROP")
+           or os.environ.get("WSL_DISTRO_NAME"))
     existing = base
     while not existing.exists():
         existing = existing.parent
-    if shutil.disk_usage(existing).free < spec["disk_gib"] * 1024**3:
+    required = spec["disk_gib"] * 1024**3
+    if shutil.disk_usage(existing).free < required:
         raise Refused(f"Need at least {spec['disk_gib']} GiB free")
+    if wsl and wsl_host_free() < required:
+        raise Refused(f"WSL backing volume needs at least {spec['disk_gib']} GiB free")
 
 
 def environment(home, toolbin=None):
@@ -421,7 +469,7 @@ def main(argv=None):
             result = dict(spec, tool=args.tool, action="plan", requested_action=args.action,
                           root=str(Path(data) / "tools" / args.tool / "native-coding"),
                           runtime_ready=False, executes=False,
-                          restrictions="nonroot native Linux x86_64 glibc; no WSL; no automatic prerequisites")
+                          restrictions="nonroot Linux x86_64 glibc; WSL2 requires verified backing volume; no automatic prerequisites")
         else:
             if sys.platform != "linux" or os.getuid() == 0:
                 raise Refused("Lifecycle state requires nonroot Linux; use --plan elsewhere")

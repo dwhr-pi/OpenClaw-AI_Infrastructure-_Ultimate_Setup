@@ -200,8 +200,8 @@ def qwen_build(runtime, env):
     return [entry, "packages/desktop/runtime/qwen-code/manifest.json", bundles[0].relative_to(runtime).as_posix()]
 
 
-def hermes_python(runtime, env):
-    uv = executable("uv")
+def hermes_python(runtime, env, uv=None):
+    uv = uv or executable("uv")
     python = os.environ.get("HERMES_PYTHON_BIN") or shutil.which("python3.14")
     if not python:
         policy = os.environ.get("HERMES_INSTALL_PYTHON", "ask")
@@ -229,9 +229,10 @@ def hermes_python(runtime, env):
     return python
 
 
-def hermes_build(runtime, env, python=None):
-    python = python or hermes_python(runtime, env)
-    run([executable("uv"), "sync", "--frozen", "--no-dev", "--no-default-groups",
+def hermes_build(runtime, env, python=None, uv=None):
+    uv = uv or executable("uv")
+    python = python or hermes_python(runtime, env, uv)
+    run([uv, "sync", "--frozen", "--no-dev", "--no-default-groups",
          "--no-python-downloads", "--python", python], runtime, env)
     vpython = runtime / ".venv" / ("Scripts/python.exe" if os.name == "nt" else "bin/python")
     run([vpython, "-I", "-c", "import importlib.metadata as m; assert m.version('hermes-agent')"], runtime, env)
@@ -287,11 +288,15 @@ def browser_use_uv_spec():
 def browser_use_prepare(base, approved=False):
     if platform.system() != 'Linux':
         raise ValueError('Browser Use Paketinstallation nur unter Linux/WSL, kein Windows-Crossbuild.')
-    python = os.environ.get('BROWSER_RESEARCH_PYTHON_BIN') or executable('python3')
-    run([python, '-I', '-c', 'import sys,ssl; assert sys.version_info >= (3,11)'], base,
-        {key: value for key, value in os.environ.items() if key in ('PATH', 'LANG', 'LC_ALL')})
+    import archivebox_python
     import native_uv
-    native_uv.prepare(base, browser_use_uv_spec(), approved=approved)
+    spec = browser_use_uv_spec()
+    python_spec = dict(spec, name=SPECS['browser_use']['name'],
+                       recipe=dict(spec['recipe'], python_min=[3, 11], python_max=[4, 0]))
+    python = archivebox_python.select(base, python_spec, approved=approved, allow_download=True,
+                                     override='BROWSER_RESEARCH_PYTHON_BIN')
+    native_uv.prepare(base, spec, approved=approved)
+    return python
 
 
 def perplexity_mcp_node_spec():
@@ -307,7 +312,7 @@ def perplexity_mcp_prepare(base, approved=False):
     native_node_npm.prepare(base, perplexity_mcp_node_spec(), approved=approved)
 
 
-def browser_research_build(runtime, env, mode):
+def browser_research_build(runtime, env, mode, python=None):
     if platform.system() != 'Linux':
         raise ValueError('Dieser Paket-Build ist fuer Linux/WSL freigegeben; Desktop-Browser separat manuell installieren.')
     env.update(ANONYMIZED_TELEMETRY='false', BROWSER_USE_CLOUD_SYNC='false',
@@ -347,7 +352,7 @@ def browser_research_build(runtime, env, mode):
             return ['package/package.json', 'package/dist/index.js']
         wheel = perplexity_sdk_tools.build_artifact(runtime, env, sdk, mode)
 
-    python = os.environ.get('BROWSER_RESEARCH_PYTHON_BIN') or executable('python3')
+    python = python or os.environ.get('BROWSER_RESEARCH_PYTHON_BIN') or executable('python3')
     minimum = '(3,11)' if mode == 'browser-python' else '(3,10)'
     run([python, '-I', '-c', 'import sys,ssl; assert sys.version_info >= ' + minimum], runtime, env)
     if mode in ('browser-python', 'perplexity-python'):
@@ -413,19 +418,35 @@ def install(runtime, marker, base, spec, install_build_deps=False):
         from openapi_servers_runtime import prepare
         prepare(base, approved=install_build_deps)
     if spec['mode'] == 'browser-python':
-        browser_use_prepare(base, approved=install_build_deps)
+        native_python = browser_use_prepare(base, approved=install_build_deps)
     elif spec['mode'] == 'perplexity-mcp':
         perplexity_mcp_prepare(base, approved=install_build_deps)
     elif spec['mode'] in ('perplexity-python', 'perplexity-node'):
         import perplexity_sdk_tools
         perplexity_sdk_tools.prepare(base, spec['mode'].replace('-', '_'), approved=install_build_deps)
+    hermes_uv = None
+    if spec["mode"] == "python-package":
+        import native_uv
+        uv_spec = {"id": "hermes_agent_jarvis", "recipe": {
+            "private_uv": native_uv.VERSION, "disk_mb": spec["reserve_mb"],
+        }}
+        hermes_uv = native_uv.select(base, uv_spec, approved=install_build_deps, allow_download=True)
     runtime.mkdir(mode=0o700)
     try:
         env = build_env(runtime) if spec["mode"] != "source" else None
-        python = hermes_python(runtime, env) if spec["mode"] == "python-package" else None
+        python = hermes_python(runtime, env, hermes_uv) if spec["mode"] == "python-package" else None
         git(runtime, "init", "--initial-branch=main")
         git(runtime, "remote", "add", "origin", "https://github.com/" + spec["repo"] + ".git")
-        git(runtime, "fetch", "--depth=1", "origin", spec["pin"])
+        fetched_from = "https://github.com/" + spec["repo"] + ".git"
+        try:
+            git(runtime, "fetch", "--depth=1", "origin", spec["pin"])
+        except (subprocess.CalledProcessError, subprocess.TimeoutExpired):
+            mirror = spec.get("mirror_repo")
+            if not mirror or runtime.name != "source" or spec["mode"] != "source":
+                raise
+            fetched_from = "https://github.com/" + mirror + ".git"
+            print("Freigegebener GitHub-Mirror für denselben Commit:", fetched_from, flush=True)
+            git(runtime, "fetch", "--depth=1", fetched_from, spec["pin"])
         git(runtime, "checkout", "--detach", "FETCH_HEAD")
         if git(runtime, "rev-parse", "HEAD") != spec["pin"]:
             raise ValueError("GitHub-Pin stimmt nicht.")
@@ -449,10 +470,12 @@ def install(runtime, marker, base, spec, install_build_deps=False):
             elif spec['mode'] == 'godot-build':
                 from game_engine_build import build
                 entries = build(runtime, env, spec['pin'])
-            elif spec['mode'] in ('browser-python', 'perplexity-python', 'perplexity-node', 'perplexity-mcp'):
+            elif spec['mode'] == 'browser-python':
+                entries = browser_research_build(runtime, env, spec['mode'], python=native_python)
+            elif spec['mode'] in ('perplexity-python', 'perplexity-node', 'perplexity-mcp'):
                 entries = browser_research_build(runtime, env, spec['mode'])
             else:
-                entries = qwen_build(runtime, env) if spec["mode"] == "desktop-build" else hermes_build(runtime, env, python)
+                entries = qwen_build(runtime, env) if spec["mode"] == "desktop-build" else hermes_build(runtime, env, python, hermes_uv)
             for name in (".build-home", ".build-temp"):
                 shutil.rmtree(checked(runtime / name))
         for name in entries:
@@ -463,6 +486,8 @@ def install(runtime, marker, base, spec, install_build_deps=False):
                       source_prepared=spec['mode'] == 'source',
                       runtime_tested=False, local_smoke_passed=spec['mode'] == 'native-build',
                       files=inventory(runtime))
+        if spec.get("mirror_repo"):
+            record["fetched_from"] = fetched_from
         descriptor, pending = tempfile.mkstemp(prefix="ready-pending-", dir=base)
         try:
             with os.fdopen(descriptor, "w", encoding="utf-8") as stream:
@@ -512,7 +537,7 @@ def main(argv=None):
         if opts.action not in ("install", opts.override):
             parser.error("Widerspruechliche Aktionen.")
         opts.action = opts.override
-    if opts.install_build_deps and (opts.tool not in ('songrec', 'outlines', 'espeak_ng', 'openapi_servers', 'browser_use', 'perplexity_mcp', 'perplexity_python', 'perplexity_node') or opts.action not in ('install', 'update', 'repair', 'plan')):
+    if opts.install_build_deps and (opts.tool not in ('songrec', 'outlines', 'espeak_ng', 'openapi_servers', 'browser_use', 'hermes_agent_jarvis', 'perplexity_mcp', 'perplexity_python', 'perplexity_node') or opts.action not in ('install', 'update', 'repair', 'plan')):
         parser.error('--install-build-deps hier nur fuer SongRec/Outlines/eSpeak/Browser_Use/Perplexity/OpenAPI bei Install/Update/Repair oder Plan.')
     if opts.resume_uninstall and (opts.tool not in ('perplexity_python', 'perplexity_node') or opts.action != 'uninstall'):
         parser.error('--resume-uninstall nur fuer ausdrueckliche Deinstallation der Perplexity SDKs.')
@@ -602,7 +627,7 @@ def main(argv=None):
                 marker.unlink()
             print("Privater unveraenderter Bestand entfernt; Nutzerdaten ausserhalb, Logs und Basiswerkzeuge bleiben.")
         else:
-            if opts.tool in ('songrec', 'outlines', 'espeak_ng', 'openapi_servers', 'browser_use', 'perplexity_mcp', 'perplexity_python', 'perplexity_node'):
+            if opts.tool in ('songrec', 'outlines', 'espeak_ng', 'openapi_servers', 'browser_use', 'hermes_agent_jarvis', 'perplexity_mcp', 'perplexity_python', 'perplexity_node'):
                 install(runtime, marker, base, spec, install_build_deps=opts.install_build_deps)
             else:
                 install(runtime, marker, base, spec)

@@ -14,18 +14,22 @@ from unittest.mock import patch
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'scripts/tools/helpers'))
 import gap_tools as tools
 import native_uv as uv
+import archivebox_python as python_runtime
 
 
 class BrowserUseUvTests(unittest.TestCase):
     def test_bootstrap_contract_and_explicit_consent_forwarded(self):
-        with patch.object(tools.platform, 'system', return_value='Linux'), patch.object(tools, 'executable', return_value='python3'), patch.object(tools, 'run') as run, patch.object(uv, 'prepare') as prepare:
-            tools.browser_use_prepare(Path('/fixture'), approved=True)
-            self.assertIn('(3,11)', run.call_args.args[0][-1])
+        with patch.object(tools.platform, 'system', return_value='Linux'), patch.object(python_runtime, 'select', return_value='/private/python3.13') as select, patch.object(uv, 'prepare') as prepare:
+            self.assertEqual(tools.browser_use_prepare(Path('/fixture'), approved=True), '/private/python3.13')
+            self.assertEqual(select.call_args.args[1]['recipe']['python_min'], [3, 11])
+            self.assertTrue(select.call_args.kwargs['allow_download'])
+            self.assertTrue(select.call_args.kwargs['approved'])
+            self.assertEqual(select.call_args.kwargs['override'], 'BROWSER_RESEARCH_PYTHON_BIN')
             prepare.assert_called_once_with(Path('/fixture'),
                 {'id': 'browser_use', 'recipe': {'private_uv': '0.13.5', 'disk_mb': 4096}}, approved=True)
 
     def test_python_failure_prevents_bootstrap(self):
-        with patch.object(tools.platform, 'system', return_value='Linux'), patch.object(tools, 'executable', return_value='python3'), patch.object(tools, 'run', side_effect=subprocess.CalledProcessError(1, 'python')), patch.object(uv, 'prepare') as prepare:
+        with patch.object(tools.platform, 'system', return_value='Linux'), patch.object(python_runtime, 'select', side_effect=subprocess.CalledProcessError(1, 'python')), patch.object(uv, 'prepare') as prepare:
             with self.assertRaises(subprocess.CalledProcessError):
                 tools.browser_use_prepare(Path('/fixture'), approved=True)
             prepare.assert_not_called()
@@ -67,11 +71,12 @@ class BrowserUseUvTests(unittest.TestCase):
             (runtime / 'uv.lock').write_text('version = 1\n')
             with patch.object(tools.platform, 'system', return_value='Linux'), patch.object(tools, 'executable', side_effect=lambda name: 'python3' if name == 'python3' else self.fail('Global uv must not be required')), patch.object(uv, 'select', return_value='/private/toolchain/uv') as select, patch.object(tools, 'run', return_value='1.0') as run:
                 env = {}
-                tools.browser_research_build(runtime, env, 'browser-python')
+                tools.browser_research_build(runtime, env, 'browser-python', python='/private/python3.13')
             select.assert_called_once_with(runtime.parent, tools.browser_use_uv_spec())
             command = next(call.args[0] for call in run.call_args_list if 'sync' in call.args[0])
             self.assertEqual(command[0], '/private/toolchain/uv')
             self.assertIn('--frozen', command)
+            self.assertEqual(command[command.index('--python') + 1], '/private/python3.13')
             self.assertEqual(env['UV_PYTHON_DOWNLOADS'], 'never')
 
     def test_missing_lock_is_created_before_frozen_sync_and_recorded(self):

@@ -21,7 +21,11 @@ Browserinstallation**.
 Im Tools-Menue **BrowserOS_Study** waehlen. Interaktiv bietet der Installer:
 
 1. **Nur Studienquellen** (Standard, auch ohne Terminal).
-2. **Experimentellen Vollbuild**, nur nach weiterer Bestaetigung und Vorpruefung.
+2. **Experimentellen Vollbuild**, wenn Plattform, RAM und Speicherplatz die Vorpruefung
+   bestehen. Die weitere Bestaetigung bleibt erforderlich.
+
+Mit **0** wird der Eintrag uebersprungen. Bei zu wenig RAM zeigt das Setup den gemessenen
+Wert an und bietet weiterhin den Quellenmodus an.
 
 Alternativ aus dem Setup-Repository:
 

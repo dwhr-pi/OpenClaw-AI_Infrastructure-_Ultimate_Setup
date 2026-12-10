@@ -10,6 +10,15 @@ import tempfile
 
 from find_skills import checked, operation, resources
 from offload_sources import fetch, verify
+from native_node import confirm
+import webinar_releases as releases
+
+
+PWSH_VERSION = "7.7.0"
+PWSH_ASSETS = {
+    "linux-amd64": ("x64", 76881682, "c89d9c682d2c403dfe726f3df948e359675235a5bd6fab535776de69729ca0cb"),
+    "linux-arm64": ("arm64", 72815139, "e59c89776eaa59790d44b3edd14277435225ab08b6e7603763101b89de83d935"),
+}
 
 
 TOOLS = {
@@ -41,9 +50,51 @@ def record(spec):
             "scope": "github-scripts-installed", "project_tested": False}
 
 
-def runtime(spec):
+def private_pwsh(base, prepare):
+    assets = PWSH_ASSETS.get(releases.host_key())
+    if not assets:
+        raise ValueError("Keine private PowerShell-Basis fuer diese Plattform.")
+    arch, size, sha = assets
+    parent = checked(base / "toolchain")
+    slot = checked(parent / ("pwsh-" + PWSH_VERSION + "-" + arch))
+    app, marker = checked(slot / "app"), checked(slot / "ready.json")
+    record_spec = {"repo": "PowerShell/PowerShell", "version": PWSH_VERSION}
+    if slot.exists():
+        record = releases.validate_record(app, marker, record_spec, full=True)
+        if record.get("entry") != "pwsh" or record.get("artifact_sha256") != sha:
+            raise ValueError("Privater PowerShell-Nachweis stimmt nicht.")
+    else:
+        if not prepare or os.environ.get("OPENCLAW_BUILD_DEPS_DENY") == "1" or not confirm("Invoke-Build: SHA256-gepruefte PowerShell privat bereitstellen?"):
+            raise ValueError("Private PowerShell-Einrichtung nicht freigegeben.")
+        releases.reserve(base, {"reserve_mb": 4096})
+        parent.mkdir(mode=0o700, exist_ok=True)
+        with tempfile.TemporaryDirectory(prefix="pwsh-stage-", dir=parent) as temporary:
+            stage = Path(temporary)
+            bundle = stage / "bundle"
+            payload = bundle / "app"
+            payload.mkdir(parents=True, mode=0o700)
+            archive = stage / "powershell.tar.gz"
+            url = f"https://github.com/PowerShell/PowerShell/releases/download/v{PWSH_VERSION}/powershell-{PWSH_VERSION}-linux-{arch}.tar.gz"
+            releases.download(url, archive, size, sha)
+            releases.unpack(archive, payload)
+            binary = checked(payload / "pwsh")
+            binary.chmod(0o700)
+            output = subprocess.check_output([binary, "-NoProfile", "--version"], text=True, timeout=20).strip()
+            if output != "PowerShell " + PWSH_VERSION:
+                raise ValueError("Private PowerShell-Version stimmt nicht.")
+            record = dict(record_spec, entry="pwsh", artifact_sha256=sha, hashes=releases.inventory(payload))
+            (bundle / marker.name).write_text(json.dumps(record), encoding="utf-8")
+            if slot.exists() or slot.is_symlink():
+                raise ValueError("Privates PowerShell-Ziel bereits belegt.")
+            bundle.rename(slot)
+    return str(checked(app / "pwsh"))
+
+
+def runtime(spec, base=None, prepare=False):
     variable = "BATS_BASH_BIN" if spec["runtime"] == "bash" else "INVOKE_BUILD_PWSH_BIN"
     executable = shutil.which(os.environ.get(variable, spec["runtime"]))
+    if not executable and base is not None and spec["runtime"] == "pwsh" and not os.environ.get(variable) and sys.platform == "linux":
+        return private_pwsh(base, prepare)
     if not executable:
         raise ValueError(spec["runtime"] + " fehlt; vorhandene Runtime bereitstellen, keine Systeminstallation.")
     if os.name == "nt" and spec["runtime"] == "bash":
@@ -61,7 +112,7 @@ def validate(source, marker, spec):
     if json.loads(marker.read_text(encoding="utf-8")) != record(spec):
         raise ValueError("Unbekannter Besitznachweis; nichts ersetzen oder loeschen.")
     verify(source, spec)
-    runtime(spec)
+    runtime(spec, source.parent)
 
 
 def syntax_check(source, spec, executable):
@@ -136,13 +187,13 @@ def main(argv=None):
             validate(source, marker, spec)
             print("Bereits installiert; Update bleibt am geprueften Pin.")
             return 0
-        executable = runtime(spec)
         resources(base, base)
         if shutil.disk_usage(base).free < 1024**3:
             raise ValueError("Speicherplatzmangel: mindestens 1 GiB freie Ziel-Disk.")
         if os.environ.get("WSL_DISTRO_NAME") and Path("/mnt/c").is_dir():
             if shutil.disk_usage("/mnt/c").free < 1024**3:
                 raise ValueError("Speicherplatzmangel: mindestens 1 GiB Windows-C:-Reserve.")
+        executable = runtime(spec, base, prepare=True)
         existed = source.exists()
         published = False
         try:

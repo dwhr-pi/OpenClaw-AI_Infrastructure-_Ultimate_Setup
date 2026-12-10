@@ -15,5 +15,5 @@ Erzeuge einen Feature-Branch, prüfe den Repo-Status und bereite einen Pull-Requ
 TOOL_OPENCLAW_NOTE="Ergänzt den Codex-Nachbau für Repo-Automation, PR-Flows und Sandbox-nahe Entwicklungsabläufe. Die Installation erfolgt direkt aus dem offiziellen GitHub-Quellrepo."
 source "$(dirname "$0")/helpers/scaffold_tool_common.sh"
 source "$(dirname "$0")/helpers/linux_go_path.sh"
-require_linux_go 27 || exit 1
+require_linux_go 27 github_cli || exit 1
 install_scaffold_tool

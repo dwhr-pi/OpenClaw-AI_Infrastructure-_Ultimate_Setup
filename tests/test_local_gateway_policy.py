@@ -95,6 +95,11 @@ class RiskConsent(unittest.TestCase):
         self.assertFalse(module.approve(tags, io.StringIO('ACK:' + ','.join(tags)), False))
         self.assertTrue(module.approve(tags, io.StringIO('ACK:' + ','.join(tags)), True))
         self.assertFalse(module.approve(module.risks('Trading'), io.StringIO('ACK:finance-paper-only'), True))
+        sensitive = module.risks('Personnel_Documents_AI')
+        self.assertTrue(module.approve(sensitive, io.StringIO('1\n'), True))
+        self.assertTrue(module.approve(sensitive, io.StringIO('2\nACK:sensitive-personal-data\n'), True))
+        self.assertFalse(module.approve(sensitive, io.StringIO('2\nACK:typo\n'), True))
+        self.assertFalse(module.approve(sensitive, io.StringIO('1\n'), False))
 
 
 if __name__ == '__main__':

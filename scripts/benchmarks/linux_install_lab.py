@@ -143,6 +143,8 @@ def start(args):
                '/usr/bin/python3', '-I', '-B', str(source / 'scripts/benchmarks/install_lab.py'), 'run-all',
                '--distribution', identity['distribution'], '--nonce', identity['nonce'],
                '--approvals', str(home / 'approvals.json'), '--confirm-build-and-uninstall']
+    for tool in args.selected_tool:
+        command.extend(['--selected-tool', tool])
     status = 2
     try:
         run(command)
@@ -174,9 +176,11 @@ def main(argv=None):
     parser.add_argument('--install-base-deps', action='store_true')
     parser.add_argument('--confirm-build-and-uninstall', action='store_true')
     parser.add_argument('--memory-mib', type=int, default=4096)
+    parser.add_argument('--selected-tool', action='append', default=[])
     args = parser.parse_args(argv)
+    rows = lab.selected_plan(args.selected_tool)
     if args.action == 'plan':
-        print(json.dumps({'executed': False, 'mode': 'native-linux', 'tools': lab.plan()}, indent=2))
+        print(json.dumps({'executed': False, 'mode': 'native-linux', 'tools': rows}, indent=2))
         return 0
     if not 2048 <= args.memory_mib <= 32768:
         raise ValueError('Finite memory budget required')

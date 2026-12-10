@@ -138,7 +138,7 @@ Originaladresse: `https://docs.godotengine.org/en/stable/tutorials/xr/setting_up
 Unity bietet XR-Pakete, Unreal OpenXR-Plugins und O3DE einen OpenXR-Gem-Weg.
 Geraete-/Rendering-Kompatibilitaet ist pro Engine, Runtime und Version zu pruefen; insbesondere
 keine zugesicherte Valve-Index-Abnahme fuer O3DE.
-[Unity XR](https://docs.unity3d.com/Manual/xr-support-packages.html),
+[Unity XR](https://docs.unity.com/en-us/engine/6000.0/manual/xr/support/support-packages),
 [O3DE OpenXR](https://github.com/o3de/o3de-extras/wiki/Build-and-Run-OpenXR-in-O3DE).
 
 Smartphone-AR ueber ARCore/ARKit ist nicht automatisch durch OpenXR vorhanden. Plugins, native SDKs,

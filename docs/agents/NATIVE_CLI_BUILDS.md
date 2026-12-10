@@ -1,11 +1,15 @@
 # Native Coding-CLIs: Build und Verwaltung
 
 Nur nach ausdruecklichem Aufruf, ohne Root-Rechte und auf nativem Linux x86_64/glibc. Builds unter
-Windows, macOS, ARM, musl und WSL werden abgelehnt; fuer WSL fehlt eine validierte
-Host-Ressourcenpruefung. Planen funktioniert plattformuebergreifend und folgt unter Windows keinen
-Datenpfad-Junctions. Bestehende `/opt`-Installationen, auch `/opt/openhands`, bleiben unveraendert.
-Der vorhandene Qwen-Builder bleibt unabhaengig und unveraendert; die neuen Menue-/Registry-Pfade
-verweisen auf den hier beschriebenen Helper.
+Windows, macOS, ARM und musl werden beim Build abgelehnt. Unter WSL2 muss
+zusätzlich zum Linux-Dateisystem der freie Platz auf dem Windows-Laufwerk
+der VHDX ausreichen. Das Setup ermittelt das Laufwerk über den registrierten
+Distributionspfad. Fehlt eine eindeutige oder messbare Zuordnung, stoppt der
+Versuch. Die Prüfung startet weder einen Agenten noch einen Dienst.
+Ein vollständiger WSL-Build muss separat abgenommen werden. Planen funktioniert
+plattformübergreifend und folgt unter Windows keinen Datenpfad-Junctions.
+Bestehende Installationen unter `/opt` werden von diesem Helper nicht verwaltet.
+Der Qwen-Builder hat einen eigenen Installationspfad.
 
 ## Aufruf und Status
 

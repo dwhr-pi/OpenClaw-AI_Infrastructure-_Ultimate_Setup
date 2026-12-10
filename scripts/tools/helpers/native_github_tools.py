@@ -18,6 +18,8 @@ from find_skills import require_available_ram
 import native_github_adapters as adapters
 import native_build_deps as build_deps
 import native_go
+import budibase_yarn
+import tika_toolchain
 import native_uv
 import native_node
 import native_node_npm
@@ -56,6 +58,11 @@ for key, item in TOOLS.items():
         host = recipe.get("source_host", "github.com")
         if host != "github.com" and not (key == "forgejo" and host == "codeberg.org" and recipe["repo"] == "forgejo/forgejo"):
             raise ValueError("Nicht freigegebene Quellen-Ausnahme.")
+        mirror = recipe.get("mirror_repo")
+        if mirror is not None and (host != "github.com" or not isinstance(mirror, str)
+                or not re.fullmatch(r"[A-Za-z0-9_-][A-Za-z0-9_.-]*/[A-Za-z0-9_-][A-Za-z0-9_.-]*", mirror)
+                or mirror.lower() == recipe["repo"].lower()):
+            raise ValueError("Ungueltiger freigegebener GitHub-Mirror.")
         if (not re.fullmatch(r"[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+", recipe["repo"]) or
                 not re.fullmatch(r"[0-9a-f]{40}", recipe["pin"]) or
                 recipe["kind"] not in ("go", "rust", "cmake", "make", "python", "requirements", "npm", "pnpm", "pipeline", "candidate-native") or
@@ -98,6 +105,8 @@ def source_origin(recipe):
 
 def fetch_source(checkout, marker, prefix, spec, recipe):
     if recipe.get("source_host", "github.com") == "github.com":
+        if recipe.get("mirror_repo"):
+            spec = dict(spec, mirror_repo=recipe["mirror_repo"])
         common.install(checkout, marker, prefix, spec)
         return
     # The only approved non-GitHub primary source is Forgejo's authoritative repository.
@@ -125,6 +134,9 @@ def run(args, cwd, env):
     if Path(str(args[0])).name in ("docker", "podman", "sudo"):
         raise ValueError("Kein Container-/privilegierter Fallback erlaubt.")
     if env.get("NATIVE_BUILD_STREAM") == "1":
+        return native_build_process.run(args, cwd, env)
+    if (env.get("NATIVE_BUILD_STREAM") == "budibase" and args[0] == "yarn"
+            and list(args[1:2]) in (["install"], ["run"])):
         return native_build_process.run(args, cwd, env)
     if (env.get('NATIVE_BUILD_STREAM') == 'litellm' and Path(str(args[0])).name == 'uv'
             and list(args[1:3]) == ['pip', 'install']):
@@ -185,8 +197,15 @@ def preflight(outer, spec, install_build_deps=False):
         litellm_build_timeout()  # Validate before downloads, apt or source checkout.
     if spec["id"] in ("litellm", "xerj"):
         litellm_rust_bootstrap.prepare(outer, spec, approved=install_build_deps)
-    build_deps.prepare(spec, approved=install_build_deps)
+    if spec["id"] == "apache_tika":
+        tika_toolchain.configure(outer, spec, os.environ.copy(), prepare=True, approved=install_build_deps)
+    elif spec["id"] != "budibase" or not all(shutil.which(x) for x in ("cc", "make", "python3")):
+        build_deps.prepare(spec, approved=install_build_deps)
     for name in ["git"] + requirements(spec):
+        if spec["id"] == "budibase" and name == "yarn":
+            continue
+        if spec["id"] == "apache_tika" and name in ("java", "javac", "mvn"):
+            continue
         if spec["id"] in ("litellm", "xerj") and name in ("cargo", "rustc"):
             continue  # Direct installed toolchain verified separately, independent of PATH.
         if name == "go" and spec["recipe"].get("go_min"):
@@ -198,10 +217,12 @@ def preflight(outer, spec, install_build_deps=False):
         if name in ("node", "npm") and spec["recipe"].get("private_node_npm"):
             continue
         common.executable(name)
+    if spec["id"] == "crowdsec":
+        common.run(["pkg-config", "--exists", "re2"], outer, {k: v for k, v in os.environ.items() if k == "PATH"})
     native_go.prepare(outer, spec, approved=install_build_deps)
     adapters.preflight(spec)
     recipe = spec["recipe"]
-    if spec["id"] == "archivebox":
+    if spec["id"] in ("archivebox", "argilla", "changedetection_io", "healthchecks", "home_assistant"):
         archivebox_python.select(outer, spec, approved=install_build_deps, allow_download=True)
     elif recipe.get("python_min"):
         python = os.environ.get("NATIVE_SOURCE_PYTHON_BIN", sys.executable)
@@ -213,7 +234,13 @@ def preflight(outer, spec, install_build_deps=False):
                    {name: value for name, value in os.environ.items() if name in ("PATH", "LANG", "LC_ALL")})
     native_uv.prepare(outer, spec, approved=install_build_deps)
     native_node.prepare(outer, spec, approved=install_build_deps)
-    native_node_npm.prepare(outer, spec, approved=install_build_deps)
+    if spec["id"] == "budibase":
+        paths = native_node_npm.select(outer, spec, approved=install_build_deps, allow_download=True)
+        env = {key: value for key, value in os.environ.items() if key in ("PATH", "LANG", "LC_ALL")}
+        env["PATH"] = os.pathsep.join((*paths, env.get("PATH", "")))
+        budibase_yarn.configure(outer, env, prepare=True, approved=install_build_deps)
+    else:
+        native_node_npm.prepare(outer, spec, approved=install_build_deps)
 
 
 def environment(prefix):
@@ -299,9 +326,14 @@ def build(prefix, spec):
         return artifacts
     litellm_rust.activate(prefix.parent, spec, env)
     native_go.activate(prefix.parent, spec, env)
+    if spec["id"] == "apache_tika":
+        tika_toolchain.configure(prefix.parent, spec, env)
     native_uv.activate(prefix.parent, spec, env)
     native_node.activate(prefix.parent, spec, env)
     native_node_npm.activate(prefix.parent, spec, env)
+    if spec["id"] == "budibase":
+        budibase_yarn.configure(prefix.parent, env)
+        env["NATIVE_BUILD_STREAM"] = "budibase"
     substitutions = dict(prefix=str(prefix), source=str(checkout), cache=str(prefix / "_build"))
     env.update({name: value.format_map(substitutions) for name, value in recipe.get("build_env", {}).items()})
     if spec["id"] == "cadvisor":
@@ -389,7 +421,10 @@ def build(prefix, spec):
             if expected not in (checkout / "Makefile.common").read_text(encoding="utf-8"):
                 raise ValueError("Promu-Buildvertrag abweichend; kein Binary-Fallback.")
             run(["go", "install", "github.com/prometheus/promu@v" + recipe["promu_version"]], checkout, env)
-        run(["make", recipe["target"]], checkout, env)
+        args = ["make", recipe["target"]]
+        if spec["id"] == "crowdsec":
+            args.append("BUILD_VERSION=" + recipe["upstream_version"])
+        run(args, checkout, env)
         artifacts = [recipe["artifact"]]
         binary = prefix / artifacts[0]
     elif kind in ("npm", "pnpm"):
@@ -424,7 +459,7 @@ def build(prefix, spec):
             run([arg.format_map(substitutions) for arg in step["args"]],
                 common.checked(checkout / step.get("cwd", ".")), env)
         module = checkout / recipe.get("module_dir", ".")
-        python = (archivebox_python.select(prefix.parent, spec) if spec["id"] == "archivebox"
+        python = (archivebox_python.select(prefix.parent, spec) if spec["id"] in ("archivebox", "argilla", "changedetection_io", "healthchecks", "home_assistant")
                   else os.environ.get("NATIVE_SOURCE_PYTHON_BIN", sys.executable))
         venv = prefix / "venv"
         run(["uv", "venv", "--python", python, "--no-python-downloads", str(venv)], prefix, env)

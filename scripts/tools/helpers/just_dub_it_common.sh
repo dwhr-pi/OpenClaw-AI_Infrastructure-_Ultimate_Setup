@@ -311,10 +311,10 @@ just_dub_it_main() (
     return 1
   }; done
   if [[ "$mode" != uninstall && "$mode" != --uninstall ]]; then
-    command -v "$JD_PYTHON" >/dev/null || {
-      echo 'Just Dub It: Python fehlt; Basis separat einrichten.' >&2
-      return 1
-    }
+    if ! jd_python_core_ok >/dev/null 2>&1; then
+      jd_resources || return 1
+      JD_PYTHON="$(python3 -B "$JD_ROOT/scripts/tools/helpers/media_python312.py" just_dub_it)" || return 1
+    fi
     jd_preflight || return 1
     if [[ "$mode" == install ]] && jd_probe >/dev/null 2>&1; then
       echo 'Just Dub It-Basispaket bereits konsistent; keine Installation.'

@@ -13,6 +13,8 @@ import tempfile
 
 from find_skills import checked, operation, require_available_ram, resources
 from offload_sources import fetch, verify
+from native_node import confirm
+import private_go
 
 ROOT = Path(__file__).resolve().parents[3]
 TOOLS = {row["id"]: row for row in json.loads(
@@ -57,14 +59,15 @@ def installed(base, marker, spec):
 
 def budget(base, spec):
     resources(base, base)
-    if spec["heavy"] and os.environ.get("INSTALL_HEAVY_TOOLS") != "1":
-        raise ValueError("Schwerer Build: bewusst INSTALL_HEAVY_TOOLS=1 setzen.")
     if shutil.disk_usage(base).free < spec["disk_mb"] * 1024**2:
         raise ValueError("Speicherplatzmangel: mindestens " + str(spec["disk_mb"]) + " MiB Ziel-Disk.")
     if os.environ.get("WSL_DISTRO_NAME") and Path("/mnt/c").is_dir():
         if shutil.disk_usage("/mnt/c").free < spec["disk_mb"] * 1024**2:
             raise ValueError("Speicherplatzmangel: Windows-C:-Reserve unterschritten.")
     require_available_ram(spec["ram_mb"])
+    if spec["heavy"] and os.environ.get("INSTALL_HEAVY_TOOLS") != "1":
+        if not confirm("Ressourcenintensiven Go-Build jetzt ausfuehren?"):
+            raise ValueError("Schwerer Build nicht freigegeben. Ohne Terminal bewusst INSTALL_HEAVY_TOOLS=1 setzen.")
 
 
 def build_env(job):
@@ -76,7 +79,7 @@ def build_env(job):
                TEMP=str(job / "tmp"), TMP=str(job / "tmp"), TMPDIR=str(job / "tmp"),
                GOCACHE=str(job / "cache"), GOMODCACHE=str(job / "modules"),
                GOPATH=str(job / "home" / "go"), GOENV="off", GOTOOLCHAIN="local",
-               GOWORK="off", GOFLAGS="", CGO_ENABLED="0", GOMAXPROCS="2",
+               GOWORK="off", GOFLAGS="-modcacherw", CGO_ENABLED="0", GOMAXPROCS="2",
                GOPROXY="https://proxy.golang.org", GOSUMDB="sum.golang.org",
                GONOSUMDB="", GONOPROXY="", GOPRIVATE="", GOINSECURE="")
     return env
@@ -94,6 +97,44 @@ def run(command, cwd, env, capture=False, timeout=1800):
 def version_tuple(value):
     parts = [int(part) for part in value.split(".")]
     return tuple((parts + [0, 0])[:3])
+
+
+def build_compiler(base, job, env, spec):
+    override = os.environ.get("DEV_GO_BIN")
+    go = shutil.which(override or "go")
+
+    def probe(binary):
+        version = run([str(binary), "version"], job, env, capture=True, timeout=30).stdout.strip()
+        match = re.search(r"\bgo([0-9]+\.[0-9]+(?:\.[0-9]+)?)\b", version)
+        if not match or version_tuple(match.group(1)) < version_tuple(spec["go_min"]):
+            raise ValueError("Vorhandenes Go ist zu alt/unbekannt. Minimum am Pin: " + spec["go_min"])
+        return version
+
+    failure = ValueError("Go fehlt. Minimum am Pin: " + spec["go_min"])
+    if go:
+        try:
+            return go, probe(go)
+        except ValueError as error:
+            failure = error
+    if override or sys.platform != "linux":
+        raise failure
+    key, _, (archive_hash, _) = private_go.target()
+    slot = checked(base / "toolchain" / (private_go.VERSION + "-" + key))
+    cached = slot.exists()
+    if not cached and (os.environ.get("OPENCLAW_BUILD_DEPS_DENY") == "1"
+                              or not confirm("SHA256-geprueftes Go privat bereitstellen?")):
+        raise failure
+
+    def validate(binary, root, platform_key):
+        if probe(binary) != "go version " + private_go.VERSION + " " + platform_key.replace("-", "/"):
+            raise ValueError("Privates Go: Version oder Architektur stimmt nicht.")
+
+    if cached:
+        binary, root = private_go.verify_private(slot, key, archive_hash)
+        validate(binary, root, key)
+        return str(binary), probe(binary)
+    go, _ = private_go.ensure(base, validate)
+    return go, probe(go)
 
 
 def remove_job(job):
@@ -115,19 +156,13 @@ def install(base, source, marker, spec):
     if target.exists():
         raise ValueError("Binary ohne Besitznachweis vorhanden; nicht ueberschreiben.")
     budget(base, spec)
-    go = shutil.which(os.environ.get("DEV_GO_BIN", "go"))
-    if not go:
-        raise ValueError("Go fehlt; vorhandene Toolchain via DEV_GO_BIN waehlen. Kein automatischer Toolchain-Download.")
     job = checked(Path(tempfile.mkdtemp(prefix="build-job-", dir=base)))
     published = False
     moved = False
     try:
         env = build_env(job)
-        version = run([go, "version"], job, env, capture=True, timeout=30).stdout
-        match = re.search(r"\bgo([0-9]+\.[0-9]+(?:\.[0-9]+)?)\b", version)
-        if not match or version_tuple(match.group(1)) < version_tuple(spec["go_min"]):
-            raise ValueError("Vorhandenes Go ist zu alt/unbekannt. Minimum am Pin: " + spec["go_min"])
-        print("Toolchain:", version.strip())
+        go, version = build_compiler(base, job, env, spec)
+        print("Toolchain:", version)
         fetch(base, source, spec)
         build_source = job / "source"
         shutil.copytree(source, build_source, symlinks=True, ignore=shutil.ignore_patterns(".git"))

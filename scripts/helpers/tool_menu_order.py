@@ -1,4 +1,4 @@
-"""Pure offline menu ordering: frozen catalog A-Z, future keys appended, no tool execution."""
+"""Validate tool menu keys and display the complete catalog in A-Z order."""
 import argparse
 import os
 from pathlib import Path
@@ -7,8 +7,6 @@ import stat
 import sys
 
 CORE = {'Ollama', 'OpenClaw', 'Ruflo'}
-# Explicitly requested trailing candidates; existing entries are moved, not duplicated.
-AFTER_XERJ = ["cert-manager","External_DNS","Kyverno","Gatekeeper","KEDA","Arize_Phoenix","Valkey","gVisor","Kata_Containers","Firecracker","Milvus","Kube_Bench","Kubescape","Nuclei","Testssl","OWASP_ZAP","Checkov","Ragas","Temporal","TruffleHog","Vaultwarden","Argo_Workflows"]
 KEY = re.compile(r'[A-Za-z0-9_-]+')
 
 
@@ -42,15 +40,7 @@ def read_baseline(path):
 def ordered(keys, baseline):
     if len(keys) > 10000 or len(keys) != len(set(keys)) or any(not KEY.fullmatch(key) for key in keys):
         raise ValueError('Invalid or duplicate menu key')
-    pinned = [key for key in keys if key in CORE]
-    existing = sorted((key for key in keys if key not in CORE and key in baseline), key=str.upper)
-    appended = [key for key in keys if key not in CORE and key not in baseline]
-    result = pinned + existing + appended
-    if 'XERJ' in result:
-        trailing = [key for key in AFTER_XERJ if key in result]
-        result = [key for key in result if key != 'XERJ' and key not in trailing]
-        result += ['XERJ'] + trailing
-    return result
+    return sorted(keys, key=lambda key: (key.casefold(), key))
 
 
 def main(argv=None):

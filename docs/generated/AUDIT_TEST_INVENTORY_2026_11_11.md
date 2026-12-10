@@ -671,23 +671,23 @@ Parametrisierung und dynamisch erzeugte Tests koennen mehr Laufzeitfaelle liefer
 
 ## tests/test_browser_use_uv.py
 
-- `tests/test_browser_use_uv.py:20`
+- `tests/test_browser_use_uv.py:21`
   Prueffall: `test_bootstrap_contract_and_explicit_consent_forwarded`
-- `tests/test_browser_use_uv.py:27`
+- `tests/test_browser_use_uv.py:31`
   Prueffall: `test_python_failure_prevents_bootstrap`
-- `tests/test_browser_use_uv.py:33`
+- `tests/test_browser_use_uv.py:37`
   Prueffall: `test_missing_uv_without_consent_never_downloads`
-- `tests/test_browser_use_uv.py:42`
+- `tests/test_browser_use_uv.py:46`
   Prueffall: `test_dry_run_with_consent_remains_readonly`
-- `tests/test_browser_use_uv.py:50`
+- `tests/test_browser_use_uv.py:54`
   Prueffall: `test_prerequisite_failure_prevents_checkout_and_ready_marker`
-- `tests/test_browser_use_uv.py:60`
+- `tests/test_browser_use_uv.py:64`
   Prueffall: `test_build_uses_absolute_private_uv_not_global_path`
-- `tests/test_browser_use_uv.py:77`
+- `tests/test_browser_use_uv.py:82`
   Prueffall: `test_missing_lock_is_created_before_frozen_sync_and_recorded`
-- `tests/test_browser_use_uv.py:110`
+- `tests/test_browser_use_uv.py:115`
   Prueffall: `test_failed_or_empty_lock_never_syncs_or_records_success`
-- `tests/test_browser_use_uv.py:129`
+- `tests/test_browser_use_uv.py:134`
   Prueffall: `test_frozen_sync_cannot_silently_change_lock`
 
 ## tests/test_browseros_study.py
@@ -699,10 +699,12 @@ Parametrisierung und dynamisch erzeugte Tests koennen mehr Laufzeitfaelle liefer
 - `tests/test_browseros_study.py:35`
   Prueffall: `test_windows_crossbuild_refused`
 - `tests/test_browseros_study.py:40`
+  Prueffall: `test_interactive_insufficient_ram_hides_build_and_can_skip_without_writes`
+- `tests/test_browseros_study.py:54`
   Prueffall: `test_experimental_command_is_source_only_no_publication_and_records_artifact`
-- `tests/test_browseros_study.py:76`
+- `tests/test_browseros_study.py:90`
   Prueffall: `test_forged_artifact_paths_rejected`
-- `tests/test_browseros_study.py:83`
+- `tests/test_browseros_study.py:97`
   Prueffall: `test_registry_and_docs_distinguish_source_from_browser`
 
 ## tests/test_caddy_recovery.py
@@ -1261,31 +1263,31 @@ Parametrisierung und dynamisch erzeugte Tests koennen mehr Laufzeitfaelle liefer
   Prueffall: `test_setup_consent_and_songsage_guard_precede_transaction`
 - `tests/test_creative_prerequisites.py:91`
   Prueffall: `test_menu_forwards_consent_only_for_approved_mutations`
-- `tests/test_creative_prerequisites.py:176`
+- `tests/test_creative_prerequisites.py:177`
   Prueffall: `test_batch_no_reuses_only_existing_basis_without_repeated_questions_or_leaking_denial`
-- `tests/test_creative_prerequisites.py:187`
+- `tests/test_creative_prerequisites.py:188`
   Prueffall: `test_batch_buttons_use_all_ten_selected_language_packs`
-- `tests/test_creative_prerequisites.py:196`
+- `tests/test_creative_prerequisites.py:197`
   Prueffall: `test_explicit_denial_blocks_apt_and_terminal_reprompt_even_if_approved_is_set`
-- `tests/test_creative_prerequisites.py:210`
+- `tests/test_creative_prerequisites.py:211`
   Prueffall: `test_explicit_denial_blocks_missing_go_without_terminal_reprompt`
-- `tests/test_creative_prerequisites.py:226`
+- `tests/test_creative_prerequisites.py:227`
   Prueffall: `test_explicit_denial_never_rebootstraps_disappearing_private_go`
-- `tests/test_creative_prerequisites.py:243`
+- `tests/test_creative_prerequisites.py:244`
   Prueffall: `test_batch_all_approves_only_supported_tools_without_repeated_dialogs`
-- `tests/test_creative_prerequisites.py:254`
+- `tests/test_creative_prerequisites.py:255`
   Prueffall: `test_batch_ask_keeps_individual_default_no_dialogs`
-- `tests/test_creative_prerequisites.py:259`
+- `tests/test_creative_prerequisites.py:260`
   Prueffall: `test_batch_cancel_or_invalid_choice_prevents_uninstall_and_install`
-- `tests/test_creative_prerequisites.py:267`
+- `tests/test_creative_prerequisites.py:268`
   Prueffall: `test_batch_consent_never_leaks_to_single_tool_or_readonly_action`
-- `tests/test_creative_prerequisites.py:279`
+- `tests/test_creative_prerequisites.py:280`
   Prueffall: `test_next_batch_requires_its_own_choice`
-- `tests/test_creative_prerequisites.py:286`
+- `tests/test_creative_prerequisites.py:287`
   Prueffall: `test_prerequisite_buttons_follow_all_setup_languages_not_system_locale`
-- `tests/test_creative_prerequisites.py:301`
+- `tests/test_creative_prerequisites.py:302`
   Prueffall: `test_prerequisite_buttons_preserve_overrides_and_missing_key_fallback`
-- `tests/test_creative_prerequisites.py:311`
+- `tests/test_creative_prerequisites.py:312`
   Prueffall: `test_planned_infrastructure_is_rejected_before_installer_or_log`
 
 ## tests/test_credentials_backup.py
@@ -1430,19 +1432,19 @@ Parametrisierung und dynamisch erzeugte Tests koennen mehr Laufzeitfaelle liefer
   Prueffall: `test_marker_failure_rolls_back_new_binary`
 - `tests/test_development_go.py:162`
   Prueffall: `test_heavy_opt_in_is_enforced_before_build`
-- `tests/test_development_go.py:168`
+- `tests/test_development_go.py:173`
   Prueffall: `test_low_disk_error_is_not_success`
-- `tests/test_development_go.py:174`
+- `tests/test_development_go.py:179`
   Prueffall: `test_old_go_rejected_before_fetch`
-- `tests/test_development_go.py:182`
+- `tests/test_development_go.py:187`
   Prueffall: `test_registry_wrappers_menu_and_catalog_have_all_pins`
-- `tests/test_development_go.py:199`
-  Prueffall: `test_relative_and_repository_workspaces_rejected`
 - `tests/test_development_go.py:204`
-  Prueffall: `test_subprocess_failure_is_bounded`
+  Prueffall: `test_relative_and_repository_workspaces_rejected`
 - `tests/test_development_go.py:209`
+  Prueffall: `test_subprocess_failure_is_bounded`
+- `tests/test_development_go.py:214`
   Prueffall: `test_path_guard_needs_only_one_lstat_per_component`
-- `tests/test_development_go.py:216`
+- `tests/test_development_go.py:221`
   Prueffall: `test_path_guard_still_rejects_links_and_windows_reparse_points`
 
 ## tests/test_development_install.py
@@ -1526,21 +1528,23 @@ Parametrisierung und dynamisch erzeugte Tests koennen mehr Laufzeitfaelle liefer
 
 ## tests/test_docker_remainder.py
 
-- `tests/test_docker_remainder.py:15`
+- `tests/test_docker_remainder.py:20`
   Prueffall: `test_manifest_ids_are_unique`
-- `tests/test_docker_remainder.py:18`
+- `tests/test_docker_remainder.py:23`
   Prueffall: `test_new_installers_only_delegate_to_native_engine`
-- `tests/test_docker_remainder.py:28`
+- `tests/test_docker_remainder.py:33`
   Prueffall: `test_collector_has_pinned_native_core_build`
-- `tests/test_docker_remainder.py:40`
+- `tests/test_docker_remainder.py:45`
   Prueffall: `test_unverified_platforms_cannot_claim_a_native_recipe`
-- `tests/test_docker_remainder.py:47`
-  Prueffall: `test_native_collector_uninstall_preserves_legacy`
 - `tests/test_docker_remainder.py:53`
+  Prueffall: `test_autogpt_menu_skips_before_installation`
+- `tests/test_docker_remainder.py:70`
+  Prueffall: `test_native_collector_uninstall_preserves_legacy`
+- `tests/test_docker_remainder.py:76`
   Prueffall: `test_historical_container_implementations_are_inactive`
-- `tests/test_docker_remainder.py:59`
+- `tests/test_docker_remainder.py:82`
   Prueffall: `test_native_notes_and_remainder_are_linked`
-- `tests/test_docker_remainder.py:66`
+- `tests/test_docker_remainder.py:89`
   Prueffall: `test_collector_registry_uses_build_check_not_directory`
 
 ## tests/test_docs_navigation.py
@@ -2250,29 +2254,29 @@ Parametrisierung und dynamisch erzeugte Tests koennen mehr Laufzeitfaelle liefer
   Prueffall: `test_nonempty_invalid_path_fails_before_address_prompt`
 - `tests/test_gitops_small_vps.py:139`
   Prueffall: `test_normalized_path_preserves_inner_spaces_and_empty_address_defers`
-- `tests/test_gitops_small_vps.py:157`
+- `tests/test_gitops_small_vps.py:160`
   Prueffall: `test_menu_wrapper_is_plan_only_and_can_defer_without_success_marker`
-- `tests/test_gitops_small_vps.py:166`
+- `tests/test_gitops_small_vps.py:169`
   Prueffall: `test_menu_planning_logs_planned_skipped_or_failed_without_installing`
-- `tests/test_gitops_small_vps.py:193`
+- `tests/test_gitops_small_vps.py:197`
   Prueffall: `test_bootstrap_defaults_to_offline_and_requires_explicit_apply`
-- `tests/test_gitops_small_vps.py:208`
+- `tests/test_gitops_small_vps.py:212`
   Prueffall: `test_qdrant_is_private_persistent_bounded_and_uses_secret_reference`
-- `tests/test_gitops_small_vps.py:218`
+- `tests/test_gitops_small_vps.py:222`
   Prueffall: `test_agent_pod_and_namespace_budgets_are_separate`
-- `tests/test_gitops_small_vps.py:230`
+- `tests/test_gitops_small_vps.py:234`
   Prueffall: `test_secret_helper_uses_stdin_certificate_pin_and_no_plaintext_file`
-- `tests/test_gitops_small_vps.py:239`
+- `tests/test_gitops_small_vps.py:243`
   Prueffall: `test_monitoring_does_not_invent_ollama_metrics_and_enforces_digests`
-- `tests/test_gitops_small_vps.py:254`
+- `tests/test_gitops_small_vps.py:258`
   Prueffall: `test_app_of_apps_is_not_automatic_or_pruning`
-- `tests/test_gitops_small_vps.py:263`
+- `tests/test_gitops_small_vps.py:267`
   Prueffall: `test_new_documentation_links_resolve_locally`
-- `tests/test_gitops_small_vps.py:273`
-  Prueffall: `test_new_tools_join_alphabetical_tail_after_fixed_core`
-- `tests/test_gitops_small_vps.py:286`
+- `tests/test_gitops_small_vps.py:277`
+  Prueffall: `test_new_tools_join_global_alphabetical_order`
+- `tests/test_gitops_small_vps.py:290`
   Prueffall: `test_shell_syntax_only_without_executing_scripts`
-- `tests/test_gitops_small_vps.py:295`
+- `tests/test_gitops_small_vps.py:299`
   Prueffall: `test_helm_refuses_missing_digests_and_renders_pinned_fixtures`
 
 ## tests/test_gpu_platform_blueprint.py
@@ -2460,11 +2464,11 @@ Parametrisierung und dynamisch erzeugte Tests koennen mehr Laufzeitfaelle liefer
 
 ## tests/test_infrastructure_candidates.py
 
-- `tests/test_infrastructure_candidates.py:20`
-  Prueffall: `test_unique_registry_and_complete_trailing_block`
-- `tests/test_infrastructure_candidates.py:35`
-  Prueffall: `test_tail_is_after_xerj_and_stable_without_duplicates`
-- `tests/test_infrastructure_candidates.py:44`
+- `tests/test_infrastructure_candidates.py:26`
+  Prueffall: `test_unique_registry_and_complete_candidate_catalog`
+- `tests/test_infrastructure_candidates.py:41`
+  Prueffall: `test_candidates_sort_alphabetically_without_duplicates`
+- `tests/test_infrastructure_candidates.py:50`
   Prueffall: `test_blocked_actions_and_status_do_not_touch_user_data`
 
 ## tests/test_infrastructure_increment.py
@@ -3870,64 +3874,66 @@ Parametrisierung und dynamisch erzeugte Tests koennen mehr Laufzeitfaelle liefer
 - `tests/test_native_coding_clis.py:146`
   Prueffall: `test_preflight_restrictions`
 - `tests/test_native_coding_clis.py:163`
+  Prueffall: `test_wsl_requires_space_on_linux_and_the_actual_backing_volume`
+- `tests/test_native_coding_clis.py:171`
   Prueffall: `test_lock_required_and_no_invented_hashes`
-- `tests/test_native_coding_clis.py:177`
+- `tests/test_native_coding_clis.py:185`
   Prueffall: `test_unknown_contract_refused`
-- `tests/test_native_coding_clis.py:186`
+- `tests/test_native_coding_clis.py:194`
   Prueffall: `test_wrong_origin_and_pin_refused`
-- `tests/test_native_coding_clis.py:192`
+- `tests/test_native_coding_clis.py:200`
   Prueffall: `test_cargo_locked_existing_toolchain`
-- `tests/test_native_coding_clis.py:202`
+- `tests/test_native_coding_clis.py:210`
   Prueffall: `test_cargo_wrong_toolchain_fails_before_build`
-- `tests/test_native_coding_clis.py:207`
+- `tests/test_native_coding_clis.py:215`
   Prueffall: `test_bun_frozen_real_build_and_prepared_dependencies`
-- `tests/test_native_coding_clis.py:217`
+- `tests/test_native_coding_clis.py:225`
   Prueffall: `test_bun_missing_prepared_dependencies_fails`
-- `tests/test_native_coding_clis.py:222`
+- `tests/test_native_coding_clis.py:230`
   Prueffall: `test_bun_version_mismatch`
-- `tests/test_native_coding_clis.py:227`
+- `tests/test_native_coding_clis.py:235`
   Prueffall: `test_aider_private_venv_hashed_wheel_no_dependency_resolution`
-- `tests/test_native_coding_clis.py:244`
+- `tests/test_native_coding_clis.py:252`
   Prueffall: `test_openhands_source_only_never_runs_build`
-- `tests/test_native_coding_clis.py:250`
+- `tests/test_native_coding_clis.py:258`
   Prueffall: `test_tree_hash_detects_sdk_changes`
-- `tests/test_native_coding_clis.py:256`
-  Prueffall: `test_guard_rejects_mocked_ancestor_symlink`
-- `tests/test_native_coding_clis.py:260`
-  Prueffall: `test_private_path_refuses_escape`
 - `tests/test_native_coding_clis.py:264`
+  Prueffall: `test_guard_rejects_mocked_ancestor_symlink`
+- `tests/test_native_coding_clis.py:268`
+  Prueffall: `test_private_path_refuses_escape`
+- `tests/test_native_coding_clis.py:272`
   Prueffall: `test_unowned_current_never_deactivated`
-- `tests/test_native_coding_clis.py:269`
+- `tests/test_native_coding_clis.py:277`
   Prueffall: `test_unsafe_current_targets_refused`
-- `tests/test_native_coding_clis.py:274`
-  Prueffall: `test_advisory_lock_contention_closes_descriptor`
 - `tests/test_native_coding_clis.py:282`
+  Prueffall: `test_advisory_lock_contention_closes_descriptor`
+- `tests/test_native_coding_clis.py:290`
   Prueffall: `test_aider_missing_lock_refused_before_creating_directories`
-- `tests/test_native_coding_clis.py:289`
+- `tests/test_native_coding_clis.py:297`
   Prueffall: `test_failed_build_retains_existing_activation`
-- `tests/test_native_coding_clis.py:302`
+- `tests/test_native_coding_clis.py:310`
   Prueffall: `test_install_reuses_verified_same_pin_without_build_prerequisites`
-- `tests/test_native_coding_clis.py:313`
+- `tests/test_native_coding_clis.py:321`
   Prueffall: `test_install_rejects_invalid_evidence_instead_of_rebuilding`
-- `tests/test_native_coding_clis.py:317`
+- `tests/test_native_coding_clis.py:325`
   Prueffall: `test_install_rechecks_evidence_after_build_preflight_race`
-- `tests/test_native_coding_clis.py:324`
-  Prueffall: `test_main_install_and_update_select_reuse_or_rebuild`
 - `tests/test_native_coding_clis.py:332`
+  Prueffall: `test_main_install_and_update_select_reuse_or_rebuild`
+- `tests/test_native_coding_clis.py:340`
   Prueffall: `test_run_discards_build_output_and_sets_timeout`
-- `tests/test_native_coding_clis.py:342`
+- `tests/test_native_coding_clis.py:350`
   Prueffall: `test_run_metadata_is_bounded_without_pipe_buffers`
-- `tests/test_native_coding_clis.py:356`
+- `tests/test_native_coding_clis.py:364`
   Prueffall: `test_subprocess_failures_and_timeouts_are_redacted_and_do_not_activate`
-- `tests/test_native_coding_clis.py:378`
+- `tests/test_native_coding_clis.py:386`
   Prueffall: `test_sdk_source_prepare_records_false_readiness_before_activation`
-- `tests/test_native_coding_clis.py:409`
+- `tests/test_native_coding_clis.py:417`
   Prueffall: `test_absent_status_does_not_create_state`
-- `tests/test_native_coding_clis.py:419`
+- `tests/test_native_coding_clis.py:427`
   Prueffall: `test_uninstall_only_deactivates_owned_pointer`
-- `tests/test_native_coding_clis.py:431`
+- `tests/test_native_coding_clis.py:439`
   Prueffall: `test_source_and_built_states_integrity`
-- `tests/test_native_coding_clis.py:457`
+- `tests/test_native_coding_clis.py:465`
   Prueffall: `test_no_recursive_removal_or_legacy_cleanup`
 
 ## tests/test_native_github_adapters.py
@@ -4001,23 +4007,27 @@ Parametrisierung und dynamisch erzeugte Tests koennen mehr Laufzeitfaelle liefer
   Prueffall: `test_unsafe_artifact_marker_is_rejected`
 - `tests/test_native_github_tools.py:276`
   Prueffall: `test_all_build_kinds_only_compile_and_probe_in_fixtures`
-- `tests/test_native_github_tools.py:344`
+- `tests/test_native_github_tools.py:346`
   Prueffall: `test_environment_excludes_credentials_and_blocks_container_fallback`
-- `tests/test_native_github_tools.py:356`
+- `tests/test_native_github_tools.py:358`
   Prueffall: `test_every_lifecycle_wrapper_uses_native_dispatcher`
-- `tests/test_native_github_tools.py:364`
+- `tests/test_native_github_tools.py:366`
   Prueffall: `test_registry_uses_build_markers_and_never_calls_blocked_recipe_ready`
-- `tests/test_native_github_tools.py:374`
+- `tests/test_native_github_tools.py:376`
   Prueffall: `test_eol_archive_requires_explicit_ack_before_fetch`
-- `tests/test_native_github_tools.py:381`
+- `tests/test_native_github_tools.py:383`
   Prueffall: `test_python_version_check_is_before_fetch_and_does_not_expose_keys`
-- `tests/test_native_github_tools.py:388`
+- `tests/test_native_github_tools.py:390`
   Prueffall: `test_submodule_pin_mismatch_rolls_back_without_fetching_dependency`
-- `tests/test_native_github_tools.py:402`
+- `tests/test_native_github_tools.py:404`
   Prueffall: `test_missing_pipeline_output_is_failure_not_source_only_success`
-- `tests/test_native_github_tools.py:411`
+- `tests/test_native_github_tools.py:413`
+  Prueffall: `test_tika_prepares_missing_jdk_and_private_maven`
+- `tests/test_native_github_tools.py:430`
+  Prueffall: `test_tika_maven_download_denial_is_enforced`
+- `tests/test_native_github_tools.py:439`
   Prueffall: `test_every_recipe_declares_its_toolchain_without_key_errors`
-- `tests/test_native_github_tools.py:416`
+- `tests/test_native_github_tools.py:444`
   Prueffall: `test_official_codeberg_exception_does_not_mark_a_clone_as_installed`
 
 ## tests/test_native_go.py
@@ -4258,7 +4268,7 @@ Parametrisierung und dynamisch erzeugte Tests koennen mehr Laufzeitfaelle liefer
 - `tests/test_native_tool_menu.py:82`
   Prueffall: `test_labels_preserve_blockers_and_ordering`
 - `tests/test_native_tool_menu.py:93`
-  Prueffall: `test_future_metadata_additions_are_registered_exactly_once_after_z`
+  Prueffall: `test_future_metadata_additions_are_registered_once_and_sorted`
 - `tests/test_native_tool_menu.py:103`
   Prueffall: `test_metadata_has_no_startup_probe_and_stdin_guard_is_nounset_safe`
 
@@ -5597,28 +5607,30 @@ Parametrisierung und dynamisch erzeugte Tests koennen mehr Laufzeitfaelle liefer
 - `tests/test_script_quality.py:56`
   Prueffall: `test_missing_status_and_doctor_are_read_only`
 - `tests/test_script_quality.py:65`
+  Prueffall: `test_explicit_source_files_are_verified_without_python_module`
+- `tests/test_script_quality.py:79`
   Prueffall: `test_install_update_check_and_uninstall_each_tool`
-- `tests/test_script_quality.py:83`
+- `tests/test_script_quality.py:97`
   Prueffall: `test_failed_new_install_rolls_back_source_and_keeps_current_log`
-- `tests/test_script_quality.py:99`
+- `tests/test_script_quality.py:113`
   Prueffall: `test_existing_unregistered_source_is_not_removed_on_failure`
-- `tests/test_script_quality.py:111`
+- `tests/test_script_quality.py:125`
   Prueffall: `test_modified_source_refuses_uninstall_and_retains_marker`
-- `tests/test_script_quality.py:120`
+- `tests/test_script_quality.py:134`
   Prueffall: `test_missing_runtime_is_logged_before_download`
-- `tests/test_script_quality.py:129`
+- `tests/test_script_quality.py:143`
   Prueffall: `test_low_disk_is_logged_without_fetch`
-- `tests/test_script_quality.py:140`
+- `tests/test_script_quality.py:154`
   Prueffall: `test_source_delete_does_not_require_runtime`
-- `tests/test_script_quality.py:146`
+- `tests/test_script_quality.py:160`
   Prueffall: `test_syntax_checks_parse_only_and_do_not_inherit_api_keys`
-- `tests/test_script_quality.py:165`
+- `tests/test_script_quality.py:179`
   Prueffall: `test_registry_menu_wrappers_and_markers_agree`
-- `tests/test_script_quality.py:180`
+- `tests/test_script_quality.py:194`
   Prueffall: `test_workspace_rejects_repository_and_relative_paths`
-- `tests/test_script_quality.py:185`
+- `tests/test_script_quality.py:199`
   Prueffall: `test_explicit_runtime_selection`
-- `tests/test_script_quality.py:192`
+- `tests/test_script_quality.py:206`
   Prueffall: `test_windows_wsl_launcher_is_rejected_without_execution`
 
 ## tests/test_sdnext.py
@@ -6235,24 +6247,24 @@ Parametrisierung und dynamisch erzeugte Tests koennen mehr Laufzeitfaelle liefer
 ## tests/test_tool_menu_order.py
 
 - `tests/test_tool_menu_order.py:23`
-  Prueffall: `test_actual_baseline_is_unique_sorted_and_new_keys_stay_appended`
+  Prueffall: `test_actual_baseline_is_unique_and_new_keys_are_sorted`
 - `tests/test_tool_menu_order.py:34`
   Prueffall: `test_bad_input_is_not_executed_or_echoed`
 - `tests/test_tool_menu_order.py:64`
   Prueffall: `test_all_registered_tools_are_sorted_without_losing_entries`
-- `tests/test_tool_menu_order.py:103`
+- `tests/test_tool_menu_order.py:88`
   Prueffall: `test_future_tools_and_case_insensitive_order`
-- `tests/test_tool_menu_order.py:116`
+- `tests/test_tool_menu_order.py:101`
   Prueffall: `test_formerly_appended_tools_join_the_alphabetical_list`
-- `tests/test_tool_menu_order.py:125`
+- `tests/test_tool_menu_order.py:107`
   Prueffall: `test_browser_and_study_tools_join_a_z_after_separator`
-- `tests/test_tool_menu_order.py:131`
-  Prueffall: `test_core_order_above_separator_is_preserved`
-- `tests/test_tool_menu_order.py:135`
+- `tests/test_tool_menu_order.py:113`
+  Prueffall: `test_core_tools_are_sorted_with_the_catalog`
+- `tests/test_tool_menu_order.py:117`
   Prueffall: `test_missing_invalid_or_duplicate_baseline_keeps_all_entries`
-- `tests/test_tool_menu_order.py:146`
+- `tests/test_tool_menu_order.py:128`
   Prueffall: `test_crlf_and_unterminated_baseline_and_failed_sort`
-- `tests/test_tool_menu_order.py:155`
+- `tests/test_tool_menu_order.py:137`
   Prueffall: `test_duplicate_menu_key_does_not_change_selection`
 
 ## tests/test_tool_observability.py
@@ -6740,7 +6752,7 @@ Parametrisierung und dynamisch erzeugte Tests koennen mehr Laufzeitfaelle liefer
 - `tests/test_webinar_platform_menu.py:79`
   Prueffall: `test_cancel_platform_and_decline_confirmation_do_nothing`
 - `tests/test_webinar_platform_menu.py:98`
-  Prueffall: `test_separator_is_between_core_and_alphabetical_tools`
+  Prueffall: `test_checklist_preserves_input_order_without_separator`
 - `tests/test_webinar_platform_menu.py:117`
   Prueffall: `test_button_dispatch_does_not_change_linux_status`
 - `tests/test_webinar_platform_menu.py:130`
@@ -7018,4 +7030,4 @@ Parametrisierung und dynamisch erzeugte Tests koennen mehr Laufzeitfaelle liefer
 - `tests/test_yue.py:135`
   Prueffall: `test_real_local_sparse_checkout_excludes_env_and_media`
 
-Statisch benannte Testpositionen: **3147**. Kein Nachweis bestandener Tests.
+Statisch benannte Testpositionen: **3153**. Kein Nachweis bestandener Tests.

@@ -37,6 +37,20 @@ class BrowserOSStudyTests(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, 'kein Windows-Crossbuild'):
                 study.preflight(Path('/fixture'), True)
 
+    def test_interactive_insufficient_ram_hides_build_and_can_skip_without_writes(self):
+        with tempfile.TemporaryDirectory() as directory, \
+                patch.dict(os.environ, {'OPENCLAW_USER_DATA_DIR': directory}), \
+                patch.object(study, 'build_resources', side_effect=ValueError('7368 MiB gemessen')), \
+                patch.object(study.sys.stdin, 'isatty', return_value=True), \
+                patch('builtins.input', return_value='0'), \
+                patch.object(study.common, 'install') as install, redirect_stdout(io.StringIO()) as output:
+            self.assertEqual(study.main(['install']), 3)
+            self.assertIn('7368 MiB gemessen', output.getvalue())
+            self.assertIn('1: nur GitHub-Quellen', output.getvalue())
+            self.assertNotIn('2: experimenteller Chromium-Vollbuild', output.getvalue())
+            self.assertEqual(list(Path(directory).iterdir()), [])
+            install.assert_not_called()
+
     def test_experimental_command_is_source_only_no_publication_and_records_artifact(self):
         with tempfile.TemporaryDirectory() as directory:
             base = Path(directory)

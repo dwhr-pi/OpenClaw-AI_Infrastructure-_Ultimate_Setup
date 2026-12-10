@@ -13,15 +13,21 @@ ROOT = Path(__file__).resolve().parents[1]
 SPEC = importlib.util.spec_from_file_location('candidate_order', ROOT / 'scripts/helpers/tool_menu_order.py')
 ordering = importlib.util.module_from_spec(SPEC)
 SPEC.loader.exec_module(ordering)
+CANDIDATES = [
+    'cert-manager', 'External_DNS', 'Kyverno', 'Gatekeeper', 'KEDA', 'Arize_Phoenix',
+    'Valkey', 'gVisor', 'Kata_Containers', 'Firecracker', 'Milvus', 'Kube_Bench',
+    'Kubescape', 'Nuclei', 'Testssl', 'OWASP_ZAP', 'Checkov', 'Ragas', 'Temporal',
+    'TruffleHog', 'Vaultwarden', 'Argo_Workflows',
+]
 BASH = 'C:/Program Files/Git/bin/bash.exe' if sys.platform == 'win32' else shutil.which('bash')
 
 
 class CandidateCatalog(unittest.TestCase):
-    def test_unique_registry_and_complete_trailing_block(self):
+    def test_unique_registry_and_complete_candidate_catalog(self):
         rows = json.loads((ROOT / 'config/tools.yml').read_text(encoding='utf-8'))['tools']
         self.assertEqual(len(rows), len({row['id'] for row in rows}))
         normalized = lambda value: value.lower().replace('-', '_').replace(' ', '_')
-        for name in ordering.AFTER_XERJ:
+        for name in CANDIDATES:
             matches = [row for row in rows if normalized(row['name']) == normalized(name)]
             self.assertEqual(len(matches), 1, name)
             row = matches[0]
@@ -32,11 +38,11 @@ class CandidateCatalog(unittest.TestCase):
             for action in ('install', 'update', 'uninstall', 'doctor', 'status'):
                 self.assertTrue((ROOT / row[action + '_script']).is_file())
 
-    def test_tail_is_after_xerj_and_stable_without_duplicates(self):
+    def test_candidates_sort_alphabetically_without_duplicates(self):
         keys = ['Ollama', 'TruffleHog', 'Zotero', 'XERJ', 'Other_Future'] + [
-            key for key in ordering.AFTER_XERJ if key != 'TruffleHog']
+            key for key in CANDIDATES if key != 'TruffleHog']
         result = ordering.ordered(keys, {'Zotero', 'TruffleHog'})
-        self.assertEqual(result[-23:], ['XERJ'] + ordering.AFTER_XERJ)
+        self.assertEqual(result, sorted(keys, key=str.casefold))
         self.assertCountEqual(result, keys)
         self.assertEqual(ordering.ordered(result, {'Zotero', 'TruffleHog'}), result)
 

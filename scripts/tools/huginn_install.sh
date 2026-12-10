@@ -1702,6 +1702,9 @@ repair_huginn_google_stack() {
 }
 
 echo -e "${BLUE}Starte Installation von Huginn...${NC}"
+if [[ -d "$HUGINN_DIR/.git" && ! -L "$HUGINN_DIR" && ! -L "$HUGINN_DIR/.git" ]]; then
+  rm -f -- "$HUGINN_DIR/.git/openclaw-huginn-ready"
+fi
 echo -e "${YELLOW}Standard-Referenz: ${HUGINN_REPO_REF}.${NC}"
 echo -e "${YELLOW}Wenn du bewusst einen anderen Upstream-Stand testen willst, kannst du HUGINN_REPO_REF im Setup auswaehlen oder festlegen.${NC}"
 echo -e "${YELLOW}Port-Hinweis: Huginn nutzt upstream oft ${HUGINN_UPSTREAM_DEFAULT_PORT}; dieses Setup verwendet standardmaessig ${HUGINN_WEB_PORT}, damit kein Konflikt mit OpenClaw auf 3000 entsteht.${NC}"
@@ -1723,12 +1726,6 @@ echo -e "${GREEN}2/5: Hole Huginn aus GitHub...${NC}"
 checkout_huginn_ref
 echo -e "${YELLOW}Huginn Git-Ref nach Checkout: $(git -C "$HUGINN_DIR" describe --tags --exact-match 2>/dev/null || git -C "$HUGINN_DIR" branch --show-current 2>/dev/null || git -C "$HUGINN_DIR" rev-parse --short HEAD 2>/dev/null || echo unbekannt)${NC}"
 echo -e "${YELLOW}Huginn Commit nach Checkout: $(git -C "$HUGINN_DIR" rev-parse --short HEAD 2>/dev/null || echo unbekannt)${NC}"
-ensure_huginn_master_ruby
-if [ -n "$HUGINN_ACTIVE_RUBY_VERSION" ] && [ -x "$HUGINN_RBENV_ROOT/bin/rbenv" ]; then
-  activate_rbenv_shell
-  rbenv shell "$HUGINN_ACTIVE_RUBY_VERSION"
-  rbenv local "$HUGINN_ACTIVE_RUBY_VERSION" 2>/dev/null || true
-fi
 
 mkdir -p log tmp/pids tmp/sockets
 chmod -R u+rwX,go-w log tmp
@@ -1754,6 +1751,13 @@ if database_config_complete; then
   prepare_postgresql_database_for_huginn
 else
   echo -e "${YELLOW}Hinweis: Huginn-Datenbankkonfiguration ist noch nicht vollstaendig. Bundler darf weiter vorbereiten, die DB-Initialisierung stoppt spaeter mit Reparaturhinweisen.${NC}"
+fi
+
+ensure_huginn_master_ruby
+if [ -n "$HUGINN_ACTIVE_RUBY_VERSION" ] && [ -x "$HUGINN_RBENV_ROOT/bin/rbenv" ]; then
+  activate_rbenv_shell
+  rbenv shell "$HUGINN_ACTIVE_RUBY_VERSION"
+  rbenv local "$HUGINN_ACTIVE_RUBY_VERSION" 2>/dev/null || true
 fi
 
 echo -e "${GREEN}4/5: Installiere Ruby Gems mit Bundler...${NC}"
@@ -1883,9 +1887,8 @@ if ! database_config_complete; then
   echo "RAILS_ENV=production bundle exec rake db:migrate"
   echo "RAILS_ENV=production bundle exec rake db:seed"
   echo "RAILS_ENV=production bundle exec rails server -p ${HUGINN_WEB_PORT}"
-  mark_current_tool_installed
-  echo -e "${GREEN}Huginn wurde als vorbereitet markiert.${NC}"
-  exit 0
+  echo -e "${YELLOW}Huginn ist nur vorbereitet. Die Installation ist unvollstaendig.${NC}"
+  exit 1
 fi
 
 echo -e "${GREEN}5/5: Initialisiere Datenbank...${NC}"
@@ -2082,5 +2085,7 @@ echo -e "${YELLOW}Port-Hinweis: Upstream-Default ${HUGINN_UPSTREAM_DEFAULT_PORT}
 echo -e "${YELLOW}Dienst-Status: sudo systemctl status ${HUGINN_SYSTEMD_WEB_SERVICE} ${HUGINN_SYSTEMD_WORKER_SERVICE}${NC}"
 echo -e "${YELLOW}Dienst-Neustart: sudo systemctl restart ${HUGINN_SYSTEMD_WEB_SERVICE} ${HUGINN_SYSTEMD_WORKER_SERVICE}${NC}"
 
+bundle check
+HUGINN_DIR="$HUGINN_DIR" bash "$SCRIPT_DIR/huginn_check.sh" --record
 mark_current_tool_installed
 echo -e "${GREEN}Huginn Installation abgeschlossen.${NC}"

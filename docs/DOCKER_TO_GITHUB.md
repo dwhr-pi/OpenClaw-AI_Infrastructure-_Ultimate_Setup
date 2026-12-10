@@ -223,12 +223,26 @@ keinen Buildmarker. Die Tabelle oben und das Manifest unterscheiden verfuegbare 
 von offenen Migrationen.
 
 - Apache Tika baut die Server-Distribution einschliesslich Bibliotheken als ZIP. Die einzelne
-  Server-JAR ohne `lib/` waere kein vollstaendiges Paket.
+  Server-JAR ohne `lib/` waere kein vollstaendiges Paket. Der Installer verwendet ein vorhandenes
+  JDK 17 oder bietet auf Debian-/Ubuntu-Systemen das Headless-JDK als APT-Buildabhaengigkeit an.
+  Fehlt Maven ab 3.9, bietet der Installer das fest gepinnte Apache Maven 3.10.0 als privates,
+  SHA256-geprueftes Buildwerkzeug an.
+- CrowdSec baut den gepinnten Commit mit seiner GitHub-Release-Version `v1.8.2-rc2`.
+  Die Versionsangabe wird an Make uebergeben, weil der flache Quellen-Checkout keine Tags
+  laedt. Der Installer prueft Go ab 1.27.1 und die native RE2-Buildbibliothek.
+- Healthchecks benoetigt wegen des gepinnten Django 6.1.2 Python ab 3.12. Nach Zustimmung
+  kann der Installer UV und privates Python 3.13 bereitstellen. Die Vorbereitung startet
+  keinen Webdienst und fuehrt keine Datenbankmigration aus.
 - Appsmith baut Client, RTS, MCP und Java-Server. Budibase baut seinen Workspace mit Server, Worker,
   Builder und Client. MongoDB/CouchDB, Redis, S3, Reverse Proxy und Prozessverwaltung werden nicht
   stillschweigend eingerichtet.
+- Budibase baut jeweils ein Workspace-Paket zur Zeit. Yarn darf zwei Netzwerkabrufe und einen
+  Kompilierprozess parallel ausfuehren. Die Vorpruefung verlangt 7 GiB verfuegbaren RAM und
+  32 GiB freien Speicher. Node/npm und Yarn Classic koennen nach Zustimmung privat eingerichtet
+  werden. Der vollstaendige Build unter dieser RAM-Grenze muss separat abgenommen werden.
 - Argilla baut das Frontend in das statische Verzeichnis seines Serverpakets, bevor dieses lokal
-  installiert wird. Keine Default-Benutzer, Suchindizes oder Datenbankmigrationen. Redis und
+  installiert wird. Fehlendes uv, Node/npm und ein passendes Python koennen im Tool-Verzeichnis
+  nach Zustimmung bereitgestellt werden. Keine Default-Benutzer, Suchindizes oder Datenbankmigrationen. Redis und
   Elasticsearch/OpenSearch separat bereitstellen.
 - ArchiveBox installiert das Python-Paket aus dem Checkout, ohne `init`/`setup`, Browserinstallation
   oder Archivierungsauftrag. Der Pin verlangt Python >=3.13.

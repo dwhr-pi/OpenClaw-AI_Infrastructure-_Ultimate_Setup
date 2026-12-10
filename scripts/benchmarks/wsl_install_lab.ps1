@@ -8,6 +8,7 @@ param(
     [string]$RootfsTar,
     [string]$RootfsSha256,
     [string]$ApprovalsFile,
+    [string[]]$Tools,
     [ValidateRange(2048, 1048576)][int]$HostReserveMiB = 8192,
     [switch]$ConfirmNewDistribution,
     [switch]$ConfirmBuildAndUninstall
@@ -25,6 +26,12 @@ if ($Distribution -cnotmatch '^OpenClaw-InstallLab-[A-Za-z0-9-]{1,48}$') {
 $planText = & $Python -I -B (Join-Path $PSScriptRoot 'install_lab.py') plan
 if ($LASTEXITCODE -ne 0) { throw 'Offline plan failed; no WSL action.' }
 $plan = ($planText -join "`n") | ConvertFrom-Json
+if ($Tools) {
+    foreach ($toolId in $Tools) {
+        if ($toolId -cnotin @($plan.tools.tool)) { throw "Unknown tool ID: $toolId" }
+    }
+    $plan.tools = @($plan.tools | Where-Object { $_.tool -cin $Tools })
+}
 if ($Action -eq 'Plan') {
     [pscustomobject]@{ distribution = $Distribution; executed = $false; tools = $plan.tools } |
         ConvertTo-Json -Depth 8

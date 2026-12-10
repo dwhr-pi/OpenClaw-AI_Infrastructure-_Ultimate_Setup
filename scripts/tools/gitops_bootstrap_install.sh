@@ -34,11 +34,18 @@ if (($# == 0)) || [[ $# == 1 && $1 == --interactive-plan ]]; then
       'Mit vorbereiteten Werten: bash scripts/bootstrap_gitops.sh --plan --artifacts /privat/artifacts.json --private-address 10.7.0.2'
     exit 3
   fi
-  if ! gitops_read_plan_value 'Absoluter Pfad zur geprueften Artefakt-JSON [Enter: verschieben]: '; then
+  saved_artifacts="${OPENCLAW_USER_DATA_DIR:-$HOME/.openclaw_ultimate_user_data}/gitops/artifacts.json"
+  if [[ -f "$saved_artifacts" && ! -L "$saved_artifacts" ]]; then
+    printf '%s\n' 'Gesicherte Artefaktliste gefunden. [1] wiederverwenden oder einen anderen absoluten Pfad angeben.'
+  fi
+  if ! gitops_read_plan_value 'Vollständiger Pfad zur geprüften GitOps-Datei, ggf. [1] für die gesicherte Liste [Enter: verschieben]: '; then
     printf '\nPlanung verschoben; keine Aenderung.\n'
     exit 3
   fi
   artifacts="$REPLY"
+  if [[ "$artifacts" == 1 ]]; then
+    artifacts="$saved_artifacts"
+  fi
   if [[ "$artifacts" != /* || ! -f "$artifacts" || -L "$artifacts" ]]; then
     printf '\nPlanung nicht gestartet: eine vorhandene absolute JSON-Artefaktdatei ohne Symlink angeben.\n' >&2
     printf 'Keine Adresse abgefragt und keine Installation gestartet. Anleitung: docs/GITOPS_SMALL_VPS.md.\n' >&2

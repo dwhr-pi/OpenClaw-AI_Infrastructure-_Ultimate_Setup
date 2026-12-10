@@ -169,7 +169,7 @@ class GapToolTests(unittest.TestCase):
             self.assertFalse(any(str(call.args[0][0]).endswith("/hermes") for call in run.call_args_list))
 
     def test_hermes_missing_python_declined_before_checkout(self):
-        with tempfile.TemporaryDirectory() as temporary, patch.dict(os.environ, {"HERMES_PYTHON_BIN": "", "HERMES_INSTALL_PYTHON": "0"}), patch.object(tool.shutil, "which", return_value=None), patch.object(tool, "executable", return_value="uv"), patch.object(tool, "reserve"), patch.object(tool, "git") as git, patch.object(tool, "run") as run, redirect_stdout(io.StringIO()):
+        with tempfile.TemporaryDirectory() as temporary, patch.dict(os.environ, {"HERMES_PYTHON_BIN": "", "HERMES_INSTALL_PYTHON": "0"}), patch.object(tool.shutil, "which", return_value=None), patch("native_uv.select", return_value="/private/uv"), patch.object(tool, "reserve"), patch.object(tool, "git") as git, patch.object(tool, "run") as run, redirect_stdout(io.StringIO()):
             base, runtime, marker = self.fixture(temporary, "hermes_agent_jarvis")
             with self.assertRaisesRegex(ValueError, "Kein Hermes-Quellcode"):
                 tool.install(runtime, marker, base, self.spec)
@@ -212,7 +212,7 @@ class GapToolTests(unittest.TestCase):
                 self.assertIn("nicht freigegeben", output.getvalue())
 
     def test_hermes_failed_python_download_rolls_back_new_runtime(self):
-        with tempfile.TemporaryDirectory() as temporary, patch.dict(os.environ, {"HERMES_PYTHON_BIN": "", "HERMES_INSTALL_PYTHON": "1"}), patch.object(tool.shutil, "which", return_value=None), patch.object(tool, "executable", return_value="uv"), patch.object(tool, "reserve"), patch.object(tool, "git") as git, redirect_stdout(io.StringIO()):
+        with tempfile.TemporaryDirectory() as temporary, patch.dict(os.environ, {"HERMES_PYTHON_BIN": "", "HERMES_INSTALL_PYTHON": "1"}), patch.object(tool.shutil, "which", return_value=None), patch("native_uv.select", return_value="/private/uv"), patch.object(tool, "reserve"), patch.object(tool, "git") as git, redirect_stdout(io.StringIO()):
             base, runtime, marker = self.fixture(temporary, "hermes_agent_jarvis")
             keep = base / "keep.log"
             keep.write_text("existing")

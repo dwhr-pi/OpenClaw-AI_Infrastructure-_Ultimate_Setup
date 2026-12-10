@@ -160,6 +160,7 @@ dialog() {
       printf '%s\\n' "$BATCH_CHOICE"
       return "$MENU_RC"
       ;;
+    *"Auswahl für künftige Durchläufe"*) return 1 ;;
     *) printf 'TOOL_QUESTION\\n'; return 1 ;;
   esac
 }
@@ -179,10 +180,10 @@ source "scripts/lang/$1.sh"
             'run_tool_script Outlines doctor\n'))
         self.assertNotIn('RUN_ARG:--install-build-deps', result.stdout)
         self.assertNotIn('TOOL_QUESTION', result.stdout)
-        self.assertEqual(result.stdout.count('CHILD_DENY:1'), 2)
+        self.assertEqual(result.stdout.count('CHILD_DENY:1'), 3)
         self.assertIn('POLICY_AFTER:unset', result.stdout)
         self.assertIn('RUN_ARG:/fixture/scripts/tools/outlines_doctor.sh', result.stdout)
-        self.assertIn('Nein: keine zusaetzlichen Buildwerkzeuge installieren', result.stderr)
+        self.assertIn('Keine zusätzlichen Buildwerkzeuge', result.stderr)
 
     def test_batch_buttons_use_all_ten_selected_language_packs(self):
         for language in ('de', 'en', 'fr', 'es', 'eo', 'zh', 'ja', 'ru', 'ar', 'he'):
@@ -272,8 +273,8 @@ source "scripts/lang/$1.sh"
         self.assertIn('RUN_ARG:/fixture/scripts/tools/outlines_doctor.sh', result.stdout)
         for queue in ('Outlines', ''):
             with self.subTest(queue=queue):
-                result = self.batch_prerequisites(queue=queue)
-                self.assertNotIn('MENU_ARG:', result.stderr)
+                result = self.batch_prerequisites(queue=queue, choice='ask')
+                self.assertEqual(result.stderr.count('MENU_ARG:--menu'), 1)
                 self.assertNotIn('RUN_ARG:--install-build-deps', result.stdout)
 
     def test_next_batch_requires_its_own_choice(self):

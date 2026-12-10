@@ -15,6 +15,13 @@ echo "Primaerquelle: $ACTIONLINT_REPO_URL"
 ensure_base_apt_packages git ca-certificates
 
 export GOTOOLCHAIN=local GOENV=off GOWORK=off GOTELEMETRY=off
+if [[ -z "${ACTIONLINT_GO_BIN:-}" ]]; then
+  source "$ROOT_DIR/scripts/tools/helpers/linux_go_path.sh"
+  if ! require_linux_go 25 actionlint; then
+    end_measurement failed
+    exit 1
+  fi
+fi
 go_bin="${ACTIONLINT_GO_BIN:-go}"
 go_version="$("$go_bin" version 2>/dev/null || true)"
 if [[ ! "$go_version" =~ ^go[[:space:]]version[[:space:]]go([0-9]+)\.([0-9]+)(\.[0-9]+)?[[:space:]]linux/ ]]; then

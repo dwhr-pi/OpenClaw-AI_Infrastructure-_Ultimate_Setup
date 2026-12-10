@@ -1,10 +1,15 @@
 """Offline contracts for the remaining container-to-source entrypoints."""
 import json
 from pathlib import Path
+import re
+import shutil
+import subprocess
+import sys
 import unittest
 
 
 ROOT = Path(__file__).resolve().parents[1]
+BASH = 'C:/Program Files/Git/bin/bash.exe' if sys.platform == 'win32' else shutil.which('bash')
 
 
 class DockerRemainderTests(unittest.TestCase):
@@ -43,6 +48,24 @@ class DockerRemainderTests(unittest.TestCase):
                 item = self.tools[key]
                 self.assertIsNone(item['recipe'])
                 self.assertTrue(item['blocked_reason'])
+
+    @unittest.skipUnless(BASH and Path(BASH).is_file(), 'Bash erforderlich')
+    def test_autogpt_menu_skips_before_installation(self):
+        setup = (ROOT / 'setup_ultimate.sh').read_text(encoding='utf-8')
+        attempt = re.search(r'^install_tool_attempt\(\) \{\n.*?^\}', setup, re.M | re.S).group()
+        command = (
+            'dialog() { printf "%s\\n" "$@"; };\n'
+            + attempt
+            + '\nbegin_operation_measurement() { exit 99; }\n'
+            + 'run_tool_script() { exit 99; }\n'
+            + 'install_tool_attempt AutoGPT\n'
+        )
+        result = subprocess.run(
+            [BASH, '--noprofile', '--norc', '-s'],
+            input=command, capture_output=True, text=True, timeout=15,
+        )
+        self.assertEqual(result.returncode, 3, result.stderr)
+        self.assertIn('AutoGPT Platform: native Installation offen', result.stdout)
 
     def test_native_collector_uninstall_preserves_legacy(self):
         text = (ROOT / 'scripts/tools/opentelemetry_uninstall.sh').read_text(encoding='utf-8')

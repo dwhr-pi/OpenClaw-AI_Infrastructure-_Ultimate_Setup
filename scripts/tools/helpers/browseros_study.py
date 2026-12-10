@@ -10,11 +10,14 @@ import subprocess
 import sys
 
 import gap_tools as common
+from find_skills import require_available_ram
 import native_build_process as process
 
 KEY = 'browseros_study'
 SPEC = common.SPECS[KEY]
 PURPOSE = 'Fuer Studienzwecke und Weiterentwicklung; experimentell, keine Produktionsfreigabe.'
+BUILD_RAM_MIB = 16 * 1024
+BUILD_DISK_MIB = 100 * 1024
 
 
 def digest(path):
@@ -36,15 +39,20 @@ def build_status(base):
     return data.get('pin') == SPEC['pin'] and digest(base / name) == data.get('sha256')
 
 
+def build_resources(base):
+    if platform.system() != 'Linux' or platform.machine().lower() not in ('x86_64', 'amd64'):
+        raise ValueError('Experimenteller Vollbuild nur Linux/WSL x86_64; kein Windows-Crossbuild.')
+    require_available_ram(BUILD_RAM_MIB)
+    existing = base
+    while not existing.exists():
+        existing = existing.parent
+    common.reserve(existing, {'reserve_mb': BUILD_DISK_MIB})
+
+
 def preflight(base, confirmed):
     if not confirmed:
         raise ValueError('Build veraendert den separaten Chromium-Checkout. --confirm-chromium-changes erforderlich.')
-    if platform.system() != 'Linux' or platform.machine().lower() not in ('x86_64', 'amd64'):
-        raise ValueError('Experimenteller Vollbuild nur Linux/WSL x86_64; kein Windows-Crossbuild.')
-    common.reserve(base, {'reserve_mb': 102400})
-    memory = dict(line.split(':', 1) for line in Path('/proc/meminfo').read_text().splitlines())
-    if int(memory['MemAvailable'].split()[0]) < 16 * 1024**2:
-        raise ValueError('BrowserOS-Vollbuild: mindestens 16 GiB verfuegbarer RAM erforderlich.')
+    build_resources(base)
     chromium = common.checked(base / 'chromium/src')
     common.checked(chromium / '.git')
     if not (chromium / '.git').is_dir():
@@ -129,7 +137,7 @@ def main(argv=None):
     print(PURPOSE)
     if args.dry_run or args.action == 'plan':
         print(json.dumps(dict(**SPEC, target=str(runtime), full_build=args.build_browser,
-                              full_build_reserve_mb=102400, full_build_ram_gib=16), indent=2))
+                              full_build_reserve_mb=BUILD_DISK_MIB, full_build_ram_gib=BUILD_RAM_MIB // 1024), indent=2))
         print('Nur Plan; kein Download/Build/Browserstart. Standard: nur Studienquellen.')
         return 0
     if args.action in ('status', 'check', 'doctor'):
@@ -145,10 +153,25 @@ def main(argv=None):
     full = args.build_browser
     confirmed = args.confirm_chromium_changes
     if args.action == 'install' and not full and sys.stdin.isatty():
-        print('1: nur GitHub-Quellen fuer Studien/Weiterentwicklung (Standard); 2: experimenteller Chromium-Vollbuild')
-        full = input('Auswahl [1]: ').strip() == '2'
+        build_available = True
+        try:
+            build_resources(base)
+        except (OSError, ValueError) as error:
+            build_available = False
+            print('Chromium-Vollbuild derzeit nicht verfuegbar:', error)
+        print('1: nur GitHub-Quellen fuer Studien/Weiterentwicklung (Standard); 0: ueberspringen')
+        if build_available:
+            print('2: experimenteller Chromium-Vollbuild')
+        selection = input('Auswahl [1]: ').strip()
+        if selection not in ('', '1') and (selection != '2' or not build_available):
+            print('Keine Installation ausgewaehlt.')
+            return 3
+        full = selection == '2'
         if full:
             confirmed = input('Chromium wird veraendert; >=100 GiB frei / >=16 GiB RAM. Bewusst bauen? [j/N]: ').strip().lower() in ('j', 'ja', 'y', 'yes')
+            if not confirmed:
+                print('Chromium-Vollbuild nicht bestaetigt.')
+                return 3
     if full and args.action not in ('install', 'update'):
         raise ValueError('--build-browser nur fuer Install/Update oder Plan.')
     with common.operation(base, args.action, tool='BrowserOS_Study'):

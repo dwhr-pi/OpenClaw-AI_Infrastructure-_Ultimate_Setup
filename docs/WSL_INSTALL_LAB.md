@@ -29,14 +29,19 @@ Kein Weg umgeht bestehende Source-/Build-/Besitz- oder Implementierungssperren.
 
 ## Verbindlicher Ablauf
 
+Im Setup führt **Optionen → 24** zur Anleitung. Der Windows-Starter kann mit
+`-Tools @('caddy', 'traefik')` auf ausgewählte Registry-IDs begrenzt werden.
+Die Auswahl steht sowohl für den Offline-Plan als auch für den echten
+Installations- und Deinstallationslauf zur Verfügung.
+
 1. Plan unter Windows, ohne WSL-Abfrage, Download oder Verzeichniserzeugung.
-2. Spaeter expliziter Run: verifiziertes frisches Ubuntu-24.04-Rootfs-TAR mit unabhaengig bestaetigtem SHA256.
+2. Später expliziter Run: verifiziertes frisches Ubuntu-24.04-Rootfs-TAR mit unabhängig bestätigtem SHA256.
 3. Nur neue Distribution `OpenClaw-InstallLab-NAME` und neuer lokaler Speicherordner.
-4. Basisabhaengigkeiten per apt ausschliesslich innerhalb dieser neuen Distribution bereitstellen.
-5. Eigenen nichtprivilegierten Lab-Benutzer anlegen; Windows-Automount/Interop und systemd fuer die Lab-Distro deaktivieren.
+4. Basisabhängigkeiten per apt ausschließlich innerhalb dieser neuen Distribution bereitstellen.
+5. Eigenen nichtprivilegierten Lab-Benutzer anlegen; Windows-Automount/Interop und systemd für die Lab-Distro deaktivieren.
 6. Nur diese neue Distro beenden/neustarten, damit ihre Einstellungen wirksam werden.
-7. Fuer jedes Tool neu Speicher, RAM und exakte Freigabe pruefen; bei Platzmangel ueberspringen.
-8. GitHub-Source-Build einschliesslich notwendiger gepruefter privater Toolchain, Doctor und freigegebenem CLI-Probe.
+7. Für jedes Tool neu Speicher, RAM und exakte Freigabe prüfen; bei Platzmangel überspringen.
+8. GitHub-Source-Build einschließlich notwendiger geprüfter privater Toolchain, Doctor und freigegebenem CLI-Probe.
 9. Native Deinstallation, danach nur das eindeutig diesem frischen Test gehoerende Daten-/Toolchain-Verzeichnis entfernen.
 10. Messbericht nach Windows exportieren. Normale Tool-Statusdateien bleiben unberuehrt.
 

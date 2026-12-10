@@ -62,6 +62,20 @@ class ScriptQualityTests(unittest.TestCase):
             probe.assert_not_called()
         self.assertFalse(self.root.exists())
 
+    def test_explicit_source_files_are_verified_without_python_module(self):
+        for key, spec in scripts.TOOLS.items():
+            with self.subTest(tool=key):
+                base, source, _ = scripts.paths(key)
+                self.fetch(base, source, spec)
+                with mock.patch.dict(scripts.verify.__globals__, {
+                    "git": mock.Mock(side_effect=[spec["pin"], spec["url"], "",
+                                                   spec["pin"], spec["url"], ""]),
+                }):
+                    scripts.verify(source, spec)
+                    (source / spec["files"][-1]).unlink()
+                    with self.assertRaisesRegex(ValueError, "Quellbestand unvollstaendig"):
+                        scripts.verify(source, spec)
+
     def test_install_update_check_and_uninstall_each_tool(self):
         for tool in scripts.TOOLS:
             self.assertEqual(self.invoke(tool), 0)

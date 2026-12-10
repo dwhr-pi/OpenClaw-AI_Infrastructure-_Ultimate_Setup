@@ -1,9 +1,12 @@
 # OpenClaw & AI Infrastructure - Ultimate Setup
 
+[Erste Schritte bei Installationsfehlern: lokale Logs mit Codex, Qwen oder Claude auswerten](docs/INSTALLATION_REPAIR_WORKFLOW.md).
+Im Startmenü öffnet Punkt **19** den Ablauf für Diagnose, Testlabor und geprüfte Reparaturvorschläge.
+
 **Alle Tools im Blick:** Browser oder Desktop.
 
-**Auch Kubernetes/K3s laesst sich grafisch anzeigen:** Headlamp als Browseroberflaeche oder Windows-App,
-Grafana fuer Messwerte und Alarme, optional eine gemeinsame Tool-Startseite.
+**Auch Kubernetes/K3s lässt sich grafisch anzeigen:** Headlamp als Browseroberflaeche oder Windows-App,
+Grafana für Messwerte und Alarme, optional eine gemeinsame Tool-Startseite.
 [Dashboard-Einstieg und Installationsgrenzen](docs/TOOL_DASHBOARD_BROWSER_DESKTOP.md).
 [Boardroom](docs/tools/boardroom.md) hilft bei Entscheidungen, ist aber selbst kein Dashboard.
 Noch keine fertig eingerichtete Gesamtsicht: Katalog, Installation und laufende Dienste bleiben getrennt.

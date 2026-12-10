@@ -95,7 +95,7 @@ echo done
 ''')
         self.assertEqual(output.splitlines(), ["done"])
 
-    def test_separator_is_between_core_and_alphabetical_tools(self):
+    def test_checklist_preserves_input_order_without_separator(self):
         source = (ROOT / "setup_ultimate.sh").read_text(encoding="utf-8")
         menu = source.split("show_tool_management_menu() {", 1)[1]
         start = re.search(r'(?m)^\s+TOOL_CHECKLIST_OPTIONS=\(\)', menu).start()
@@ -110,7 +110,7 @@ installed_tool_count=0
 ''' + block + '\nprintf "%s\\n" "${TOOL_CHECKLIST_OPTIONS[@]}"')
         rows = output.splitlines()
         tags = rows[::3]
-        self.assertEqual(tags, ["Ollama", "OpenClaw", "Ruflo", "__TOOLS_SEPARATOR__", "ACE_Step_15", "Act"])
+        self.assertEqual(tags, ["Ollama", "OpenClaw", "Ruflo", "ACE_Step_15", "Act"])
         self.assertNotRegex(source, r'^TOOL_KEYS.*__TOOLS_SEPARATOR__', "separator is not a tool")
         self.assertIn('/^__TOOLS_SEPARATOR__$/d', menu)
 

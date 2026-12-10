@@ -13,6 +13,8 @@ import webinar_releases as releases
 
 NPM = "10.9.9"
 SUPPORTED_TOOLS = {
+    'budibase': ('Budibase', 'budibase', 'BUDIBASE_INSTALL_RUNTIME_LIBS'),
+    'argilla': ('Argilla', 'argilla', 'ARGILLA_INSTALL_RUNTIME_LIBS'),
     'node_red': ('Node-RED', 'node-red', 'NODE_RED_INSTALL_RUNTIME_LIBS'),
     'perplexity_mcp': ('Perplexity_MCP', 'perplexity_mcp', 'PERPLEXITY_MCP_INSTALL_RUNTIME_LIBS'),
 }
@@ -72,6 +74,9 @@ def unpack(archive, payload, arch):
 
 
 def select(base, spec, approved=False, allow_download=False):
+    approved = approved or os.environ.get("OPENCLAW_BATCH_APPROVE_NODE") == "1"
+    if os.environ.get("OPENCLAW_BUILD_DEPS_DENY") == "1":
+        approved = allow_download = False
     version = spec["recipe"].get("private_node_npm")
     if version is None:
         return None

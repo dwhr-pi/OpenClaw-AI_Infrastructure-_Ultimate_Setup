@@ -139,6 +139,9 @@ def unpack_node(archive, destination, arch, version=NODE):
 
 
 def select(base, spec, approved=False, allow_download=False):
+    approved = approved or os.environ.get("OPENCLAW_BATCH_APPROVE_NODE") == "1"
+    if os.environ.get("OPENCLAW_BUILD_DEPS_DENY") == "1":
+        approved = allow_download = False
     recipe = spec["recipe"]
     if not recipe.get("private_node"):
         return None

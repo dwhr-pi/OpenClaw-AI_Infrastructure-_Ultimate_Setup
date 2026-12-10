@@ -81,7 +81,7 @@ class NativeToolMenuTests(unittest.TestCase):
 
     def test_labels_preserve_blockers_and_ordering(self):
         result = self.shell(self.menu() + 'printf "%s\\n" "${TOOL_KEYS[@]}"')
-        self.assertEqual(result[:3], ["Ollama", "OpenClaw", "Ruflo"])
+        self.assertEqual(result, sorted(result, key=str.casefold))
         self.assertLess(result.index("Caddy"), result.index("CrowdSec"))
         labels = self.shell(self.menu() + 'printf "%s\\n" "${TOOLS[Rhasspy]}" "${TOOLS[Promtail]}" "${TOOLS[Watchtower]}"')
         self.assertIn("OFFEN", labels[0])
@@ -90,14 +90,14 @@ class NativeToolMenuTests(unittest.TestCase):
         native_status = (ROOT / "scripts/helpers/native_tool_status.sh").read_text(encoding="utf-8")
         self.assertIn('NATIVE_TOOL_STATUS_KEYS+=("${NATIVE_GITHUB_TOOL_KEYS[@]}")', native_status)
 
-    def test_future_metadata_additions_are_registered_exactly_once_after_z(self):
+    def test_future_metadata_additions_are_registered_once_and_sorted(self):
         self.setup = self.setup.replace('TOOL_KEYS+=("Markdown_Docs_Server")',
                                         'TOOL_KEYS+=("Markdown_Docs_Server" "AAA_Future_Metadata_Fixture")')
         result = self.shell(self.menu() + 'printf "%s\\n" "${TOOL_KEYS[@]}"')
         self.assertEqual(result.count('Markdown_Docs_Server'), 1)
         self.assertEqual(result.count('AAA_Future_Metadata_Fixture'), 1)
-        self.assertLess(result.index('Zotero'), result.index('Markdown_Docs_Server'))
-        self.assertLess(result.index('Markdown_Docs_Server'), result.index('AAA_Future_Metadata_Fixture'))
+        self.assertLess(result.index('Markdown_Docs_Server'), result.index('Zotero'))
+        self.assertLess(result.index('AAA_Future_Metadata_Fixture'), result.index('Markdown_Docs_Server'))
 
 
     def test_metadata_has_no_startup_probe_and_stdin_guard_is_nounset_safe(self):

@@ -57,7 +57,8 @@ def verify(source, spec):
             git(source, "remote", "get-url", "origin") != spec["url"] or
             git(source, "status", "--porcelain", "--untracked-files=all")):
         raise ValueError("Fremde/veraenderte Quelle; kein Reset oder latest-Pull.")
-    for name in spec.get("files", ("LICENSE", "setup.py", spec["module"])):
+    files = spec["files"] if "files" in spec else ("LICENSE", "setup.py", spec["module"])
+    for name in files:
         if not checked(source / name).is_file():
             raise ValueError("Quellbestand unvollstaendig: " + name)
 
