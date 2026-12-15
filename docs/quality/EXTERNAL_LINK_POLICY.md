@@ -27,6 +27,11 @@ CI-Befund vom 15.12.2026.
 Ansible und e-Sbírka verweisen auf die offizielle Dokumentationsquelle
 bzw. die aktuelle amtliche Domain.
 
+Der NVIDIA-Forumsbeitrag vom 10.09.2025 lieferte im nächsten Vollcheck
+auch über die Themenadresse wieder HTTP 429. Die genaue Adresse steht
+weiterhin als datierte Forumsreferenz in den vier Dokumenten. Der
+NVIDIA-Quickstart bleibt eine eigenständige Quelle für die API-Nutzung.
+
 ## PR 31: doppelte Vollpruefungen einreihen (24.11.2026)
 
 Die beiden Voll-Linkchecks zu `80eafd25d59278ce6f80c8e521953764f285a5e4` scheiterten
