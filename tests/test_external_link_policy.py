@@ -209,7 +209,7 @@ class ExternalLinkPolicyTests(unittest.TestCase):
         self.assertNotIn("continue-on-error", dedicated)
         health = (ROOT / ".github/workflows/repo-health.yml").read_text(encoding="utf-8")
         self.assertIn('set -euo pipefail', dedicated)
-        self.assertIn('xargs -0 -r node scripts/quality/check_markdown_links.cjs', dedicated)
+        self.assertIn('xargs -0 -r -n 24 -P 4 node scripts/quality/check_markdown_links.cjs', dedicated)
         for event in ('push', 'pull_request', 'workflow_dispatch'):
             self.assertIn(f'  {event}:\n', dedicated)
         self.assertIn('timeout-minutes: 35', dedicated)

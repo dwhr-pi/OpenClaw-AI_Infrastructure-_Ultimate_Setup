@@ -20,7 +20,7 @@ API-Keys wurden verwendet.
   Free-Modell-Limit ist eine andere Schwelle. [Support](https://openrouter.ai/support) nennt USDC
   und PayPal in Arbeit. Free-Modellbeschreibungen/AGB sind nicht durch einen Accounttest
   abgeglichen.
-- token8341: [Homepage](https://www.token8341.com/en) wirbt weiter mit 0,5 CNY Trial und Bonus ab 5
+- token8341: Homepage (`https://www.token8341.com/en`) wirbt weiter mit 0,5 CNY Trial und Bonus ab 5
   CNY. Konkrete Zahlarten und KYC bleiben offen; Endpunktwidersprueche werden durch diese Werbung
   nicht aufgeloest.
 - Gemini: aktuelles [Billing](https://ai.google.dev/gemini-api/docs/billing) beschreibt bei

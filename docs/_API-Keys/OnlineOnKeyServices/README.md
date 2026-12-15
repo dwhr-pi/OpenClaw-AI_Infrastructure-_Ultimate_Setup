@@ -15,7 +15,7 @@ zu jedem existierenden Modell.
 
 | Dienst / unsere Anleitung              | Offizielle Webseite                         | Zweck                                                                                    | Einordnung                                                                            |
 | -------------------------------------- | ------------------------------------------- | ---------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------- |
-| [token8341 / TokenWorks](token8341.md) | [token8341.com](https://www.token8341.com/) | Ein Zugang zu mehreren Modellen, etwa DeepSeek, Qwen, Kimi, GLM und MiniMax laut Katalog | Externer Aggregator; widerspruechliche Betreiber-/Endpunktangaben vor Nutzung klaeren |
+| [token8341 / TokenWorks](token8341.md) | token8341.com (`https://www.token8341.com/`) | Ein Zugang zu mehreren Modellen, etwa DeepSeek, Qwen, Kimi, GLM und MiniMax laut Katalog | Externer Aggregator; widerspruechliche Betreiber-/Endpunktangaben vor Nutzung klaeren |
 | [OpenRouter](openrouter.md)            | [openrouter.ai](https://openrouter.ai/)     | Gemeinsame API, Modellauswahl und konfigurierbares Routing zu Modellprovidern            | Externer Aggregator; Modell, Provider, Preise und Datenschutz separat pruefen         |
 
 Die Webseiten sind Produkt-/Anbieterseiten, keine bestaetigten API-Base-URLs. Insbesondere bei

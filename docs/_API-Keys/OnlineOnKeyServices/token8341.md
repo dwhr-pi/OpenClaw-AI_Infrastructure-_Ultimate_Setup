@@ -1,12 +1,16 @@
 # token8341 / TokenWorks: optionales externes API-Gateway
 
+> Abrufstand 15.12.2026: Die in Code gesetzten Webseiten des Anbieters
+> waren im Linkcheck oder beim direkten Abruf nicht erreichbar.
+> Die Adressen bleiben zur Nachprüfung erhalten.
+
 **Sinn und Zweck: Ein API-Schluessel und ein gemeinsamer Endpunkt fuer mehrere KI-Modelle
 verschiedener Anbieter.** Statt fuer jedes Modell einen eigenen Zugang und eine eigene Abrechnung
 einzurichten, waehlt dein Client ueber den Modellnamen den gewuenschten Dienst hinter diesem
 Gateway.
 
 **Anbieter-Webseite laut Betreiberauftritt:**
-[TokenWorks / token8341.com](https://www.token8341.com/). Dies ist kein bestaetigter API-Endpunkt
+TokenWorks / token8341.com (`https://www.token8341.com/`). Dies ist kein bestaetigter API-Endpunkt
 und hebt die unten dokumentierten Widersprueche oder Sicherheitswarnungen nicht auf.
 
 ```text
@@ -31,13 +35,13 @@ verifiziert werden. Siehe [Recherche und Quellenbewertung](#recherche-und-quelle
 
 ## Einordnung und Nutzen
 
-TokenWorks bietet laut [API-Dokumentation](https://www.token8341.com/en/docs) einen gemeinsamen
+TokenWorks bietet laut API-Dokumentation (`https://www.token8341.com/en/docs`) einen gemeinsamen
 API-Key und OpenAI-kompatibles Chat Completions an. Das kann Anbieterwechsel, Schluesselverwaltung
 und Abrechnung vereinfachen. Es ist ein **externer Cloud-Dienst**, keine auf Kubernetes
 installierbare Open-Source-Inferenz und kein GitHub-/Docker-Installationsziel. Ein eigener
 Kubernetes-Client macht die Verarbeitung beim Anbieter nicht lokal.
 
-Die [Preisseite](https://www.token8341.com/en/pricing) fuehrt DeepSeek, Qwen (Alibaba), GLM (Zhipu),
+Die Preisseite (`https://www.token8341.com/en/pricing`) fuehrt DeepSeek, Qwen (Alibaba), GLM (Zhipu),
 Kimi (Moonshot), MiniMax und `gpt-oss-120b` auf. Das sind Katalogangaben, kein Nachweis von
 Verfuegbarkeit, Modellidentitaet oder Qualitaet. Modell-ID, Kontofreigabe und Funktionen vor jedem
 Einsatz pruefen; Modellnamen nicht aus Marketingnamen ableiten.
@@ -49,7 +53,7 @@ nicht einfach beliebige OpenAI-Endpunkte; dessen Provider-/Protokolladapter sepa
 ## Endpunkt und getrennte Konfiguration
 
 Die englische API-Doku nennt **`https://www.token8341.com/v1`**. Andere
-[Betreiberbeispiele](https://token8341.com/ar) nennen `https://api.token8341.com/v1`. Dieser
+Betreiberbeispiele (`https://token8341.com/ar`) nennen `https://api.token8341.com/v1`. Dieser
 Widerspruch ist offen: vor dem Hinterlegen eines Keys den gueltigen Host im offiziellen Konto
 bestaetigen. Nicht automatisch zwischen Hosts umleiten oder Credentials testweise verteilen. Nur
 `token8341.com` ohne HTTPS/API-Pfad ist keine vollstaendige Basis-URL.
@@ -189,14 +193,14 @@ angelegt. Start-/Installationsschritte bleiben separat freizugeben.
 
 ## Trust-Faktor: Behauptung ist kein Audit
 
-Die [AGB](https://www.token8341.com/en/terms), Stand dort 08.10.2026, nennen Beijing Silicon-Carbon
+Die AGB (`https://www.token8341.com/en/terms`), Stand dort 08.10.2026, nennen Beijing Silicon-Carbon
 Phase Transition Intelligent Technology Co., Ltd. als Vertragspartner und chinesisches Recht. Sie
 beschreiben Inferenz durch Upstream-Anbieter; TokenWorks uebernimmt Routing, Zugang und Abrechnung.
 Kein unabhaengiger Unternehmens-, Sicherheits- oder Infrastruktur-Audit liegt dieser Integration
 zugrunde.
 
-Die [Ueber-uns-Seite](https://www.token8341.com/en/about) nennt eigene Rechenzentren, unter anderem
-Horinger, Hami und Zhongwei. Andere [lokalisierte Preisseiten](https://www.token8341.com/hi/pricing)
+Die Ueber-uns-Seite (`https://www.token8341.com/en/about`) nennt eigene Rechenzentren, unter anderem
+Horinger, Hami und Zhongwei. Andere lokalisierte Preisseiten (`https://www.token8341.com/hi/pricing`)
 nennen Horinger/Hohhot, Ulanqab und Zhongwei und werben mit Nicht-Reselling. Diese Angaben sind
 nicht gleichlautend und keine Zusage, wo ein bestimmter Request verarbeitet wird. Eigene Hardware
 schliesst Upstream-Routing nicht aus.
@@ -226,8 +230,8 @@ Firmen oder Krypto-Projekten mit dem Namen "TokenWorks" sind ebenfalls kein Bele
 
 | Punkt                           | Quellen und Beobachtung                                                                                                                                                                                            | Was daraus folgt                                                                                                                 |
 | ------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------- |
-| API-Host                        | [Englische API-Doku](https://www.token8341.com/en/docs), Abschnitt Base URL: `https://www.token8341.com/v1`; [arabische Betreiberseite](https://token8341.com/ar), Python-Beispiel: `https://api.token8341.com/v1` | Abweichung erneut nachvollziehbar. Keine der Seiten beweist durch sich allein, welcher Host fuer deinen Account freigegeben ist. |
-| Rechenzentren                   | Die arabische Seite nennt Horinger, Hami und Zhongwei; die [Hindi-Preisseite](https://www.token8341.com/hi/pricing), FAQ, nennt Horinger, Ulanqab und Zhongwei                                                     | Keine einheitliche Standortangabe und keine requestbezogene Verarbeitungszusage.                                                 |
+| API-Host                        | Englische API-Doku (`https://www.token8341.com/en/docs`), Abschnitt Base URL: `https://www.token8341.com/v1`; arabische Betreiberseite (`https://token8341.com/ar`), Python-Beispiel: `https://api.token8341.com/v1` | Abweichung erneut nachvollziehbar. Keine der Seiten beweist durch sich allein, welcher Host fuer deinen Account freigegeben ist. |
+| Rechenzentren                   | Die arabische Seite nennt Horinger, Hami und Zhongwei; die Hindi-Preisseite (`https://www.token8341.com/hi/pricing`), FAQ, nennt Horinger, Ulanqab und Zhongwei                                                     | Keine einheitliche Standortangabe und keine requestbezogene Verarbeitungszusage.                                                 |
 | Eigenbetrieb oder Weiterleitung | Standort-/Eigenhardwarewerbung steht neben [AGB, Abschnitte 1 und 5](https://token8341.com/fa/terms), die Upstream-Inferenz und moegliche alternative Retry-Kanaele beschreiben                                    | Klaerungsbedarf, aber kein logischer Beweis fuer Betrug: Eigenhardware und Upstream-Zugriff koennen nebeneinander existieren.    |
 
 Die AGB-Seite unter `/fa/terms` lieferte beim Abruf englischen Text mit Stand 08.10.2026. Die
@@ -323,10 +327,10 @@ diese Seite.
 
 | Punkt          | Einordnung am 20.10.2026                                                                                                                          |
 | -------------- | ------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Trial          | [Betreiberwerbung](https://token8341.com/ar) nennt 0,5 CNY Startguthaben. Vor Anmeldung im Konto bestaetigen.                                     |
+| Trial          | Betreiberwerbung (`https://token8341.com/ar`) nennt 0,5 CNY Startguthaben. Vor Anmeldung im Konto bestaetigen.                                     |
 | Aufladebonus   | Dort werden weitere 5 CNY ab einer Aufladung von mindestens 5 CNY beworben; Bedingungen/Anspruch nicht getestet.                                  |
 | EUR/USD        | Keine geprueften Tageskurse vorhanden. Die gelieferten EUR-/USD-Naeherungen werden nicht als Oktober-2026-Kurs uebernommen.                       |
-| Modellkosten   | Eingabe, Ausgabe, Cache, Einheiten und konkrete Modell-ID in der [Preisliste](https://www.token8341.com/en/pricing) pruefen; keine Spargarantie.  |
+| Modellkosten   | Eingabe, Ausgabe, Cache, Einheiten und konkrete Modell-ID in der Preisliste (`https://www.token8341.com/en/pricing`) pruefen; keine Spargarantie.  |
 | Zahlungsmittel | Firmenueberweisung wird beworben. Visa/Mastercard, Krypto, Alipay und WeChat Pay sind hier nicht belastbar bestaetigt; beim Betreiber nachfragen. |
 | Erstattung     | Laut AGB sind gutgeschriebene Aufladungen grundsaetzlich nicht erstattbar, vorbehaltlich ihrer Ausnahmen und geltenden Rechts.                    |
 | Referral       | Kein verifiziertes Partnerprogramm oder Affiliate-Link integriert. Spaetere Verguetung klar kennzeichnen, nicht als neutrale Empfehlung tarnen.   |

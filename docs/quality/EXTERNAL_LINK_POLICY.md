@@ -2,6 +2,21 @@
 
 Stand: 31.10.2026. Keine Merge- oder Produktionsfreigabe.
 
+## PR 37: Vollprüfung in begrenzten Gruppen (15.12.2026)
+
+Der Push-Linkcheck erreichte beim sequenziellen Durchlauf das Zeitlimit.
+Der Job verarbeitet weiterhin alle Markdown-Dateien. Bis zu vier Prozesse
+prüfen Gruppen von höchstens 24 Dateien. Jeder Prozess prüft die Dateien
+seiner Gruppe nacheinander. Push und Pull Request bleiben getrennte
+Vollprüfungen in derselben Warteschlange pro Commit. Zeitlimits, Retry-Regeln
+und Erfolgskriterien der Einzelprüfung gelten weiter.
+
+Zwei veraltete Open-WebUI-Links wurden auf die aktuellen Abschnitte der
+offiziellen Dokumentation umgestellt. Der NVIDIA-Verweis führt zum selben
+Forumsbeitrag über die erreichbare Themenadresse mit Sprungmarke. Die
+Token8341-Seiten mit nachgewiesenen Abrufproblemen bleiben als datierte
+Referenzen in der Anbieterdokumentation erhalten.
+
 ## PR 31: doppelte Vollpruefungen einreihen (24.11.2026)
 
 Die beiden Voll-Linkchecks zu `80eafd25d59278ce6f80c8e521953764f285a5e4` scheiterten
