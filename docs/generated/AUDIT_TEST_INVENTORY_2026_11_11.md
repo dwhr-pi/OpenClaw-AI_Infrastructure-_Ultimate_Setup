@@ -2279,7 +2279,7 @@ Parametrisierung und dynamisch erzeugte Tests koennen mehr Laufzeitfaelle liefer
 - `tests/test_gitops_small_vps.py:267`
   Prueffall: `test_new_documentation_links_resolve_locally`
 - `tests/test_gitops_small_vps.py:277`
-  Prueffall: `test_new_tools_join_global_alphabetical_order`
+  Prueffall: `test_gitops_tools_sort_after_pinned_core`
 - `tests/test_gitops_small_vps.py:290`
   Prueffall: `test_shell_syntax_only_without_executing_scripts`
 - `tests/test_gitops_small_vps.py:299`
@@ -4275,9 +4275,9 @@ Parametrisierung und dynamisch erzeugte Tests koennen mehr Laufzeitfaelle liefer
   Prueffall: `test_status_allowlist_and_direct_script_normalization_use_same_keys`
 - `tests/test_native_tool_menu.py:82`
   Prueffall: `test_labels_preserve_blockers_and_ordering`
-- `tests/test_native_tool_menu.py:93`
-  Prueffall: `test_future_metadata_additions_are_registered_once_and_sorted`
-- `tests/test_native_tool_menu.py:103`
+- `tests/test_native_tool_menu.py:95`
+  Prueffall: `test_future_metadata_additions_are_registered_once_after_baseline`
+- `tests/test_native_tool_menu.py:105`
   Prueffall: `test_metadata_has_no_startup_probe_and_stdin_guard_is_nounset_safe`
 
 ## tests/test_native_uv.py
