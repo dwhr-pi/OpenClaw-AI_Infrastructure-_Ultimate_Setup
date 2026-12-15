@@ -1,5 +1,5 @@
-# Sorted menu baseline, refreshed 2026-11-01. Core entries are pinned separately.
-# New keys stay after this catalog until an explicitly requested A-Z refresh.
+# Frozen alphabetical menu catalog. Core entries are pinned separately.
+# Append new tools to tool_menu_additions.txt.
 ACE_Step_15
 Act
 Actionlint
