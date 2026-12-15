@@ -33,7 +33,11 @@ Ubuntu 24.04 unter WSL2 ist eine vorgesehene Abnahmeplattform.
 Ubuntu 22.04 kann Ollama nach ausdrücklicher Freigabe experimentell bauen,
 wenn systemd aktiv ist und die Buildverträge erfüllt sind. Für OpenClaw gilt
 weiterhin Ubuntu 24.04. Ein erfolgreicher Plan belegt keinen Laufzeittest.
-Unter WSL2 muss systemd vor dem Build aktiv sein. Die Einrichtung und der Neustart erfolgen separat. [Microsoft-Anleitung zu systemd in WSL](https://learn.microsoft.com/en-us/windows/wsl/systemd)
+Unter WSL2 muss systemd vor dem Build aktiv sein. Die Einrichtung und der
+Neustart erfolgen separat.
+
+[Microsoft-Anleitung zu systemd in WSL](https://learn.microsoft.com/en-us/windows/wsl/systemd)
+
 Er benötigt `ansible-playbook`, die bereits bereitgestellten Build-Werkzeuge
 und `~/.config/openclaw-core/build.json` als private Datei mit Modus `0600`.
 Diese Datei enthält ausschließlich überprüfte Quell-Pins und Toolchain-Angaben.
