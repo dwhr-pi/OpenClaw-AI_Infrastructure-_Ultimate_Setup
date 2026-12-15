@@ -7,6 +7,7 @@ Nur Repository-Metadaten, kein Nachweis installierter oder produktionsfaehiger P
 | ID | Reifegrad (Legacy) | Bereitschaft | Pin | Doctor | Update |
 | --- | --- | --- | --- | --- | --- |
 | ace_step_15 | experimental | unknown | dce621408bee8c31b4fcf4811682eb9359e1bc94 | scripts/tools/ace_step_15_doctor.sh | scripts/tools/ace_step_15_update.sh |
+| ace_step_15_ui | experimental | planned | dce621408bee8c31b4fcf4811682eb9359e1bc94 | scripts/tools/ace_step_15_ui_doctor.sh | scripts/tools/ace_step_15_ui_update.sh |
 | acme_sh | planned | unknown | unknown | not-mapped | not-mapped |
 | act | unknown | unknown | unknown | not-mapped | not-mapped |
 | activepieces | unknown | unknown | unknown | not-mapped | not-mapped |
@@ -66,6 +67,7 @@ Nur Repository-Metadaten, kein Nachweis installierter oder produktionsfaehiger P
 | changedetection_io | experimental | unknown | 2bd1a87403b83eb6f37f9f23c04ee2555baccba0 | scripts/tools/changedetection_io_doctor.sh | scripts/tools/changedetection_io_update.sh |
 | changelog_generator | unknown | unknown | unknown | not-mapped | not-mapped |
 | character_library | planned | unknown | unknown | not-mapped | not-mapped |
+| chatmusician | experimental | planned | 440e65ee637156bbde28c63189dcbafbb974f2b6 | scripts/tools/chatmusician_doctor.sh | scripts/tools/chatmusician_update.sh |
 | chattts | experimental | unknown | 77b89ee281cd479f5b1a787ada330dc975ca1f2a | scripts/tools/chattts_doctor.sh | scripts/tools/chattts_update.sh |
 | check_ports | planned | unknown | unknown | not-mapped | not-mapped |
 | check_profiles | planned | unknown | unknown | not-mapped | not-mapped |
@@ -334,6 +336,7 @@ Nur Repository-Metadaten, kein Nachweis installierter oder produktionsfaehiger P
 | pytest | unknown | unknown | unknown | not-mapped | not-mapped |
 | qdrant | experimental | unknown | 222b2e44ab1c3f17e8246396ead6558e45041df7 | scripts/tools/qdrant_doctor.sh | scripts/tools/qdrant_update.sh |
 | queue_manager | planned | unknown | unknown | not-mapped | not-mapped |
+| qwen2_audio | experimental | planned | 595360e82b5839c1507492ec83cae5bda6d5c7d4 | scripts/tools/qwen2_audio_doctor.sh | scripts/tools/qwen2_audio_update.sh |
 | qwen3_235b | experimental | planned | 7a2f61ffc7a20d47efcd2bf97f6f2bf52729042e | scripts/tools/qwen3_235b_doctor.sh | scripts/tools/qwen3_235b_update.sh |
 | qwen3_tts | experimental | unknown | 022e286b98fbec7e1e916cb940cdf532cd9f488e | scripts/tools/qwen3_tts_doctor.sh | scripts/tools/qwen3_tts_update.sh |
 | qwen_code | experimental | unknown | c1a8218f38203e272e6e965778ed6a2795cfeed7 | scripts/tools/qwen_code_doctor.sh | scripts/tools/qwen_code_update.sh |

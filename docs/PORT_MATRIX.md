@@ -85,6 +85,7 @@ bash scripts/operations/check_port_conflicts.sh
 | 8123               | Home Assistant   | nur VPN/Reverse Proxy mit Auth |
 | 8188               | ComfyUI          | nur lokal/VPN                  |
 | 25/465/587/993/995 | Mailserver       | nur nach Hardening             |
+
 ## Lokale Portbelegung prüfen
 
 Die **Port-Analyse** im Setup gleicht lokale TCP- und UDP-Bindungen mit

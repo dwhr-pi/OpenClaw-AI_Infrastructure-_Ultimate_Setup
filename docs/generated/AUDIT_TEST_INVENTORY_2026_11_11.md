@@ -1414,37 +1414,39 @@ Parametrisierung und dynamisch erzeugte Tests koennen mehr Laufzeitfaelle liefer
 
 ## tests/test_development_go.py
 
-- `tests/test_development_go.py:71`
-  Prueffall: `test_all_seven_recipes_install_then_unregister_owned_binary`
-- `tests/test_development_go.py:89`
+- `tests/test_development_go.py:45`
+  Prueffall: `test_go_phases_distinguish_timeout_and_process_failure`
+- `tests/test_development_go.py:84`
+  Prueffall: `test_recipes_install_then_unregister_owned_binary`
+- `tests/test_development_go.py:102`
   Prueffall: `test_dry_runs_are_write_free_without_go_or_git`
-- `tests/test_development_go.py:98`
-  Prueffall: `test_read_only_status_never_builds_or_downloads`
-- `tests/test_development_go.py:105`
-  Prueffall: `test_idempotent_update_never_rebuilds`
 - `tests/test_development_go.py:111`
+  Prueffall: `test_read_only_status_never_builds_or_downloads`
+- `tests/test_development_go.py:118`
+  Prueffall: `test_idempotent_update_never_rebuilds`
+- `tests/test_development_go.py:124`
   Prueffall: `test_modified_binary_is_not_deleted_or_repaired`
-- `tests/test_development_go.py:122`
+- `tests/test_development_go.py:135`
   Prueffall: `test_binary_without_marker_is_preserved`
-- `tests/test_development_go.py:131`
+- `tests/test_development_go.py:144`
   Prueffall: `test_build_failure_removes_only_new_job_and_writes_current_log`
-- `tests/test_development_go.py:153`
+- `tests/test_development_go.py:166`
   Prueffall: `test_marker_failure_rolls_back_new_binary`
-- `tests/test_development_go.py:162`
+- `tests/test_development_go.py:175`
   Prueffall: `test_heavy_opt_in_is_enforced_before_build`
-- `tests/test_development_go.py:173`
+- `tests/test_development_go.py:186`
   Prueffall: `test_low_disk_error_is_not_success`
-- `tests/test_development_go.py:179`
+- `tests/test_development_go.py:192`
   Prueffall: `test_old_go_rejected_before_fetch`
-- `tests/test_development_go.py:187`
+- `tests/test_development_go.py:200`
   Prueffall: `test_registry_wrappers_menu_and_catalog_have_all_pins`
-- `tests/test_development_go.py:204`
+- `tests/test_development_go.py:217`
   Prueffall: `test_relative_and_repository_workspaces_rejected`
-- `tests/test_development_go.py:209`
+- `tests/test_development_go.py:222`
   Prueffall: `test_subprocess_failure_is_bounded`
-- `tests/test_development_go.py:214`
+- `tests/test_development_go.py:227`
   Prueffall: `test_path_guard_needs_only_one_lstat_per_component`
-- `tests/test_development_go.py:221`
+- `tests/test_development_go.py:234`
   Prueffall: `test_path_guard_still_rejects_links_and_windows_reparse_points`
 
 ## tests/test_development_install.py
@@ -1863,46 +1865,50 @@ Parametrisierung und dynamisch erzeugte Tests koennen mehr Laufzeitfaelle liefer
 ## tests/test_find_skills.py
 
 - `tests/test_find_skills.py:21`
+  Prueffall: `test_wsl_ram_ceiling_points_to_recovery_guide`
+- `tests/test_find_skills.py:29`
   Prueffall: `test_resources_uses_conservative_free_ram_fallback`
-- `tests/test_find_skills.py:73`
+- `tests/test_find_skills.py:82`
   Prueffall: `test_plan_is_read_only_and_offline`
-- `tests/test_find_skills.py:79`
+- `tests/test_find_skills.py:88`
   Prueffall: `test_action_wrapper_dry_runs_are_read_only`
-- `tests/test_find_skills.py:85`
+- `tests/test_find_skills.py:94`
   Prueffall: `test_install_owns_only_skill_and_license`
-- `tests/test_find_skills.py:93`
+- `tests/test_find_skills.py:102`
   Prueffall: `test_qwen_target_and_record`
-- `tests/test_find_skills.py:99`
+- `tests/test_find_skills.py:108`
   Prueffall: `test_idempotent_update_does_not_download`
-- `tests/test_find_skills.py:106`
-  Prueffall: `test_decline_creates_no_activation_marker`
 - `tests/test_find_skills.py:115`
+  Prueffall: `test_decline_creates_no_activation_marker`
+- `tests/test_find_skills.py:124`
   Prueffall: `test_no_tty_default_does_not_accept`
-- `tests/test_find_skills.py:122`
+- `tests/test_find_skills.py:131`
   Prueffall: `test_foreign_skill_is_preserved`
-- `tests/test_find_skills.py:132`
+- `tests/test_find_skills.py:141`
   Prueffall: `test_doctor_detects_changes_without_execution`
-- `tests/test_find_skills.py:137`
-  Prueffall: `test_uninstall_preserves_modified_or_extra_files`
 - `tests/test_find_skills.py:146`
-  Prueffall: `test_uninstall_removes_owned_files_but_not_sources_or_tools`
+  Prueffall: `test_uninstall_preserves_modified_or_extra_files`
 - `tests/test_find_skills.py:155`
-  Prueffall: `test_new_install_failure_rolls_back_only_new_files`
+  Prueffall: `test_uninstall_removes_owned_files_but_not_sources_or_tools`
 - `tests/test_find_skills.py:164`
+  Prueffall: `test_new_install_failure_rolls_back_only_new_files`
+- `tests/test_find_skills.py:173`
   Prueffall: `test_low_disk_error_has_current_log_before_download`
-- `tests/test_find_skills.py:174`
+- `tests/test_find_skills.py:183`
   Prueffall: `test_resource_floor`
-- `tests/test_find_skills.py:179`
+- `tests/test_find_skills.py:188`
   Prueffall: `test_fetch_uses_exact_pin_without_executing_source`
-- `tests/test_find_skills.py:190`
-  Prueffall: `test_failed_fetch_cleans_only_own_staging_directory`
 - `tests/test_find_skills.py:199`
+  Prueffall: `test_failed_fetch_cleans_only_own_staging_directory`
+- `tests/test_find_skills.py:208`
+  Prueffall: `test_browser_use_lock_reports_read_only_recovery_command`
+- `tests/test_find_skills.py:218`
   Prueffall: `test_lock_blocks_second_operation`
-- `tests/test_find_skills.py:207`
+- `tests/test_find_skills.py:227`
   Prueffall: `test_repo_workspace_rejected`
-- `tests/test_find_skills.py:212`
+- `tests/test_find_skills.py:232`
   Prueffall: `test_invalid_pin_and_agent_switch_rejected`
-- `tests/test_find_skills.py:221`
+- `tests/test_find_skills.py:241`
   Prueffall: `test_registry_docs_links_and_menu`
 
 ## tests/test_firecracker_libclang.py
@@ -2467,8 +2473,8 @@ Parametrisierung und dynamisch erzeugte Tests koennen mehr Laufzeitfaelle liefer
 - `tests/test_infrastructure_candidates.py:26`
   Prueffall: `test_unique_registry_and_complete_candidate_catalog`
 - `tests/test_infrastructure_candidates.py:41`
-  Prueffall: `test_candidates_sort_alphabetically_without_duplicates`
-- `tests/test_infrastructure_candidates.py:50`
+  Prueffall: `test_candidates_follow_catalog_and_addition_order_without_duplicates`
+- `tests/test_infrastructure_candidates.py:52`
   Prueffall: `test_blocked_actions_and_status_do_not_touch_user_data`
 
 ## tests/test_infrastructure_increment.py
@@ -2987,26 +2993,28 @@ Parametrisierung und dynamisch erzeugte Tests koennen mehr Laufzeitfaelle liefer
 ## tests/test_listener_audit.py
 
 - `tests/test_listener_audit.py:25`
+  Prueffall: `test_inventory_compares_local_bindings_and_reserved_ports_without_process_details`
+- `tests/test_listener_audit.py:37`
   Prueffall: `test_wildcards_ipv4_ipv6_and_udp_are_rejected`
-- `tests/test_listener_audit.py:32`
-  Prueffall: `test_loopback_and_mapped_ipv4_are_allowed`
-- `tests/test_listener_audit.py:36`
-  Prueffall: `test_private_address_requires_exact_opt_in`
 - `tests/test_listener_audit.py:44`
+  Prueffall: `test_loopback_and_mapped_ipv4_are_allowed`
+- `tests/test_listener_audit.py:48`
+  Prueffall: `test_private_address_requires_exact_opt_in`
+- `tests/test_listener_audit.py:56`
   Prueffall: `test_public_or_overbroad_cidr_cannot_disable_boundary`
-- `tests/test_listener_audit.py:49`
-  Prueffall: `test_invalid_output_is_not_silently_ignored`
-- `tests/test_listener_audit.py:55`
-  Prueffall: `test_unregistered_ports_are_counted_not_certified`
 - `tests/test_listener_audit.py:61`
+  Prueffall: `test_invalid_output_is_not_silently_ignored`
+- `tests/test_listener_audit.py:67`
+  Prueffall: `test_unregistered_ports_are_counted_not_certified`
+- `tests/test_listener_audit.py:73`
   Prueffall: `test_registry_preserves_control_api_and_rejects_duplicates`
-- `tests/test_listener_audit.py:78`
+- `tests/test_listener_audit.py:90`
   Prueffall: `test_default_and_dry_run_have_no_host_or_file_access`
-- `tests/test_listener_audit.py:86`
+- `tests/test_listener_audit.py:98`
   Prueffall: `test_missing_ss_and_command_failure_are_incomplete`
-- `tests/test_listener_audit.py:97`
+- `tests/test_listener_audit.py:109`
   Prueffall: `test_stdin_findings_have_nonzero_exit_without_process_details`
-- `tests/test_listener_audit.py:103`
+- `tests/test_listener_audit.py:115`
   Prueffall: `test_timeout_is_bounded_and_not_a_success`
 
 ## tests/test_litellm_build_timeout.py
@@ -6246,25 +6254,27 @@ Parametrisierung und dynamisch erzeugte Tests koennen mehr Laufzeitfaelle liefer
 
 ## tests/test_tool_menu_order.py
 
-- `tests/test_tool_menu_order.py:23`
-  Prueffall: `test_actual_baseline_is_unique_and_new_keys_are_sorted`
-- `tests/test_tool_menu_order.py:34`
+- `tests/test_tool_menu_order.py:29`
+  Prueffall: `test_actual_baseline_is_unique_and_unlisted_keys_stay_at_the_end`
+- `tests/test_tool_menu_order.py:40`
+  Prueffall: `test_versioned_additions_keep_order_across_registration_changes`
+- `tests/test_tool_menu_order.py:52`
   Prueffall: `test_bad_input_is_not_executed_or_echoed`
-- `tests/test_tool_menu_order.py:64`
+- `tests/test_tool_menu_order.py:82`
   Prueffall: `test_all_registered_tools_are_sorted_without_losing_entries`
-- `tests/test_tool_menu_order.py:88`
+- `tests/test_tool_menu_order.py:112`
   Prueffall: `test_future_tools_and_case_insensitive_order`
-- `tests/test_tool_menu_order.py:101`
+- `tests/test_tool_menu_order.py:125`
   Prueffall: `test_formerly_appended_tools_join_the_alphabetical_list`
-- `tests/test_tool_menu_order.py:107`
+- `tests/test_tool_menu_order.py:131`
   Prueffall: `test_browser_and_study_tools_join_a_z_after_separator`
-- `tests/test_tool_menu_order.py:113`
-  Prueffall: `test_core_tools_are_sorted_with_the_catalog`
-- `tests/test_tool_menu_order.py:117`
-  Prueffall: `test_missing_invalid_or_duplicate_baseline_keeps_all_entries`
-- `tests/test_tool_menu_order.py:128`
-  Prueffall: `test_crlf_and_unterminated_baseline_and_failed_sort`
 - `tests/test_tool_menu_order.py:137`
+  Prueffall: `test_core_tools_stay_first`
+- `tests/test_tool_menu_order.py:141`
+  Prueffall: `test_missing_invalid_or_duplicate_baseline_keeps_all_entries`
+- `tests/test_tool_menu_order.py:152`
+  Prueffall: `test_crlf_and_unterminated_baseline_and_failed_sort`
+- `tests/test_tool_menu_order.py:161`
   Prueffall: `test_duplicate_menu_key_does_not_change_selection`
 
 ## tests/test_tool_observability.py
@@ -7030,4 +7040,4 @@ Parametrisierung und dynamisch erzeugte Tests koennen mehr Laufzeitfaelle liefer
 - `tests/test_yue.py:135`
   Prueffall: `test_real_local_sparse_checkout_excludes_env_and_media`
 
-Statisch benannte Testpositionen: **3153**. Kein Nachweis bestandener Tests.
+Statisch benannte Testpositionen: **3158**. Kein Nachweis bestandener Tests.

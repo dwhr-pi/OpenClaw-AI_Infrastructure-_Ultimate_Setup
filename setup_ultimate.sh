@@ -4013,14 +4013,14 @@ install_tool_attempt() {
         host_check=--check-ollama-host
       fi
       if ! host_result="$(python3 -I -B "$INSTALL_DIR/scripts/security/core_native_install.py" "$host_check" 2>&1)"; then
-        dialog --title "$TOOL_KEY: Voraussetzungen fehlen" --msgbox           "$host_result"$'\n\n'"Details: docs/P0_B_CORE_SOURCES.md" 13 80
+        dialog --title "$TOOL_KEY: Voraussetzungen fehlen" --msgbox "$host_result"$'\n\n'"Details: docs/P0_B_CORE_SOURCES.md" 13 80
         return 3
       fi
       if [[ "$TOOL_KEY" == Ollama && "$host_result" == experimental-ubuntu-2204 ]]; then
         core_args+=(--experimental-ubuntu-2204)
         build_platform="Ubuntu 22.04 mit systemd (experimentell)"
       fi
-      if ! dialog --defaultno --title "$TOOL_KEY nativ installieren" --yesno         "Gepinnten lokalen Core-Build auf $build_platform ausführen? Ein geprüfter Buildvertrag ist erforderlich. Das Setup startet und aktiviert den Dienst nicht. Details: docs/P0_B_CORE_SOURCES.md" 12 80; then
+      if ! dialog --defaultno --title "$TOOL_KEY nativ installieren" --yesno "Gepinnten lokalen Core-Build auf $build_platform ausführen? Ein geprüfter Buildvertrag ist erforderlich. Das Setup startet und aktiviert den Dienst nicht. Details: docs/P0_B_CORE_SOURCES.md" 12 80; then
         return 3
       fi
       bash "$INSTALL_DIR/scripts/tools/${TOOL_KEY,,}_install.sh" "${core_args[@]}"
