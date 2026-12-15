@@ -47,8 +47,8 @@ Filmstimmenkopie.
 ## Weitere Quelle: Till Schaefer
 
 Die Jarvis-Anleitung von Till Schaefer (`https://till-schaefer.de/github/jarvis`) wurde am
-**22.10.2026** direkt gelesen. Der CI-Abruf vom 15.12.2026 bekam keine HTTP-Antwort. Sie beschreibt 43 Schritte auf Basis von Hermes Agent, mit Hetzner,
-Telegram und optionalen Erweiterungen. Der GitHub-Link fuehrt zu
+**22.10.2026** direkt gelesen. Der CI-Abruf vom 15.12.2026 bekam keine HTTP-Antwort.
+Sie beschreibt 43 Schritte auf Basis von Hermes Agent, mit Hetzner, Telegram und optionalen Erweiterungen. Der GitHub-Link fuehrt zu
 [NousResearch/hermes-agent](https://github.com/NousResearch/hermes-agent), nicht zu einem
 nachgewiesenen eigenen Jarvis-Quellcodeprojekt.
 
