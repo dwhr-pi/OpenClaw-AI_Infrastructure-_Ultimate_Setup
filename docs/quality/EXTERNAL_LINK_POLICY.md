@@ -17,6 +17,16 @@ Forumsbeitrag über die erreichbare Themenadresse mit Sprungmarke. Die
 Token8341-Seiten mit nachgewiesenen Abrufproblemen bleiben als datierte
 Referenzen in der Anbieterdokumentation erhalten.
 
+Im nächsten Vollcheck wurden alle Markdown-Dateien verarbeitet. Nicht
+authentifizierte GitHub-API-Links erhielten HTTP 403. Die lesbaren Verweise
+zeigen auf die jeweilige GitHub-Webansicht zum gleichen Repository, Tag
+oder Commit. Die genauen API-Adressen bleiben als kopierbare Referenzen
+erhalten. Weitere datierte Abrufbefunde stehen an den betroffenen Links. Die VPS-Übersicht
+vermerkt die bisherigen Anbieteradressen für HAX, Woiden und AlaVPS mit dem
+CI-Befund vom 15.12.2026.
+Ansible und e-Sbírka verweisen auf die offizielle Dokumentationsquelle
+bzw. die aktuelle amtliche Domain.
+
 ## PR 31: doppelte Vollpruefungen einreihen (24.11.2026)
 
 Die beiden Voll-Linkchecks zu `80eafd25d59278ce6f80c8e521953764f285a5e4` scheiterten

@@ -90,8 +90,8 @@ Dortanes Windows x64:
 b97f8351c7c054c65ed4f65af0b75450909d147b500079e53cdc76ef96f55148
 ```
 
-[Bwendell-Release-Metadaten](https://api.github.com/repos/bwendell/gemini-desktop/releases/tags/v0.12.1),
-[Dortanes-Release-Metadaten](https://api.github.com/repos/dortanes/gemini-desktop/releases/tags/v1.0.1).
+[Bwendell-Release-Metadaten](https://github.com/bwendell/gemini-desktop/releases/tag/v0.12.1) (API-Referenz: `https://api.github.com/repos/bwendell/gemini-desktop/releases/tags/v0.12.1`),
+[Dortanes-Release-Metadaten](https://github.com/dortanes/gemini-desktop/releases/tag/v1.0.1) (API-Referenz: `https://api.github.com/repos/dortanes/gemini-desktop/releases/tags/v1.0.1`).
 Das sind Metadaten, kein hier durchgefuehrter Binaer-/Signaturtest und keine Zusage, dass der
 aktuelle Quell-Pin exakt dem Release-Binary entspricht. Nach einem bewussten Download in
 Windows-PowerShell pruefen:

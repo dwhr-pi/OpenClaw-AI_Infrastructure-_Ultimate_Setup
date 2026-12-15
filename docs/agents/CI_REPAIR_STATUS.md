@@ -35,7 +35,8 @@ keine realen Schluessel erzeugt, gelesen oder verschoben.
 
 Gitleaks wurde auf den offiziell aufgeloesten v2-Commit `ff98106e4c7b2bc287b24eaf42907196329070c7`
 gepinnt:
-[offizielles Tag-Objekt](https://api.github.com/repos/gitleaks/gitleaks-action/git/tags/dcedce43c6f43de0b836d1fe38946645c9c638dc).
+[Gepinnter Commit](https://github.com/gitleaks/gitleaks-action/commit/ff98106e4c7b2bc287b24eaf42907196329070c7)
+und Tag-Objekt `https://api.github.com/repos/gitleaks/gitleaks-action/git/tags/dcedce43c6f43de0b836d1fe38946645c9c638dc`.
 Ein Pin ersetzt weder Lizenzpruefung noch einen erfolgreichen Scan. Falls der nun vollstaendige Scan
 echte Funde liefert, bleiben diese Blocker; keine breit gefasste Allowlist und keine automatische
 History-Umschreibung.

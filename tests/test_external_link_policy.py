@@ -102,6 +102,19 @@ class ExternalLinkPolicyTests(unittest.TestCase):
                 self.assertNotIn(url, PROBE.markdown_urls(text))
                 url = followup['historical_api']['replacement_url']
                 self.assertFalse(self.ignored(url), url)
+            if url.startswith('https://api.github.com/repos/') and '`' + url + '`' in text:
+                self.assertNotIn(url, PROBE.markdown_urls(text))
+                url = (url.replace('https://api.github.com/repos/', 'https://github.com/', 1)
+                       .replace('/commits/', '/commit/')
+                       .replace('/releases/tags/', '/releases/tag/')
+                       .replace('/git/trees/', '/tree/').removesuffix('?recursive=1'))
+                if url == 'https://github.com/gitleaks/gitleaks-action/git/tags/dcedce43c6f43de0b836d1fe38946645c9c638dc':
+                    url = 'https://github.com/gitleaks/gitleaks-action/commit/ff98106e4c7b2bc287b24eaf42907196329070c7'
+                self.assertFalse(self.ignored(url), url)
+            if url in ('https://hax.co.id/', 'https://woiden.id/', 'https://alavps.com/vps.html'):
+                self.assertIn('`' + url + '`, CI:', text)
+                self.assertNotIn(url, PROBE.markdown_urls(text))
+                continue
             if url not in PROBE.markdown_urls(text):
                 definitions = re.findall(r'^\[([^\]]+)\]:\s+(\S+)\s*$', text, re.MULTILINE)
                 labels = [label for label, target in definitions if target == url]
@@ -447,7 +460,11 @@ class ExternalLinkPolicyTests(unittest.TestCase):
         text = (ROOT / 'docs/_API-Keys/reviews/2026-10-26.md').read_text(encoding='utf-8')
         self.assertIn('`' + api['original_url'] + '`', text)
         self.assertNotIn(api['original_url'], PROBE.markdown_urls(text))
-        self.assertIn(api['replacement_url'], PROBE.markdown_urls(text))
+        self.assertIn('`' + api['replacement_url'] + '`', text)
+        self.assertNotIn(api['replacement_url'], PROBE.markdown_urls(text))
+        canonical = ('https://github.com/dwhr-pi/OpenClaw-AI_Infrastructure-_Ultimate_Setup/commit/'
+                     + api['verified_sha'])
+        self.assertIn(canonical, PROBE.markdown_urls(text))
         self.assertTrue(api['replacement_url'].endswith('/commits/' + api['verified_sha']))
         self.assertEqual(api['verified_sha'], 'cd0068a093c74ac95d468aac315104c95f7a3445')
 

@@ -89,7 +89,7 @@ Ressourcen. Download:
 am Prueftag: 673147864 Bytes, ungefaehr 642 MiB.
 
 SHA256 laut
-[GitHub-Asset-Metadaten](https://api.github.com/repos/windmill-labs/windmill/releases/tags/v1.837.0):
+[GitHub-Asset-Metadaten](https://github.com/windmill-labs/windmill/releases/tag/v1.837.0) (API-Referenz: `https://api.github.com/repos/windmill-labs/windmill/releases/tags/v1.837.0`):
 
 ```text
 5879cd22b178d8871031cc072e5de5052ab46c4bd134e3358ff8a96d25d229aa

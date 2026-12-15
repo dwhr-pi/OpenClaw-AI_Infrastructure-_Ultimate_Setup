@@ -98,7 +98,7 @@ lieferte am 10.11.2026 im Linkcheck HTTP 404.
 
 | Land / UN-Bezeichnung | ISO | Nationaler Einstieg oder Grund der Luecke |
 | --- | --- | --- |
-| Canada | CA | [Amtliches Portal](https://laws-lois.justice.gc.ca/eng/); Einstiegsseite am 10.11.2026 gelesen |
+| Canada | CA | Amtliches Portal `https://laws-lois.justice.gc.ca/eng/`; am 10.11.2026 gelesen, CI-Abruf am 15.12.2026 mit HTTP 403 |
 | United States of America | US | [Amtliches Portal](https://www.govinfo.gov/); Einstiegsseite am 10.11.2026 gelesen |
 
 ### Suedamerika (vorrangig)
