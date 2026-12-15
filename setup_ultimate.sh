@@ -998,7 +998,7 @@ get_tool_install_fallback_min_free_mb() {
     "Qwen_Desktop_Build") printf '20480' ;;
     "Browser_Use" | "Perplexity_MCP") printf '4096' ;;
     "Perplexity_Python" | "Perplexity_Node") printf '8192' ;;
-    "Perplexity_API_Cookbook") printf '2048' ;;
+    "ACE_Step_15_UI" | "ChatMusician" | "Qwen2_Audio" | "Perplexity_API_Cookbook") printf '2048' ;;
     "BrowserOS_Study") printf '2048' ;;
     "Enki_Browser_Study") printf '2048' ;;
     "Qwen_Desktop_Study") printf '2048' ;;
@@ -4233,6 +4233,10 @@ install_tool_attempt() {
     end_operation_measurement "success"
     operation_status="success"
     echo -e "${GREEN}AIDA-X: GitHub-Quellen vorbereitet. Optionalen Standalone-Build im Status pruefen; kein Audio-/Pluginstart oder Audiotest.${NC}"
+  elif [[ "$TOOL_KEY" =~ ^(ACE_Step_15_UI|ChatMusician|Qwen2_Audio)$ ]] && [ "$tool_rc" -eq 0 ]; then
+    end_operation_measurement "success"
+    operation_status="success"
+    echo -e "${GREEN}${TOOL_KEY}: geprüfte Quellen vorbereitet. Laufzeitstatus offen. Doku: docs/tools/audio-model-sources.md.${NC}"
   elif [ "$tool_rc" -eq 0 ]; then
     append_unique_line "$TOOL_STATUS_FILE" "$TOOL_KEY"
     end_operation_measurement "success"
@@ -4383,7 +4387,7 @@ sort_tool_menu_keys() {
     printf 'Tool-Sortierung braucht vorhandenes Python 3; kein automatischer Download.\n' >&2
     return 1
   }
-  sorted_output=$(python3 -I -B "$helper" --baseline "$baseline_file" -- "${TOOL_KEYS[@]}") || return 1
+  sorted_output=$(python3 -I -B "$helper" --baseline "$baseline_file" --additions "${INSTALL_DIR:-.}/config/tool_menu_additions.txt" -- "${TOOL_KEYS[@]}") || return 1
   if [[ -n "$sorted_output" ]]; then
     mapfile -t ordered <<<"$sorted_output"
   fi
@@ -5392,6 +5396,14 @@ TOOLS["Vaultwarden"]="Nativer GitHub-Installer (experimentell); keine automatisc
 TOOL_SCRIPT_NAMES["Argo_Workflows"]="argo_workflows"
 TOOLS["Argo_Workflows"]="Nativer GitHub-Installer (experimentell); keine automatische Aktivierung. docs/tools/native-go-controllers.md"
 
+TOOL_KEYS+=("ACE_Step_15_UI" "ChatMusician" "Qwen2_Audio")
+TOOLS["ACE_Step_15_UI"]="Gepinnte Gradio-WebUI-Quellen für ACE-Step 1.5; Laufzeit offen. docs/tools/audio-model-sources.md"
+TOOL_SCRIPT_NAMES["ACE_Step_15_UI"]="ace_step_15_ui"
+TOOLS["ChatMusician"]="Gepinnte GitHub-Quellen für Musik in ABC-Notation; Laufzeit offen. docs/tools/audio-model-sources.md"
+TOOL_SCRIPT_NAMES["ChatMusician"]="chatmusician"
+TOOLS["Qwen2_Audio"]="Gepinnte GitHub-Quellen für Audioanalyse; Laufzeit offen. docs/tools/audio-model-sources.md"
+TOOL_SCRIPT_NAMES["Qwen2_Audio"]="qwen2_audio"
+
 # Hauptschleife
 # Keep interactive startup outside the independently evaluated menu metadata.
 # Check once per interactive launch; offline/headless entrypoints exited above.
@@ -5572,7 +5584,7 @@ while true; do
       show_documentation_menu
       ;;
     11)
-      run_bash_script "$INSTALL_DIR/scripts/port_check.sh"
+      run_bash_script "$INSTALL_DIR/scripts/port_check.sh" || true
       read -r -p "Port-Analyse abgeschlossen. Drücken Sie Enter..."
       ;;
     12)

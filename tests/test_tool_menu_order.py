@@ -19,17 +19,35 @@ ordering = importlib.util.module_from_spec(SPEC)
 SPEC.loader.exec_module(ordering)
 
 
+def menu_order(names):
+    core = ('Ollama', 'OpenClaw', 'Ruflo')
+    return [key for key in core if key in names] + sorted(
+        (key for key in names if key not in core), key=str.casefold)
+
+
 class MenuOrderUnit(unittest.TestCase):
-    def test_actual_baseline_is_unique_and_new_keys_are_sorted(self):
+    def test_actual_baseline_is_unique_and_unlisted_keys_stay_at_the_end(self):
         path = ROOT / 'config/tool_menu_sorted_baseline.txt'
         baseline = ordering.read_baseline(path)
         lines = [line for line in path.read_text().splitlines() if line and not line.startswith('#')]
         self.assertEqual(lines, sorted(set(lines), key=str.upper))
         self.assertGreater(len(baseline), 250)
         keys = ['Ollama', 'OpenClaw', 'Ruflo', 'AAA_Future', 'Zotero', 'Traefik', 'Act', 'Next_Future']
-        expected = sorted(keys, key=str.casefold)
+        expected = ['Ollama', 'OpenClaw', 'Ruflo', 'Act', 'Traefik', 'Zotero', 'AAA_Future', 'Next_Future']
         self.assertEqual(ordering.ordered(keys, baseline), expected)
         self.assertEqual(ordering.ordered(expected, baseline), expected)
+
+    def test_versioned_additions_keep_order_across_registration_changes(self):
+        baseline = {'Act', 'Zotero'}
+        additions = ['Z_New', 'A_New']
+        keys = ['A_New', 'Ruflo', 'Act', 'Zotero', 'Z_New', 'Ollama', 'OpenClaw']
+        expected = ['Ollama', 'OpenClaw', 'Ruflo', 'Act', 'Zotero', 'Z_New', 'A_New']
+        self.assertEqual(ordering.ordered(keys, baseline, additions), expected)
+        self.assertEqual(ordering.ordered(keys[::-1], baseline, additions), expected)
+        self.assertEqual(ordering.ordered(keys + ['AAA_Unlisted'], baseline, additions),
+                         expected[:-2] + ['AAA_Unlisted'] + expected[-2:])
+        with self.assertRaises(ValueError):
+            ordering.ordered(keys, baseline, ['Act'])
 
     def test_bad_input_is_not_executed_or_echoed(self):
         with tempfile.TemporaryDirectory() as directory:
@@ -66,13 +84,19 @@ class ToolMenuOrderTests(unittest.TestCase):
         names = []
         for array in re.findall(r"^TOOL_KEYS\+?=\(([^\n]*)\)", setup, re.M):
             names.extend(shlex.split(array))
+        audio_tools = re.search(r'^for audio_tool in (.+); do$', setup, re.M).group(1)
+        names.extend(name for name in shlex.split(audio_tools) if name not in names)
         native = (ROOT / 'scripts/helpers/native_github_menu.sh').read_text(encoding='utf-8')
         for array in re.findall(r'^NATIVE_GITHUB_TOOL_KEYS\+?=\(([^\n]*)\)', native, re.M):
             for name in shlex.split(array):
                 if name not in names:
                     names.append(name)
+        baseline = ordering.read_baseline(ROOT / 'config/tool_menu_sorted_baseline.txt')
+        additions = ordering.read_catalog(ROOT / 'config/tool_menu_additions.txt', allow_empty=True)
+        self.assertEqual(set(names), baseline | (set(additions) & set(names)) | set(ordering.CORE))
         result = self.run_sort(names)
-        self.assertEqual(result, sorted(names, key=str.casefold))
+        existing_names = [name for name in names if name not in additions]
+        self.assertEqual(result, menu_order(existing_names) + [key for key in additions if key in names])
         self.assertCountEqual(result, names)
         self.assertGreater(len(result), 250)
         self.assertIn("ACE_Step_15", result)
@@ -87,14 +111,14 @@ class ToolMenuOrderTests(unittest.TestCase):
 
     def test_future_tools_and_case_insensitive_order(self):
         names = ["Ollama", "OpenClaw", "Ruflo", "Zotero", "Act", "dbt", "cAdvisor", "Aegisub"]
-        expected = sorted(names, key=str.casefold)
+        expected = menu_order(names)
         self.assertEqual(self.run_sort(names), expected)
         self.assertEqual(self.run_sort(expected), expected)
         self.assertEqual(self.run_sort(["Ollama"]), ["Ollama"])
         self.assertEqual(self.run_sort([]), [])
         future = ['AAA_Future_Tool', 'New_Experimental_Tool', 'ZZZ_Future_Tool']
         mixed = names[:3] + [future[0], 'Zotero', future[1], 'Act', future[2], 'dbt']
-        result = sorted(mixed, key=str.casefold)
+        result = ['Ollama', 'OpenClaw', 'Ruflo', 'Act', 'dbt', 'Zotero'] + future
         self.assertEqual(self.run_sort(mixed), result)
         self.assertEqual(self.run_sort(result), result)
 
@@ -102,17 +126,17 @@ class ToolMenuOrderTests(unittest.TestCase):
         names = ["Ollama", "OpenClaw", "Ruflo", "Zotero", "Qwen_Desktop_Build",
                  "Audacity", "Act", "Concat", "Gradio", "AI_ContentMultiplier",
                  "GitOps_Bootstrap", "Kubeseal", "Traefik"]
-        self.assertEqual(self.run_sort(names), sorted(names, key=str.casefold))
+        self.assertEqual(self.run_sort(names), menu_order(names))
 
     def test_browser_and_study_tools_join_a_z_after_separator(self):
         tail = ['Comet', 'BrowserOS', 'BrowserOS_Study', 'Enki_Browser', 'Enki_Browser_Study', 'Qwen_Desktop_Study', 'Browser_Use', 'Perplexity_MCP',
                 'Perplexity_Python', 'Perplexity_Node', 'Perplexity_API_Cookbook']
         names = ['Ollama', 'OpenClaw', 'Ruflo', 'Zotero', 'Act'] + tail
-        self.assertEqual(self.run_sort(names), sorted(names, key=str.casefold))
+        self.assertEqual(self.run_sort(names), menu_order(names))
 
-    def test_core_tools_are_sorted_with_the_catalog(self):
+    def test_core_tools_stay_first(self):
         names = ['Ruflo', 'Zotero', 'OpenClaw', 'BrowserOS', 'Ollama', 'Act']
-        self.assertEqual(self.run_sort(names), sorted(names, key=str.casefold))
+        self.assertEqual(self.run_sort(names), menu_order(names))
 
     def test_missing_invalid_or_duplicate_baseline_keeps_all_entries(self):
         names = ['Ollama', 'Zotero', 'Act', 'AAA_Future_Tool']
@@ -131,7 +155,7 @@ class ToolMenuOrderTests(unittest.TestCase):
             root = Path(directory)
             (root / 'config').mkdir()
             (root / 'config/tool_menu_sorted_baseline.txt').write_bytes(b'Act\r\nZotero')
-            self.assertEqual(self.run_sort(names, root), sorted(names, key=str.casefold))
+            self.assertEqual(self.run_sort(names, root), ['Ollama', 'Act', 'Zotero', 'AAA_Future_Tool'])
         self.assertEqual(self.run_sort(names, preamble='python3() { return 17; }', expect_failure=True), names)
 
     def test_duplicate_menu_key_does_not_change_selection(self):
