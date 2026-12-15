@@ -32,6 +32,10 @@ auch über die Themenadresse wieder HTTP 429. Die genaue Adresse steht
 weiterhin als datierte Forumsreferenz in den vier Dokumenten. Der
 NVIDIA-Quickstart bleibt eine eigenständige Quelle für die API-Nutzung.
 
+Der Einstieg `https://docs.volcengine.com/docs/ark?lang=zh` erhielt in
+beiden CI-Läufen keine HTTP-Antwort. Die Modellübersicht verweist jetzt
+auf die direkt geprüfte offizielle Produktseite für Volcengine Ark.
+
 ## PR 31: doppelte Vollpruefungen einreihen (24.11.2026)
 
 Die beiden Voll-Linkchecks zu `80eafd25d59278ce6f80c8e521953764f285a5e4` scheiterten
