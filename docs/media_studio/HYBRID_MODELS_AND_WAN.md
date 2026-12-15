@@ -17,7 +17,7 @@ Standardwerte.
 | [Wan2.1](https://github.com/Wan-Video/Wan2.1)                             | kleine T2V-1.3B-Probe vor schwerem 14B-Pfad                   | Repo nennt Apache-2.0; Aufgabe/Checkpoint/Decoder einzeln pruefen                                   |
 | [GLM-5](https://huggingface.co/zai-org/GLM-5)                             | Server oder bewusst gewaehlte API                             | Gewichtskarte MIT, [Code](https://github.com/zai-org/GLM-5) Apache-2.0; kein 16-GB-Desktop-Standard |
 | [Kimi K2.6](https://huggingface.co/moonshotai/Kimi-K2.6)                  | Server/optionale API, nicht kleines lokales Modell            | Modified MIT und Third-Party Notices beachten; sehr grosses MoE                                     |
-| [Doubao / ByteDance](https://docs.volcengine.com/docs/ark?lang=zh)        | optionaler Cloud-Dienst                                       | keine pauschale offene Doubao-Gewichtsfreigabe verifiziert                                          |
+| [Doubao / ByteDance](https://www.volcengine.com/product/ark)        | optionaler Cloud-Dienst                                       | keine pauschale offene Doubao-Gewichtsfreigabe verifiziert                                          |
 
 Open weights, offener Code, kostenloser Webchat und kostenlose API sind verschiedene Dinge. Keine
 feste Monatskosten-Zusage, kein "0 Latenz". Lokal kostet Strom/Hardware/Speicher; API-Kosten haengen

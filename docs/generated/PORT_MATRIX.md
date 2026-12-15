@@ -52,5 +52,8 @@ Nur Repository-Metadaten, kein Nachweis installierter oder produktionsfaehiger P
 | 9998 | apache_tika |
 | 10000 | budibase |
 | 11434 | ollama |
+| 18435 | debian_referenz_docs |
+| 18436 | dietpi_docs |
+| 18437 | raspberry_pi_docs |
 | 18789 | openclaw_gateway |
 | 19999 | netdata |

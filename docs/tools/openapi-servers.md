@@ -105,14 +105,14 @@ Verbindung pruefen, angezeigte Operationen kontrollieren und speichern. Danach d
 jeweiligen Chat aktivieren und ein Modell mit zuverlaessigem Tool Calling verwenden. Ein einfacher
 Testauftrag ist eine Umrechnung von UTC nach Europe/Berlin. Die Verbindung allein beweist noch keine
 korrekte Werkzeugnutzung durch das Modell.
-[Offizielle WebUI-Anleitung](https://docs.openwebui.com/features/extensibility/plugin/tools/openapi-servers/open-webui/).
+[Offizielle WebUI-Anleitung](https://docs.openwebui.com/features/tools/openapi-servers/#connect-an-openapi-server).
 
 Wichtig ist, **wer die HTTP-Verbindung aufbaut**. Globale Admin-Toolserver werden vom WebUI-Backend
 aufgerufen; `127.0.0.1` meint dessen eigenen Netzwerkraum. Bei WebUI in Kubernetes/Containern ist
 das nicht der Windows-/WSL-Host. Keine pauschale Umstellung auf `0.0.0.0`: erst einen ausdruecklich
 abgesicherten privaten Verbindungsweg planen. Dieser Installer richtet ihn nicht automatisch ein und
 verwendet weder Docker noch Kubernetes.
-[Verbindungs- und CORS-Hinweise](https://docs.openwebui.com/features/extensibility/plugin/tools/openapi-servers/faq/).
+[Verbindungs- und CORS-Hinweise](https://docs.openwebui.com/features/tools/openapi-servers/#which-url-do-i-enter).
 
 Benutzerbezogene direkte Integrationen werden dagegen im Browser aufgerufen. Sie brauchen passende
 Freigaben in Open WebUI und eine exakte CORS-Origin:

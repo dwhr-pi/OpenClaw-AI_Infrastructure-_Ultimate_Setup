@@ -998,7 +998,7 @@ get_tool_install_fallback_min_free_mb() {
     "Qwen_Desktop_Build") printf '20480' ;;
     "Browser_Use" | "Perplexity_MCP") printf '4096' ;;
     "Perplexity_Python" | "Perplexity_Node") printf '8192' ;;
-    "Perplexity_API_Cookbook") printf '2048' ;;
+    "ACE_Step_15_UI" | "ChatMusician" | "Qwen2_Audio" | "Perplexity_API_Cookbook") printf '2048' ;;
     "BrowserOS_Study") printf '2048' ;;
     "Enki_Browser_Study") printf '2048' ;;
     "Qwen_Desktop_Study") printf '2048' ;;
@@ -3320,12 +3320,12 @@ TOOLS["Automaton"]="Conway Automaton: GitHub-Source ohne Docker, experimental/hi
 TOOL_KEYS+=("Embedded_Debug_HIL")
 TOOLS["Embedded_Debug_HIL"]="experimental: pygdbmi-Basis aus gepinntem GitHub-Stand, private venv ohne Docker. Offline-Berichte im Repo; Live-/MCP-/USB-Adapter weiterhin planned. 512 MiB RAM/Disk. docs/tools/embedded-debug-hil.md"
 TOOLS["FreeLLMAPI"]="GitHub-Source ohne Docker: fehlendes Node/npm wird privat ueber GitHub-nvm bereitgestellt; kein System-Node-Umbau. Buildreserve 2 GiB RAM/4 GiB Disk. Kein Serverstart; localhost 3011. Doku: docs/tools/freellmapi.md"
-TOOLS["Ollama"]="Lokales LLM-Backend. Legacy-Neuinstallation gesperrt; nur Quellenplan. Vorhandene Runtime/Modelle bleiben erhalten. docs/P0_B_CORE_SOURCES.md"
+TOOLS["Ollama"]="Lokales LLM-Backend. Nativer Build auf Ubuntu 24.04; auf Ubuntu 22.04 experimentell. systemd und geprüfter Buildvertrag erforderlich. Kein Dienststart. docs/P0_B_CORE_SOURCES.md"
 TOOLS["Ruflo"]="Ruflo/claude-flow-nahe CLI fuer Agenten-Orchestrierung und Hive-Mind-Workflows. Installation nutzt GitHub, Node.js und pnpm; Build-Skripte werden nur nach gezielter Freigabe erlaubt."
 TOOLS["Authentik"]="Optionaler Identity Provider fuer OIDC/OAuth2, SSO und zentrale Logins vor internen Webdiensten. Bereitet nur sichere lokale Vorlagen vor."
 TOOLS["Authelia"]="Optionale schlanke Auth-/MFA-Schicht vor Webdiensten, besonders fuer Reverse Proxy, MiniPC, Homelab und VPS geeignet. Bereitet nur lokale Vorlagen vor."
 TOOLS["OpenManus"]="KI-Agenten-Framework für automatisierte Aufgaben wie Web-Recherche und Datenanalyse."
-TOOLS["OpenClaw"]="Agenten-Framework. Legacy-Installation/Update gesperrt; nur Quellenplan, keine /opt-Adoption oder Paket-Hooks. docs/P0_B_CORE_SOURCES.md"
+TOOLS["OpenClaw"]="Agenten-Framework. Nativer Build auf Ubuntu 24.04 mit systemd und geprüftem Buildvertrag. Kein Dienststart. docs/P0_B_CORE_SOURCES.md"
 TOOLS["Clawhub_CLI"]="Kommandozeilen-Tool zur Interaktion mit Clawhub-Diensten, dem zentralen Hub für KI-Agenten."
 TOOLS["OpenClaw_RL"]="Reinforcement Learning Erweiterung für OpenClaw, ermöglicht dem Agenten das Lernen durch Interaktion."
 TOOLS["Clawbake"]="Experimental: Kubernetes-/OpenClaw-Operator-Projekt. Installer bereitet Quelle/Go-Build vor; echter Betrieb braucht K3s/Kubernetes, PostgreSQL, Helm-Values und OIDC-Secrets."
@@ -4005,7 +4005,28 @@ install_tool_attempt() {
     return 3
   fi
   case "$TOOL_KEY" in
-    Ollama | OpenClaw | K3s)
+    Ollama | OpenClaw)
+      local host_check=--check-host host_result
+      local build_platform="Ubuntu 24.04 mit systemd"
+      local -a core_args=(--install-native)
+      if [[ "$TOOL_KEY" == Ollama ]]; then
+        host_check=--check-ollama-host
+      fi
+      if ! host_result="$(python3 -I -B "$INSTALL_DIR/scripts/security/core_native_install.py" "$host_check" 2>&1)"; then
+        dialog --title "$TOOL_KEY: Voraussetzungen fehlen" --msgbox "$host_result"$'\n\n'"Details: docs/P0_B_CORE_SOURCES.md" 13 80
+        return 3
+      fi
+      if [[ "$TOOL_KEY" == Ollama && "$host_result" == experimental-ubuntu-2204 ]]; then
+        core_args+=(--experimental-ubuntu-2204)
+        build_platform="Ubuntu 22.04 mit systemd (experimentell)"
+      fi
+      if ! dialog --defaultno --title "$TOOL_KEY nativ installieren" --yesno "Gepinnten lokalen Core-Build auf $build_platform ausführen? Ein geprüfter Buildvertrag ist erforderlich. Das Setup startet und aktiviert den Dienst nicht. Details: docs/P0_B_CORE_SOURCES.md" 12 80; then
+        return 3
+      fi
+      bash "$INSTALL_DIR/scripts/tools/${TOOL_KEY,,}_install.sh" "${core_args[@]}"
+      return $?
+      ;;
+    K3s)
       local core_guard_rc=0
       bash "$INSTALL_DIR/scripts/tools/${TOOL_KEY,,}_install.sh" --plan || core_guard_rc=$?
       if [ "$core_guard_rc" -eq 3 ]; then
@@ -4233,6 +4254,10 @@ install_tool_attempt() {
     end_operation_measurement "success"
     operation_status="success"
     echo -e "${GREEN}AIDA-X: GitHub-Quellen vorbereitet. Optionalen Standalone-Build im Status pruefen; kein Audio-/Pluginstart oder Audiotest.${NC}"
+  elif [[ "$TOOL_KEY" =~ ^(ACE_Step_15_UI|ChatMusician|Qwen2_Audio)$ ]] && [ "$tool_rc" -eq 0 ]; then
+    end_operation_measurement "success"
+    operation_status="success"
+    echo -e "${GREEN}${TOOL_KEY}: geprüfte Quellen vorbereitet. Laufzeitstatus offen. Doku: docs/tools/audio-model-sources.md.${NC}"
   elif [ "$tool_rc" -eq 0 ]; then
     append_unique_line "$TOOL_STATUS_FILE" "$TOOL_KEY"
     end_operation_measurement "success"
@@ -4383,7 +4408,7 @@ sort_tool_menu_keys() {
     printf 'Tool-Sortierung braucht vorhandenes Python 3; kein automatischer Download.\n' >&2
     return 1
   }
-  sorted_output=$(python3 -I -B "$helper" --baseline "$baseline_file" -- "${TOOL_KEYS[@]}") || return 1
+  sorted_output=$(python3 -I -B "$helper" --baseline "$baseline_file" --additions "${INSTALL_DIR:-.}/config/tool_menu_additions.txt" -- "${TOOL_KEYS[@]}") || return 1
   if [[ -n "$sorted_output" ]]; then
     mapfile -t ordered <<<"$sorted_output"
   fi
@@ -5391,6 +5416,14 @@ TOOL_SCRIPT_NAMES["Vaultwarden"]="vaultwarden"
 TOOLS["Vaultwarden"]="Nativer GitHub-Installer (experimentell); keine automatische Aktivierung. docs/tools/security-data-native.md"
 TOOL_SCRIPT_NAMES["Argo_Workflows"]="argo_workflows"
 TOOLS["Argo_Workflows"]="Nativer GitHub-Installer (experimentell); keine automatische Aktivierung. docs/tools/native-go-controllers.md"
+
+TOOL_KEYS+=("ACE_Step_15_UI" "ChatMusician" "Qwen2_Audio")
+TOOLS["ACE_Step_15_UI"]="Gepinnte Gradio-WebUI-Quellen für ACE-Step 1.5; Laufzeit offen. docs/tools/audio-model-sources.md"
+TOOL_SCRIPT_NAMES["ACE_Step_15_UI"]="ace_step_15_ui"
+TOOLS["ChatMusician"]="Gepinnte GitHub-Quellen für Musik in ABC-Notation; Laufzeit offen. docs/tools/audio-model-sources.md"
+TOOL_SCRIPT_NAMES["ChatMusician"]="chatmusician"
+TOOLS["Qwen2_Audio"]="Gepinnte GitHub-Quellen für Audioanalyse; Laufzeit offen. docs/tools/audio-model-sources.md"
+TOOL_SCRIPT_NAMES["Qwen2_Audio"]="qwen2_audio"
 
 # Hauptschleife
 # Keep interactive startup outside the independently evaluated menu metadata.

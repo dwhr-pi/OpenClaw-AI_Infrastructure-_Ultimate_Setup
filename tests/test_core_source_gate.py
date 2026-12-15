@@ -209,7 +209,14 @@ class SourceGateWrappers(unittest.TestCase):
         stubs = r'''
 set -euo pipefail
 INSTALL_DIR='/fixture-repo'
-bash() { printf 'GUARD:%s:%s\n' "$1" "$2"; return "$FIXTURE_RC"; }
+bash() { printf 'GUARD:%s:%s\n' "$1" "$2"; printf 'EXTRA:%s\n' "${3:-}"; return "$FIXTURE_RC"; }
+python3() {
+    if [[ "${FIXTURE_HOST:-}" == experimental && "$*" == *--check-ollama-host ]]; then
+        printf 'experimental-ubuntu-2204\n'
+    fi
+    [[ "${FIXTURE_HOST:-}" != denied ]]
+}
+dialog() { return "${FIXTURE_DIALOG_RC:-0}"; }
 show_tool_action_intro() { printf 'UNEXPECTED-INTRO\n'; exit 90; }
 maybe_cleanup_logs_before_operation() { printf 'UNEXPECTED-CLEANUP\n'; exit 90; }
 begin_operation_measurement() { printf 'UNEXPECTED-MEASUREMENT\n'; exit 90; }
@@ -223,10 +230,22 @@ run_tool_script() { printf 'UNEXPECTED-INSTALL\n'; exit 90; }
                     fixture.write_text(stubs + function + f'\nFIXTURE_RC={code}\ninstall_tool {tool}\n', encoding='utf-8', newline='\n')
                     result = subprocess.run([BASH, str(fixture)], env=dict(os.environ, BASH_ENV=''),
                                             text=True, capture_output=True, timeout=20)
-                self.assertEqual(result.returncode, 0, result.stderr)
-                self.assertIn(f'GUARD:/fixture-repo/scripts/tools/{tool.lower()}_install.sh:--plan', result.stdout)
+                self.assertEqual(result.returncode, 0 if tool == 'K3s' else code, result.stderr)
+                flag = '--plan' if tool == 'K3s' else '--install-native'
+                self.assertIn(f'GUARD:/fixture-repo/scripts/tools/{tool.lower()}_install.sh:{flag}', result.stdout)
                 self.assertNotIn('UNEXPECTED-', result.stdout)
-                self.assertIn('keine Installation' if code == 3 else 'nicht freigegeben', result.stdout)
+                if tool == 'K3s':
+                    self.assertIn('keine Installation' if code == 3 else 'nicht freigegeben', result.stdout)
+        refused = subprocess.run([BASH, '-s'], input=stubs + function +
+                                 '\nFIXTURE_HOST=denied FIXTURE_RC=0 install_tool Ollama\n',
+                                 text=True, capture_output=True, timeout=20)
+        self.assertEqual(refused.returncode, 3, refused.stderr)
+        self.assertNotIn('GUARD:', refused.stdout)
+        experimental = subprocess.run([BASH, '-s'], input=stubs + function +
+                                      '\nFIXTURE_HOST=experimental FIXTURE_RC=0 install_tool Ollama\n',
+                                      text=True, capture_output=True, timeout=20)
+        self.assertEqual(experimental.returncode, 0, experimental.stderr)
+        self.assertIn('EXTRA:--experimental-ubuntu-2204', experimental.stdout)
 
 
 if __name__ == '__main__':

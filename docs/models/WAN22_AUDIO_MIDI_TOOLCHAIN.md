@@ -151,6 +151,6 @@ Die API-Quelle ist der vollstaendige Git-Baum:
 
 | Quelle | Umfang |
 | --- | --- |
-| [Git-Baum](https://api.github.com/repos/Wan-Video/Wan2.2/git/trees/1ea34ff48f87168174e12956e200b1d908b1c5ff?recursive=1) | Dateiliste des Review-Pins |
+| [Git-Baum](https://github.com/Wan-Video/Wan2.2/tree/1ea34ff48f87168174e12956e200b1d908b1c5ff) (API-Referenz: `https://api.github.com/repos/Wan-Video/Wan2.2/git/trees/1ea34ff48f87168174e12956e200b1d908b1c5ff?recursive=1`) | Dateiliste des Review-Pins |
 
 Anbieter-Demos und Suchtreffer wurden nicht als lokale Betriebsnachweise verwendet.

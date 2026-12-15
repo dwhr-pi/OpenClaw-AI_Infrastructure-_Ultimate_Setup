@@ -53,9 +53,9 @@ class Token8341Docs(unittest.TestCase):
                        "Unabhaengigkeit nicht verifiziert", "kein Nachweis eines Ausfalls"):
             assert_prose_in(self, phrase, text)
         for source in ("https://developer.cloud.tencent.com/article/2695833",
-                       "https://www.scamadviser.com/check-website/token8341.com",
-                       "https://token8341.com/fa/terms"):
+                       "https://www.scamadviser.com/check-website/token8341.com"):
             assert_prose_in(self, "](" + source + ")", text)
+        assert_prose_in(self, "`https://token8341.com/fa/terms`", text)
         # An unreadable source must remain explicit, but not masquerade as a verified live link.
         source = "https://blog.51cto.com/u_12227/14914057"
         record = text.split("51CTO-Originaladresse:", 1)[1].split("**Fazit zur Quellenlage:**", 1)[0]

@@ -132,17 +132,17 @@ Neue Dateien muessen vor der Regeneration im Git-Index stehen.
 - `config/native-candidates/security.json:89`
 - `config/native-candidates/security.json:135`
 - `config/paperless_ngx.env.example:5`
-- `config/tools.yml:1598`
-- `config/tools.yml:2962`
-- `config/tools.yml:6454`
-- `config/tools.yml:6463`
-- `config/tools.yml:6473`
-- `config/tools.yml:6482`
-- `config/tools.yml:6549`
-- `config/tools.yml:6558`
-- `config/tools.yml:6606`
+- `config/tools.yml:1664`
+- `config/tools.yml:3028`
+- `config/tools.yml:6520`
+- `config/tools.yml:6529`
+- `config/tools.yml:6539`
+- `config/tools.yml:6548`
 - `config/tools.yml:6615`
-- `config/tools.yml:7950`
+- `config/tools.yml:6624`
+- `config/tools.yml:6672`
+- `config/tools.yml:6681`
+- `config/tools.yml:8016`
 - `examples/docker-compose/monitoring.yml:3`
 - `examples/docker-compose/monitoring.yml:12`
 - `examples/docker-compose/monitoring.yml:21`
@@ -277,8 +277,8 @@ Neue Dateien muessen vor der Regeneration im Git-Index stehen.
 - `scripts/documentation_server/server.py:294`
 - `scripts/helpers/system_diagnostics.py:76`
 - `scripts/helpers/system_diagnostics.py:87`
-- `scripts/helpers/tool_menu_order.py:46`
-- `scripts/helpers/tool_menu_order.py:62`
+- `scripts/helpers/tool_menu_order.py:60`
+- `scripts/helpers/tool_menu_order.py:78`
 - `scripts/home-watcher/gpu_health_gate.py:154`
 - `scripts/home-watcher/gpu_health_gate.py:184`
 - `scripts/huginn_config_manager.sh:137`
@@ -451,8 +451,8 @@ Neue Dateien muessen vor der Regeneration im Git-Index stehen.
 - `scripts/security/kube-bench-audit.sh:26`
 - `scripts/security/legacy_core_uninstall.py:108`
 - `scripts/security/legacy_core_uninstall.py:138`
-- `scripts/security/listener_audit.py:78`
-- `scripts/security/listener_audit.py:115`
+- `scripts/security/listener_audit.py:100`
+- `scripts/security/listener_audit.py:145`
 - `scripts/security/metrics_config.py:139`
 - `scripts/security/metrics_config.py:183`
 - `scripts/security/native_export_backup.py:123`
@@ -542,15 +542,15 @@ Neue Dateien muessen vor der Regeneration im Git-Index stehen.
 - `scripts/tools/helpers/deepfilternet_common.sh:65`
 - `scripts/tools/helpers/dev_quality.py:172`
 - `scripts/tools/helpers/dev_quality.py:219`
-- `scripts/tools/helpers/development_go.py:207`
-- `scripts/tools/helpers/development_go.py:253`
+- `scripts/tools/helpers/development_go.py:223`
+- `scripts/tools/helpers/development_go.py:269`
 - `scripts/tools/helpers/embedded_debug_hil_source.sh:166`
 - `scripts/tools/helpers/enki_browser_study.py:125`
 - `scripts/tools/helpers/enki_browser_study.py:177`
 - `scripts/tools/helpers/fal_client_common.sh:185`
 - `scripts/tools/helpers/find_skills.py:184`
-- `scripts/tools/helpers/find_skills.py:333`
-- `scripts/tools/helpers/find_skills.py:391`
+- `scripts/tools/helpers/find_skills.py:359`
+- `scripts/tools/helpers/find_skills.py:417`
 - `scripts/tools/helpers/gap_tools.py:438`
 - `scripts/tools/helpers/gap_tools.py:521`
 - `scripts/tools/helpers/gap_tools.py:550`
@@ -748,8 +748,8 @@ Neue Dateien muessen vor der Regeneration im Git-Index stehen.
 - `.github/workflows/linkcheck.yml:24`
 - `.github/workflows/next-level-health.yml:18`
 - `.github/workflows/shellcheck.yml:13`
-- `config/tools.yml:3381`
-- `config/tools.yml:4343`
+- `config/tools.yml:3447`
+- `config/tools.yml:4409`
 - `install.sh:619`
 - `scripts/auto_update.sh:39`
 - `scripts/auto_update.sh:43`
@@ -897,7 +897,7 @@ Neue Dateien muessen vor der Regeneration im Git-Index stehen.
 
 ## Netz-/Port-Kandidat
 
-230 Fundstellen, keine automatische Risikoeinstufung.
+232 Fundstellen, keine automatische Risikoeinstufung.
 
 - `charts/monitoring-lite/templates/network-policy.yaml:26`
 - `charts/monitoring-lite/templates/network-policy.yaml:42`
@@ -905,7 +905,7 @@ Neue Dateien muessen vor der Regeneration im Git-Index stehen.
 - `charts/monitoring-lite/templates/network-policy.yaml:74`
 - `charts/monitoring-lite/templates/workloads.yaml:28`
 - `charts/monitoring-lite/templates/workloads.yaml:59`
-- `config/tools.yml:2815`
+- `config/tools.yml:2881`
 - `config/traefik-local/traefik.yml:4`
 - `config/traefik-local/traefik.yml:12`
 - `deploy/kustomize/optional/direct-openclaw-ollama/network-policy.yaml:11`
@@ -1053,7 +1053,6 @@ Neue Dateien muessen vor der Regeneration im Git-Index stehen.
 - `scripts/monitoring/ollama_readonly_exporter.py:114`
 - `scripts/monitoring/ollama_readonly_exporter.py:121`
 - `scripts/notion_research.py:96`
-- `scripts/port_check.sh:26`
 - `scripts/profiles/Ethical_HackerGPT_install.sh:139`
 - `scripts/profiles/Ethical_HackerGPT_install.sh:146`
 - `scripts/quality/evidence_inventory.py:25`
@@ -1069,14 +1068,17 @@ Neue Dateien muessen vor der Regeneration im Git-Index stehen.
 - `scripts/security/env_vault.py:188`
 - `scripts/security/env_vault.py:267`
 - `scripts/security/listener_audit.py:13`
-- `scripts/security/listener_audit.py:52`
-- `scripts/security/listener_audit.py:53`
-- `scripts/security/listener_audit.py:54`
-- `scripts/security/listener_audit.py:55`
-- `scripts/security/listener_audit.py:62`
+- `scripts/security/listener_audit.py:56`
+- `scripts/security/listener_audit.py:57`
+- `scripts/security/listener_audit.py:58`
+- `scripts/security/listener_audit.py:59`
 - `scripts/security/listener_audit.py:66`
-- `scripts/security/listener_audit.py:67`
+- `scripts/security/listener_audit.py:70`
 - `scripts/security/listener_audit.py:71`
+- `scripts/security/listener_audit.py:75`
+- `scripts/security/listener_audit.py:84`
+- `scripts/security/listener_audit.py:85`
+- `scripts/security/listener_audit.py:86`
 - `scripts/security/native_monitoring_config.py:18`
 - `scripts/setup-cluster.sh:23`
 - `scripts/tools/assets/nocodb_run_native.cjs:59`
@@ -1141,9 +1143,9 @@ Neue Dateien muessen vor der Regeneration im Git-Index stehen.
 - `charts/monitoring-lite/templates/workloads.yaml:65`
 - `config/docker_to_github.json:126`
 - `config/docker_to_github.json:2226`
-- `config/tools.yml:1920`
-- `config/tools.yml:1943`
-- `config/tools.yml:3046`
+- `config/tools.yml:1986`
+- `config/tools.yml:2009`
+- `config/tools.yml:3112`
 - `deploy/kustomize/optional/open-webui/workload.yaml:39`
 - `deploy/kustomize/optional/open-webui/workload.yaml:51`
 - `deploy/kustomize/platform-dns01/kustomization.yaml:3`
@@ -1787,8 +1789,8 @@ Neue Dateien muessen vor der Regeneration im Git-Index stehen.
 - `scripts/tools/zotero_uninstall.sh:25`
 - `setup_ultimate.sh:1358`
 - `setup_ultimate.sh:2955`
-- `setup_ultimate.sh:5040`
-- `setup_ultimate.sh:5598`
+- `setup_ultimate.sh:5065`
+- `setup_ultimate.sh:5631`
 - `systemd/openclaw-workspace-backup.service.example:9`
 - `systemd/openclaw-workspace-backup.service.example:14`
 

@@ -2,7 +2,7 @@
 
 Generiert aus `config/tools.yml`; nicht manuell bearbeiten.
 
-**441 Tools**. Katalogabdeckung ist kein Installations- oder Laufzeitnachweis.
+**444 Tools**. Katalogabdeckung ist kein Installations- oder Laufzeitnachweis.
 Alarme gelten nur fuer explizit markierte Scrape-Ziele bzw. Pod-Labels.
 Ohne Exporter: keine Latenz-, Token-, Fehlerquoten- oder Verfuegbarkeitsbehauptung.
 
@@ -11,6 +11,7 @@ Ohne Exporter: keine Latenz-, Token-, Fehlerquoten- oder Verfuegbarkeitsbehauptu
 | Tool-ID | Tool-Dokumentation | Laufzeit-Monitoring |
 | --- | --- | --- |
 | `ace_step_15` | [Anleitung](../../docs/tools/ace-step-15.md) | Opt-in Ziel/Pod-Label, Runtime unbestaetigt |
+| `ace_step_15_ui` | [Anleitung](../../docs/tools/audio-model-sources.md) | Opt-in Ziel/Pod-Label, Runtime unbestaetigt |
 | `acme_sh` | [Anleitung](../../docs/tools/registry/acme_sh.md) | Opt-in Ziel/Pod-Label, Runtime unbestaetigt |
 | `act` | [Anleitung](../../docs/tools/registry/act.md) | Opt-in Ziel/Pod-Label, Runtime unbestaetigt |
 | `activepieces` | [Anleitung](../../docs/tools/registry/activepieces.md) | Opt-in Ziel/Pod-Label, Runtime unbestaetigt |
@@ -70,6 +71,7 @@ Ohne Exporter: keine Latenz-, Token-, Fehlerquoten- oder Verfuegbarkeitsbehauptu
 | `changedetection_io` | [Anleitung](../../docs/DOCKER_TO_GITHUB.md) | Opt-in Ziel/Pod-Label, Runtime unbestaetigt |
 | `changelog_generator` | [Anleitung](../../docs/tools/registry/changelog_generator.md) | Opt-in Ziel/Pod-Label, Runtime unbestaetigt |
 | `character_library` | [Anleitung](../../docs/tools/registry/character_library.md) | Opt-in Ziel/Pod-Label, Runtime unbestaetigt |
+| `chatmusician` | [Anleitung](../../docs/tools/audio-model-sources.md) | Opt-in Ziel/Pod-Label, Runtime unbestaetigt |
 | `chattts` | [Anleitung](../../docs/tools/chattts.md) | Opt-in Ziel/Pod-Label, Runtime unbestaetigt |
 | `check_ports` | [Anleitung](../../docs/tools/registry/check_ports.md) | Opt-in Ziel/Pod-Label, Runtime unbestaetigt |
 | `check_profiles` | [Anleitung](../../docs/tools/registry/check_profiles.md) | Opt-in Ziel/Pod-Label, Runtime unbestaetigt |
@@ -338,6 +340,7 @@ Ohne Exporter: keine Latenz-, Token-, Fehlerquoten- oder Verfuegbarkeitsbehauptu
 | `pytest` | [Anleitung](../../docs/tools/registry/pytest.md) | Opt-in Ziel/Pod-Label, Runtime unbestaetigt |
 | `qdrant` | [Anleitung](../../docs/DOCKER_TO_GITHUB.md) | Opt-in Ziel/Pod-Label, Runtime unbestaetigt |
 | `queue_manager` | [Anleitung](../../docs/tools/registry/queue_manager.md) | Opt-in Ziel/Pod-Label, Runtime unbestaetigt |
+| `qwen2_audio` | [Anleitung](../../docs/tools/audio-model-sources.md) | Opt-in Ziel/Pod-Label, Runtime unbestaetigt |
 | `qwen3_235b` | [Anleitung](../../docs/tools/qwen3-235b.md) | Opt-in Ziel/Pod-Label, Runtime unbestaetigt |
 | `qwen3_tts` | [Anleitung](../../docs/tools/qwen3-tts.md) | Opt-in Ziel/Pod-Label, Runtime unbestaetigt |
 | `qwen_code` | [Anleitung](../../docs/tools/qwen-code.md) | Opt-in Ziel/Pod-Label, Runtime unbestaetigt |

@@ -194,7 +194,7 @@ def fetch(base):
     return source
 
 
-def require_available_ram(minimum_mb):
+def read_build_ram_kib():
     memory = Path("/proc/meminfo")
     if not memory.is_file():
         if sys.platform == "linux":
@@ -206,9 +206,27 @@ def require_available_ram(minimum_mb):
     match = re.fullmatch(r"\s*(\d+)\s+kB\s*", value)
     if not match:
         raise ValueError("RAM-Reserve nicht messbar: MemAvailable oder MemFree in /proc/meminfo pruefen.")
-    if int(match[1]) < minimum_mb * 1024:
-        raise ValueError(f"Zu wenig verfuegbarer RAM: {int(match[1]) // 1024} MiB gemessen, "
-                         f"mindestens {minimum_mb} MiB Reserve erforderlich.")
+    total = re.fullmatch(r"\s*(\d+)\s+kB\s*", fields.get("MemTotal", ""))
+    return int(match[1]), int(total[1]) if total else None
+
+
+def require_available_ram(minimum_mb):
+    measurement = read_build_ram_kib()
+    if measurement is None:
+        return
+    available, total = measurement
+    if available < minimum_mb * 1024:
+        detail = ""
+        if total is not None and total < minimum_mb * 1024:
+            detail = (f" Das Linux-System sieht insgesamt nur {total // 1024} MiB RAM. "
+                      "Die Mindestreserve kann auch ohne weitere laufende Anwendungen nicht erreicht werden.")
+            if os.environ.get("WSL_DISTRO_NAME") or (
+                sys.platform == "linux" and "microsoft-standard-wsl2" in os.uname().release.lower()
+            ):
+                detail += (" Unter WSL2 das RAM-Limit in den Windows-WSL-Einstellungen prüfen. "
+                           "Siehe docs/NATIVE_BUILD_RECOVERY.md#ram-reserve-unter-wsl2.")
+        raise ValueError(f"Zu wenig verfuegbarer RAM: {available // 1024} MiB gemessen, "
+                         f"mindestens {minimum_mb} MiB Reserve erforderlich." + detail)
 
 
 def resources(base, target):
@@ -253,7 +271,15 @@ def operation(base, mode, tool="Find_Skills"):
         locked = False
         started = time.monotonic()
         try:
-            lock.mkdir(mode=0o700)
+            try:
+                lock.mkdir(mode=0o700)
+            except FileExistsError as exc:
+                raise FileExistsError(
+                    f"Installationssperre vorhanden: {lock}. Laufende Installation abwarten. "
+                    "Nach einem Abbruch zuerst nur prüfen: "
+                    f"python3 -I -B scripts/operations/reset_installation.py --check --tool {base.name}. "
+                    "Siehe docs/INSTALLATION_RESET.md."
+                ) from exc
             locked = True
             yield
             print("Ergebnis: success; Dauer(s):", round(time.monotonic() - started))

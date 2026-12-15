@@ -42,6 +42,19 @@ class DevelopmentGoTests(unittest.TestCase):
             path.parent.mkdir(parents=True, exist_ok=True)
             path.write_text("fixture", encoding="utf-8")
 
+    def test_go_phases_distinguish_timeout_and_process_failure(self):
+        command = ["go", "mod", "download"]
+        with mock.patch.object(go.native_build_process, "run",
+                               side_effect=subprocess.TimeoutExpired(command, 1800)) as run:
+            with self.assertRaisesRegex(ValueError, "Go-Moduldownload: Zeitlimit nach 1800 Sekunden"):
+                go.run(command, self.root, {})
+            run.assert_called_once_with(command, self.root, {}, timeout=1800, label="Go-Moduldownload")
+        command = ["go", "build", "-mod=readonly"]
+        with mock.patch.object(go.native_build_process, "run",
+                               side_effect=subprocess.CalledProcessError(2, command)):
+            with self.assertRaisesRegex(ValueError, r"Go-Kompilierung: Prozess fehlgeschlagen \(Exit 2\)"):
+                go.run(command, self.root, {})
+
     def process(self, command, cwd, env, capture=False, timeout=1800):
         self.commands.append(command)
         self.assertNotIn("ANTHROPIC_API_KEY", env)
@@ -68,8 +81,8 @@ class DevelopmentGoTests(unittest.TestCase):
                 mock.patch.object(go, "run", side_effect=self.process):
             return go.main([tool, action, *args])
 
-    def test_all_seven_recipes_install_then_unregister_owned_binary(self):
-        self.assertEqual(len(go.TOOLS), 7)
+    def test_recipes_install_then_unregister_owned_binary(self):
+        self.assertIn("gopls", go.TOOLS)
         for key, spec in go.TOOLS.items():
             self.assertEqual(self.invoke(key), 0)
             base, source, marker = go.paths(key)

@@ -1,5 +1,14 @@
 # Maintainer-Vorgaben
 
+## Kommunikation und Sprache
+
+- Antworte im gesamten Dialog auf natürlichem, sachlichem Deutsch. Wechsle nicht ins Englische, außer bei Code, CLI-
+  Befehlen, Pfaden, Symbolnamen und etablierten Fachbegriffen.
+- Schreibe klar, direkt und bodenständig. Vermeide geschwollene Formulierungen, akademisches Pathos und belehrenden
+  oder überheblichen Ton.
+- Verzichte auf Floskeln, Selbstlob und unnötige Vorreden. Gehe direkt zum Sachverhalt oder zur Lösung.
+- Halte Erklärungen knapp und präzise; liefere ausführliche Herleitungen nur, wenn explizit danach gefragt wird.
+
 ## Installation
 
 - Tools und Programme bevorzugt aus ihren Git-Quellen herunterladen, pruefen, nativ bauen und installieren.

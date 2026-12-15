@@ -14,18 +14,22 @@ PRIVATE = tuple(ipaddress.ip_network(value) for value in
                  '127.0.0.0/8', '::1/128'))
 
 
-def registry_ports(path):
+def registry_entries(path):
     rows = json.loads(Path(path).read_text(encoding='utf-8-sig'))['ports']
     if not isinstance(rows, list):
         raise ValueError('Invalid registry')
-    ports = set()
+    ports = {}
     for row in rows:
         port = row['port']
         if type(port) is not int or not 1 <= port <= 65535 or port in ports:
             raise ValueError('Invalid or duplicate registry port')
-        ports.add(port)
+        ports[port] = row
+    return ports
+
+
+def registry_ports(path):
     # Control and inference APIs remain protected even if registry entries are absent.
-    return ports | {6443, 11434, 18789}
+    return set(registry_entries(path)) | {6443, 11434, 18789}
 
 
 def private_network(value):
@@ -75,6 +79,24 @@ def assess(text, protected, allowed=()):
             'runtime_acceptance': False}
 
 
+def print_inventory(text, entries):
+    observed = {}
+    for protocol, address, port in listeners(text):
+        binding = ("alle Schnittstellen" if address is None or address.is_unspecified else
+                   "Loopback" if address.is_loopback else "Netzwerkschnittstelle")
+        observed.setdefault(port, set()).add((protocol.upper(), binding))
+    print("Port     Setup-Zuordnung                         Lokale Bindung")
+    for port in sorted(entries.keys() | observed.keys()):
+        row = entries.get(port, {})
+        label = row.get("service", "ohne Setup-Zuordnung")
+        if row.get("reserved"):
+            label = f"{label} (reserviert)"
+        bindings = ", ".join(f"{protocol} {binding}" for protocol, binding in sorted(observed.get(port, ())))
+        print(f"{port:<8} {label:<39} {bindings or 'kein lokaler Listener'}")
+    print("Eine Portzuordnung identifiziert keinen Prozess. Die Internet-Erreichbarkeit "
+          "hängt zusätzlich von Firewall, Weiterleitungen und Netzkonfiguration ab.")
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     mode = parser.add_mutually_exclusive_group()
@@ -82,6 +104,7 @@ def main():
     mode.add_argument('--stdin', action='store_true', help='Parse supplied ss -H -lntup output only')
     mode.add_argument('--dry-run', action='store_true')
     parser.add_argument('--allow-cidr', action='append', default=[])
+    parser.add_argument('--inventory', action='store_true', help='Show local bindings and registry assignments')
     args = parser.parse_args()
     try:
         allowed = tuple(private_network(value) for value in args.allow_cidr)
@@ -96,13 +119,20 @@ def main():
             command = shutil.which('ss')
             if not command:
                 raise ValueError('ss unavailable; inspection incomplete')
-            proc = subprocess.run([command, '-H', '-lntup'], capture_output=True, text=True,
+            flags = '-lntu' if args.inventory else '-lntup'
+            proc = subprocess.run([command, '-H', flags], capture_output=True, text=True,
                                   timeout=10, check=True)
             text = proc.stdout
         else:
             text = sys.stdin.read(MAX_INPUT + 1)
         result = assess(text, protected, allowed)
-        print(json.dumps(result, sort_keys=True))
+        if args.inventory:
+            print_inventory(text, registry_entries(ROOT / 'config/ports.yml'))
+            if result['findings']:
+                print("WARNUNG: Setup-Ports sind außerhalb der erwarteten lokalen Bindung belegt: "
+                      + ", ".join(str(port) for port in sorted({item['port'] for item in result['findings']})))
+        else:
+            print(json.dumps(result, sort_keys=True))
         return 1 if result['findings'] else 0
     except (OSError, ValueError, KeyError, TypeError, UnicodeError, subprocess.SubprocessError):
         # Never disclose process command lines, source text or credential-bearing diagnostics.

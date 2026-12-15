@@ -15,6 +15,7 @@ from find_skills import checked, operation, require_available_ram, resources
 from offload_sources import fetch, verify
 from native_node import confirm
 import private_go
+import native_build_process
 
 ROOT = Path(__file__).resolve().parents[3]
 TOOLS = {row["id"]: row for row in json.loads(
@@ -86,12 +87,26 @@ def build_env(job):
 
 
 def run(command, cwd, env, capture=False, timeout=1800):
-    kwargs = {"capture_output": True, "text": True} if capture else {
-        "stdout": sys.stdout.log, "stderr": subprocess.STDOUT}
+    phase = {
+        "mod download": "Go-Moduldownload",
+        "mod verify": "Go-Modulprüfung",
+        "version -m": "Go-Binärprüfung",
+    }.get(" ".join(command[1:3]))
+    if phase is None:
+        phase = {"build": "Go-Kompilierung", "version": "Go-Toolchainprüfung"}.get(
+            next(iter(command[1:2]), ""), "Go-Prozess"
+        )
     try:
-        return subprocess.run(command, cwd=cwd, env=env, check=True, timeout=timeout, **kwargs)
-    except (OSError, subprocess.SubprocessError):
-        raise ValueError("Go-Buildphase fehlgeschlagen/Zeitlimit; siehe aktuelles Log. Kein Systemumbau.") from None
+        if capture:
+            return subprocess.run(command, cwd=cwd, env=env, check=True, timeout=timeout,
+                                  capture_output=True, text=True)
+        return native_build_process.run(command, cwd, env, timeout=timeout, label=phase)
+    except subprocess.TimeoutExpired as error:
+        raise ValueError(f"{phase}: Zeitlimit nach {error.timeout} Sekunden erreicht. Siehe aktuelles Log.") from None
+    except subprocess.CalledProcessError as error:
+        raise ValueError(f"{phase}: Prozess fehlgeschlagen (Exit {error.returncode}). Siehe aktuelles Log.") from None
+    except OSError:
+        raise ValueError(f"{phase}: Prozessstart oder Ausgabeverarbeitung fehlgeschlagen. Siehe aktuelles Log.") from None
 
 
 def version_tuple(value):
@@ -122,7 +137,8 @@ def build_compiler(base, job, env, spec):
     slot = checked(base / "toolchain" / (private_go.VERSION + "-" + key))
     cached = slot.exists()
     if not cached and (os.environ.get("OPENCLAW_BUILD_DEPS_DENY") == "1"
-                              or not confirm("SHA256-geprueftes Go privat bereitstellen?")):
+                       or (os.environ.get("OPENCLAW_BATCH_APPROVE_BUILD_DEPS") != "1"
+                           and not confirm("SHA256-geprueftes Go privat bereitstellen?"))):
         raise failure
 
     def validate(binary, root, platform_key):

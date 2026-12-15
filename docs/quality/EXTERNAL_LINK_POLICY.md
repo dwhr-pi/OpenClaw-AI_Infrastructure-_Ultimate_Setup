@@ -2,6 +2,40 @@
 
 Stand: 31.10.2026. Keine Merge- oder Produktionsfreigabe.
 
+## PR 37: Vollprüfung in begrenzten Gruppen (15.12.2026)
+
+Der Push-Linkcheck erreichte beim sequenziellen Durchlauf das Zeitlimit.
+Der Job verarbeitet weiterhin alle Markdown-Dateien. Bis zu vier Prozesse
+prüfen Gruppen von höchstens 24 Dateien. Jeder Prozess prüft die Dateien
+seiner Gruppe nacheinander. Push und Pull Request bleiben getrennte
+Vollprüfungen in derselben Warteschlange pro Commit. Zeitlimits, Retry-Regeln
+und Erfolgskriterien der Einzelprüfung gelten weiter.
+
+Zwei veraltete Open-WebUI-Links wurden auf die aktuellen Abschnitte der
+offiziellen Dokumentation umgestellt. Der NVIDIA-Verweis führt zum selben
+Forumsbeitrag über die erreichbare Themenadresse mit Sprungmarke. Die
+Token8341-Seiten mit nachgewiesenen Abrufproblemen bleiben als datierte
+Referenzen in der Anbieterdokumentation erhalten.
+
+Im nächsten Vollcheck wurden alle Markdown-Dateien verarbeitet. Nicht
+authentifizierte GitHub-API-Links erhielten HTTP 403. Die lesbaren Verweise
+zeigen auf die jeweilige GitHub-Webansicht zum gleichen Repository, Tag
+oder Commit. Die genauen API-Adressen bleiben als kopierbare Referenzen
+erhalten. Weitere datierte Abrufbefunde stehen an den betroffenen Links. Die VPS-Übersicht
+vermerkt die bisherigen Anbieteradressen für HAX, Woiden und AlaVPS mit dem
+CI-Befund vom 15.12.2026.
+Ansible und e-Sbírka verweisen auf die offizielle Dokumentationsquelle
+bzw. die aktuelle amtliche Domain.
+
+Der NVIDIA-Forumsbeitrag vom 10.09.2025 lieferte im nächsten Vollcheck
+auch über die Themenadresse wieder HTTP 429. Die genaue Adresse steht
+weiterhin als datierte Forumsreferenz in den vier Dokumenten. Der
+NVIDIA-Quickstart bleibt eine eigenständige Quelle für die API-Nutzung.
+
+Der Einstieg `https://docs.volcengine.com/docs/ark?lang=zh` erhielt in
+beiden CI-Läufen keine HTTP-Antwort. Die Modellübersicht verweist jetzt
+auf die direkt geprüfte offizielle Produktseite für Volcengine Ark.
+
 ## PR 31: doppelte Vollpruefungen einreihen (24.11.2026)
 
 Die beiden Voll-Linkchecks zu `80eafd25d59278ce6f80c8e521953764f285a5e4` scheiterten

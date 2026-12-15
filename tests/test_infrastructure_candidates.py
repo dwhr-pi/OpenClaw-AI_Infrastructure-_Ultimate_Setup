@@ -38,13 +38,15 @@ class CandidateCatalog(unittest.TestCase):
             for action in ('install', 'update', 'uninstall', 'doctor', 'status'):
                 self.assertTrue((ROOT / row[action + '_script']).is_file())
 
-    def test_candidates_sort_alphabetically_without_duplicates(self):
-        keys = ['Ollama', 'TruffleHog', 'Zotero', 'XERJ', 'Other_Future'] + [
-            key for key in CANDIDATES if key != 'TruffleHog']
-        result = ordering.ordered(keys, {'Zotero', 'TruffleHog'})
-        self.assertEqual(result, sorted(keys, key=str.casefold))
+    def test_candidates_follow_catalog_and_addition_order_without_duplicates(self):
+        baseline = ordering.read_baseline(ROOT / 'config/tool_menu_sorted_baseline.txt')
+        additions = ordering.read_catalog(ROOT / 'config/tool_menu_additions.txt')
+        keys = ['Ollama', 'Zotero', 'Other_Future'] + list(reversed(CANDIDATES))
+        expected = ['Ollama', 'TruffleHog', 'Zotero', 'Other_Future'] + [key for key in CANDIDATES if key != 'TruffleHog']
+        result = ordering.ordered(keys, baseline, additions)
+        self.assertEqual(result, expected)
         self.assertCountEqual(result, keys)
-        self.assertEqual(ordering.ordered(result, {'Zotero', 'TruffleHog'}), result)
+        self.assertEqual(ordering.ordered(result, baseline, additions), result)
 
     @unittest.skipUnless(BASH and Path(BASH).is_file(), 'Native Bash unavailable')
     def test_blocked_actions_and_status_do_not_touch_user_data(self):

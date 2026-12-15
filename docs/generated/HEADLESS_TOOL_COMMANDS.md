@@ -11,6 +11,7 @@ Konfiguration ohne Wizard: verlinkte Dokumentation lesen; kein erfundener Silent
 | Tool-ID | Status / Bereitschaft | Plan (immer offline) | Freigegebene Headless-Aktionen | Konfiguration / Anleitung |
 | --- | --- | --- | --- | --- |
 | ace_step_15 | experimental / unknown | `python3 -I -B scripts/tool_commands.py show ace_step_15` | Nicht freigegeben; kein unbeaufsichtigter Installationsbefehl | [Anleitung](../../docs/tools/ace-step-15.md) |
+| ace_step_15_ui | experimental / planned | `python3 -I -B scripts/tool_commands.py show ace_step_15_ui` | Nicht freigegeben; kein unbeaufsichtigter Installationsbefehl | [Anleitung](../../docs/tools/audio-model-sources.md) |
 | acme_sh | planned / unknown | `python3 -I -B scripts/tool_commands.py show acme_sh` | Nicht freigegeben; kein unbeaufsichtigter Installationsbefehl | [Anleitung](../../docs/tools/registry/acme_sh.md) |
 | act | unknown / unknown | `python3 -I -B scripts/tool_commands.py show act` | Nicht freigegeben; kein unbeaufsichtigter Installationsbefehl | [Anleitung](../../docs/tools/registry/act.md) |
 | activepieces | unknown / unknown | `python3 -I -B scripts/tool_commands.py show activepieces` | Nicht freigegeben; kein unbeaufsichtigter Installationsbefehl | [Anleitung](../../docs/tools/registry/activepieces.md) |
@@ -70,6 +71,7 @@ Konfiguration ohne Wizard: verlinkte Dokumentation lesen; kein erfundener Silent
 | changedetection_io | experimental / unknown | `python3 -I -B scripts/tool_commands.py show changedetection_io` | `run changedetection_io --action install --apply --confirm changedetection_io:install`; update/uninstall analog; status/doctor ohne Freigabe | [Anleitung](../../docs/DOCKER_TO_GITHUB.md) |
 | changelog_generator | unknown / unknown | `python3 -I -B scripts/tool_commands.py show changelog_generator` | Nicht freigegeben; kein unbeaufsichtigter Installationsbefehl | [Anleitung](../../docs/tools/registry/changelog_generator.md) |
 | character_library | planned / unknown | `python3 -I -B scripts/tool_commands.py show character_library` | Nicht freigegeben; kein unbeaufsichtigter Installationsbefehl | [Anleitung](../../docs/tools/registry/character_library.md) |
+| chatmusician | experimental / planned | `python3 -I -B scripts/tool_commands.py show chatmusician` | Nicht freigegeben; kein unbeaufsichtigter Installationsbefehl | [Anleitung](../../docs/tools/audio-model-sources.md) |
 | chattts | experimental / unknown | `python3 -I -B scripts/tool_commands.py show chattts` | Nicht freigegeben; kein unbeaufsichtigter Installationsbefehl | [Anleitung](../../docs/tools/chattts.md) |
 | check_ports | planned / unknown | `python3 -I -B scripts/tool_commands.py show check_ports` | Nicht freigegeben; kein unbeaufsichtigter Installationsbefehl | [Anleitung](../../docs/tools/registry/check_ports.md) |
 | check_profiles | planned / unknown | `python3 -I -B scripts/tool_commands.py show check_profiles` | Nicht freigegeben; kein unbeaufsichtigter Installationsbefehl | [Anleitung](../../docs/tools/registry/check_profiles.md) |
@@ -338,6 +340,7 @@ Konfiguration ohne Wizard: verlinkte Dokumentation lesen; kein erfundener Silent
 | pytest | unknown / unknown | `python3 -I -B scripts/tool_commands.py show pytest` | Nicht freigegeben; kein unbeaufsichtigter Installationsbefehl | [Anleitung](../../docs/tools/registry/pytest.md) |
 | qdrant | experimental / unknown | `python3 -I -B scripts/tool_commands.py show qdrant` | `run qdrant --action install --apply --confirm qdrant:install`; update/uninstall analog; status/doctor ohne Freigabe | [Anleitung](../../docs/DOCKER_TO_GITHUB.md) |
 | queue_manager | planned / unknown | `python3 -I -B scripts/tool_commands.py show queue_manager` | Nicht freigegeben; kein unbeaufsichtigter Installationsbefehl | [Anleitung](../../docs/tools/registry/queue_manager.md) |
+| qwen2_audio | experimental / planned | `python3 -I -B scripts/tool_commands.py show qwen2_audio` | Nicht freigegeben; kein unbeaufsichtigter Installationsbefehl | [Anleitung](../../docs/tools/audio-model-sources.md) |
 | qwen3_235b | experimental / planned | `python3 -I -B scripts/tool_commands.py show qwen3_235b` | Nicht freigegeben; kein unbeaufsichtigter Installationsbefehl | [Anleitung](../../docs/tools/qwen3-235b.md) |
 | qwen3_tts | experimental / unknown | `python3 -I -B scripts/tool_commands.py show qwen3_tts` | Nicht freigegeben; kein unbeaufsichtigter Installationsbefehl | [Anleitung](../../docs/tools/qwen3-tts.md) |
 | qwen_code | experimental / unknown | `python3 -I -B scripts/tool_commands.py show qwen_code` | Nicht freigegeben; kein unbeaufsichtigter Installationsbefehl | [Anleitung](../../docs/tools/qwen-code.md) |

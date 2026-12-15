@@ -18,12 +18,21 @@ SPEC.loader.exec_module(fs)
 
 
 class FindSkills(unittest.TestCase):
+    def test_wsl_ram_ceiling_points_to_recovery_guide(self):
+        memory = "MemTotal: 8131584 kB\nMemAvailable: 7475200 kB"
+        with mock.patch.object(fs.Path, "is_file", return_value=True), \
+                mock.patch.object(fs.Path, "read_text", return_value=memory), \
+                mock.patch.dict(os.environ, {"WSL_DISTRO_NAME": "Ubuntu"}):
+            with self.assertRaisesRegex(ValueError, "insgesamt nur 7941 MiB.*#ram-reserve-unter-wsl2"):
+                fs.require_available_ram(8192)
+
     def test_resources_uses_conservative_free_ram_fallback(self):
         for meminfo, failure in (
             ("MemFree: 524288 kB", None),
             ("MemFree: 128 kB", "Zu wenig"),
             ("MemTotal: 1048576 kB", "RAM-Reserve nicht messbar"),
             ("MemAvailable: 128 kB\nMemFree: 524288 kB", "Zu wenig"),
+            ("MemTotal: 196608 kB\nMemAvailable: 128 kB", "insgesamt nur 192 MiB"),
         ):
             with self.subTest(meminfo=meminfo), mock.patch.object(fs.Path, "is_file", return_value=True), mock.patch.object(fs.Path, "read_text", return_value=meminfo), mock.patch.dict(os.environ, {"WSL_DISTRO_NAME": ""}):
                 if failure:
@@ -196,10 +205,21 @@ class FindSkills(unittest.TestCase):
             fs.fetch(self.base)
         self.assertEqual(list(self.base.iterdir()), [retained])
 
+    def test_browser_use_lock_reports_read_only_recovery_command(self):
+        base = self.base.with_name("browser_use")
+        lock = base / "operation.lock"
+        lock.mkdir(parents=True)
+        with self.assertRaisesRegex(FileExistsError, r"--check --tool browser_use\. "):
+            with fs.operation(base, "install", tool="Browser_Use"):
+                self.fail("Installer ran while the lock was held")
+        self.assertTrue(lock.is_dir())
+
+
     def test_lock_blocks_second_operation(self):
         self.base.mkdir(parents=True)
         (self.base / "operation.lock").mkdir()
-        with self.assertRaises(FileExistsError), mock.patch.object(fs, "fetch") as fetch:
+        with self.assertRaisesRegex(FileExistsError, r"--check --tool find_skills\. "), \
+                mock.patch.object(fs, "fetch") as fetch:
             fs.main(["install"])
         fetch.assert_not_called()
         self.assertTrue((self.base / "operation.lock").exists())
