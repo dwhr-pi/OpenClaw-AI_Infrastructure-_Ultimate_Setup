@@ -22,6 +22,18 @@ def line(endpoint, protocol='tcp'):
 
 
 class ListenerAudit(unittest.TestCase):
+    def test_inventory_compares_local_bindings_and_reserved_ports_without_process_details(self):
+        data = line('127.0.0.1:18435') + line('0.0.0.0:11434') + line('[::]:55555', 'udp')
+        with patch.object(sys, 'stdin', io.StringIO(data)):
+            status, out, err = self.invoke(['--stdin', '--inventory'])
+        self.assertEqual(status, 1, err)
+        self.assertIn('debian_referenz_docs (reserviert)', out)
+        self.assertRegex(out, r'18435.*TCP Loopback')
+        self.assertRegex(out, r'18436.*kein lokaler Listener')
+        self.assertRegex(out, r'55555.*UDP alle Schnittstellen')
+        self.assertIn('WARNUNG:', out)
+        self.assertNotIn('synthetic-secret', out)
+
     def test_wildcards_ipv4_ipv6_and_udp_are_rejected(self):
         for endpoint in ('0.0.0.0:11434', '[::]:11434', '*:11434', ':::11434'):
             for protocol in ('tcp', 'udp'):

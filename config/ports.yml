@@ -1,6 +1,9 @@
 {
   "version": "11.16",
   "ports": [
+    { "port": 18435, "service": "debian_referenz_docs", "reserved": true, "label": "Reserviert: Debian-Referenz (lokale Vorschau auf 127.0.0.1)" },
+    { "port": 18436, "service": "dietpi_docs", "reserved": true, "label": "Reserviert: DietPi-Dokumentation (lokale Vorschau auf 127.0.0.1)" },
+    { "port": 18437, "service": "raspberry_pi_docs", "reserved": true, "label": "Reserviert: Raspberry-Pi-Dokumentation (lokale Vorschau auf 127.0.0.1)" },
     { "port": 8765, "service": "markdown_docs_server", "label": "Optionales Offline-Handbuch; nur 127.0.0.1, kein Autostart" },
     { "port": 6443, "service": "k3s_api", "label": "Kubernetes API; nur explizites privates VPN-Netz" },
     { "port": 18789, "service": "openclaw_gateway", "label": "OpenClaw Gateway; nur Loopback oder explizites VPN-Netz" },
